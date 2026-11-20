@@ -1,0 +1,632 @@
+import { neon } from '@neondatabase/serverless';
+import { Redis } from '@upstash/redis';
+import { customAlphabet } from 'nanoid';
+import { getServiceSupabase, isSupabaseConfigured, memoryStore } from './supabase';
+import { isSafeRedirectUrl } from './security';
+
+export const PERMANENT_SLUG = 'go';
+
+const generateSlug = customAlphabet(
+  '123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',
+  7
+);
+
+export interface LinkRecord {
+  id: string;
+  slug: string;
+  original_url: string;
+  clicks: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+function getNeon() {
+  const connString =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL;
+  if (!connString) return null;
+  return neon(connString);
+}
+
+let _tableInitialized = false;
+async function ensureLinksTable(sql: any) {
+  if (_tableInitialized) return;
+  try {
+    await sql`
+      CREATE TABLE IF NOT EXISTS links (
+        slug TEXT PRIMARY KEY,
+        original_url TEXT NOT NULL,
+        clicks INTEGER DEFAULT 0,
+        is_active BOOLEAN DEFAULT TRUE,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS link_history (
+        id SERIAL PRIMARY KEY,
+        slug TEXT NOT NULL,
+        original_url TEXT NOT NULL,
+        clicks INTEGER DEFAULT 0,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS ip_rate_limits (
+        id SERIAL PRIMARY KEY,
+        ip TEXT NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_ip_rate_limits_window ON ip_rate_limits (ip, created_at);
+    `;
+    _tableInitialized = true;
+  } catch (err) {
+    console.error('Table init error:', err);
+  }
+}
+
+// In-memory rate limiting fallback
+const memoryRateLimit = new Map<string, number[]>();
+
+/**
+ * IP Rate Limiter: max 20 link creations per hour per IP.
+ */
+export async function checkAndRecordIpRateLimit(
+  ip: string,
+  maxPerHour = 20
+): Promise<{ allowed: boolean; remaining: number }> {
+  const cleanIp = (ip || 'unknown').trim();
+  const sql = getNeon();
+
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+
+      // Clean older records lazily
+      await sql`
+        DELETE FROM ip_rate_limits
+        WHERE created_at < NOW() - INTERVAL '2 hours';
+      `;
+
+      const countRes = await sql`
+        SELECT COUNT(*)::int AS count
+        FROM ip_rate_limits
+        WHERE ip = ${cleanIp} AND created_at > NOW() - INTERVAL '1 hour';
+      `;
+      const currentCount = Number(countRes[0]?.count || 0);
+
+      if (currentCount >= maxPerHour) {
+        return { allowed: false, remaining: 0 };
+      }
+
+      await sql`
+        INSERT INTO ip_rate_limits (ip, created_at)
+        VALUES (${cleanIp}, NOW());
+      `;
+
+      return { allowed: true, remaining: maxPerHour - currentCount - 1 };
+    } catch (err) {
+      console.error('Neon rate limit error:', err);
+    }
+  }
+
+  // In-memory fallback
+  const now = Date.now();
+  const windowStart = now - 3600_000;
+  const timestamps = (memoryRateLimit.get(cleanIp) || []).filter((t) => t > windowStart);
+
+  if (timestamps.length >= maxPerHour) {
+    return { allowed: false, remaining: 0 };
+  }
+
+  timestamps.push(now);
+  memoryRateLimit.set(cleanIp, timestamps);
+  return { allowed: true, remaining: maxPerHour - timestamps.length };
+}
+
+let _redis: Redis | null = null;
+export function getRedis(): Redis | null {
+  if (_redis) return _redis;
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token) {
+    _redis = new Redis({ url, token });
+    return _redis;
+  }
+  return null;
+}
+
+/**
+ * Creates a unique short link (e.g. /s/x7Kapc) and updates /go to point to it as latest.
+ */
+export async function createUniqueLink(originalUrl: string): Promise<LinkRecord> {
+  const slug = generateSlug();
+  const linkRecord = await saveLink(slug, originalUrl);
+
+  // Keep /go updated to the latest destination for fast redirection
+  await saveOrUpdatePermanentLink(originalUrl).catch(() => {});
+
+  return linkRecord;
+}
+
+/**
+ * Retrieves the latest created link.
+ */
+export async function getLatestLink(): Promise<LinkRecord | null> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        SELECT slug, original_url, clicks, is_active, created_at, updated_at
+        FROM links
+        WHERE is_active = TRUE AND slug != ${PERMANENT_SLUG}
+        ORDER BY created_at DESC
+        LIMIT 1;
+      `;
+      if (rows && rows.length > 0) {
+        const r = rows[0];
+        return {
+          id: r.slug,
+          slug: r.slug,
+          original_url: r.original_url,
+          clicks: Number(r.clicks) || 0,
+          is_active: Boolean(r.is_active),
+          created_at: new Date(r.created_at).toISOString(),
+          updated_at: new Date(r.updated_at).toISOString(),
+        };
+      }
+    } catch (err) {
+      console.error('getLatestLink error:', err);
+    }
+  }
+
+  // Fallback to PERMANENT_SLUG
+  return await getLinkBySlug(PERMANENT_SLUG);
+}
+
+/**
+ * Saves or updates the single permanent short link ('go').
+ */
+export async function saveOrUpdatePermanentLink(originalUrl: string): Promise<LinkRecord> {
+  const existing = await getLinkBySlug(PERMANENT_SLUG);
+  const now = new Date().toISOString();
+  const fallbackRecord: LinkRecord = {
+    id: PERMANENT_SLUG,
+    slug: PERMANENT_SLUG,
+    original_url: originalUrl,
+    clicks: existing?.clicks ?? 0,
+    is_active: true,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
+  };
+
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        INSERT INTO links (slug, original_url, clicks, is_active, updated_at)
+        VALUES (${PERMANENT_SLUG}, ${originalUrl}, ${fallbackRecord.clicks}, TRUE, NOW())
+        ON CONFLICT (slug) DO UPDATE
+        SET original_url = EXCLUDED.original_url,
+            is_active = TRUE,
+            updated_at = NOW()
+        RETURNING slug, original_url, clicks, is_active, created_at, updated_at;
+      `;
+      if (rows && rows.length > 0) {
+        const r = rows[0];
+        const rec: LinkRecord = {
+          id: r.slug,
+          slug: r.slug,
+          original_url: r.original_url,
+          clicks: Number(r.clicks) || 0,
+          is_active: Boolean(r.is_active),
+          created_at: new Date(r.created_at).toISOString(),
+          updated_at: new Date(r.updated_at).toISOString(),
+        };
+        memoryStore.set(PERMANENT_SLUG, rec);
+        try {
+          await sql`
+            INSERT INTO link_history (slug, original_url, clicks, created_at)
+            VALUES (${PERMANENT_SLUG}, ${originalUrl}, 0, NOW());
+          `;
+        } catch {
+          // non-critical
+        }
+        return rec;
+      }
+    } catch (err) {
+      console.error('Neon save error:', err);
+    }
+  }
+
+  // Redis fallback
+  const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.set(`link:${PERMANENT_SLUG}`, JSON.stringify(fallbackRecord));
+      await redis.zadd('links:index', { score: Date.now(), member: PERMANENT_SLUG });
+      memoryStore.set(PERMANENT_SLUG, fallbackRecord);
+      return fallbackRecord;
+    } catch (err) {
+      console.error('Redis save error:', err);
+    }
+  }
+
+  // In-memory fallback
+  memoryStore.clear();
+  memoryStore.set(PERMANENT_SLUG, fallbackRecord);
+  return fallbackRecord;
+}
+
+/**
+ * Creates and persists a short link with an arbitrary slug.
+ */
+export async function saveLink(
+  slug: string,
+  originalUrl: string,
+  existing?: LinkRecord | null
+): Promise<LinkRecord> {
+  const now = new Date().toISOString();
+  const record: LinkRecord = {
+    id: slug,
+    slug,
+    original_url: originalUrl,
+    clicks: existing?.clicks ?? 0,
+    is_active: true,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
+  };
+
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        INSERT INTO links (slug, original_url, clicks, is_active, updated_at)
+        VALUES (${slug}, ${originalUrl}, ${record.clicks}, TRUE, NOW())
+        ON CONFLICT (slug) DO UPDATE
+        SET original_url = EXCLUDED.original_url,
+            is_active = TRUE,
+            updated_at = NOW()
+        RETURNING slug, original_url, clicks, is_active, created_at, updated_at;
+      `;
+      if (rows && rows.length > 0) {
+        const r = rows[0];
+        const rec: LinkRecord = {
+          id: r.slug,
+          slug: r.slug,
+          original_url: r.original_url,
+          clicks: Number(r.clicks) || 0,
+          is_active: Boolean(r.is_active),
+          created_at: new Date(r.created_at).toISOString(),
+          updated_at: new Date(r.updated_at).toISOString(),
+        };
+        memoryStore.set(slug, rec);
+
+        try {
+          await sql`
+            INSERT INTO link_history (slug, original_url, clicks, created_at)
+            VALUES (${slug}, ${originalUrl}, 0, NOW());
+          `;
+        } catch {
+          // non-critical
+        }
+        return rec;
+      }
+    } catch (err) {
+      console.error('Neon saveLink error:', err);
+    }
+  }
+
+  // Redis fallback
+  const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.set(`link:${slug}`, JSON.stringify(record));
+      if (!existing) {
+        await redis.set(`clicks:${slug}`, 0);
+      }
+      await redis.zadd('links:index', { score: Date.now(), member: slug });
+      return record;
+    } catch (err) {
+      console.error('Redis saveLink error:', err);
+    }
+  }
+
+  // Supabase fallback
+  if (isSupabaseConfigured) {
+    try {
+      const supabase = getServiceSupabase();
+      const { data, error } = await supabase
+        .from('links')
+        .upsert(
+          {
+            slug,
+            original_url: originalUrl,
+            clicks: existing?.clicks ?? 0,
+            is_active: true,
+          },
+          { onConflict: 'slug' }
+        )
+        .select('id, slug, original_url, clicks, created_at, is_active')
+        .single();
+      if (!error && data) return data as LinkRecord;
+    } catch (err) {
+      console.error('Supabase saveLink error:', err);
+    }
+  }
+
+  // In-memory
+  memoryStore.set(slug, record);
+  return record;
+}
+
+/**
+ * Fetches an active link by slug.
+ */
+export async function getLinkBySlug(slug: string): Promise<LinkRecord | null> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        SELECT slug, original_url, clicks, is_active, created_at, updated_at
+        FROM links
+        WHERE slug = ${slug} AND is_active = TRUE
+        LIMIT 1;
+      `;
+      if (rows && rows.length > 0) {
+        const r = rows[0];
+        return {
+          id: r.slug,
+          slug: r.slug,
+          original_url: r.original_url,
+          clicks: Number(r.clicks) || 0,
+          is_active: Boolean(r.is_active),
+          created_at: new Date(r.created_at).toISOString(),
+          updated_at: new Date(r.updated_at).toISOString(),
+        };
+      }
+    } catch (err) {
+      console.error('Neon getLinkBySlug error:', err);
+    }
+  }
+
+  // Redis fallback
+  const redis = getRedis();
+  if (redis) {
+    try {
+      const raw = await redis.get<string | LinkRecord>(`link:${slug}`);
+      if (raw) {
+        const parsed: LinkRecord = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!parsed.is_active) return null;
+        const clicks = await redis.get<number>(`clicks:${slug}`);
+        parsed.clicks = clicks ?? parsed.clicks ?? 0;
+        return parsed;
+      }
+    } catch (err) {
+      console.error('Redis getLinkBySlug error:', err);
+    }
+  }
+
+  // Supabase fallback
+  if (isSupabaseConfigured) {
+    try {
+      const supabase = getServiceSupabase();
+      const { data, error } = await supabase
+        .from('links')
+        .select('id, slug, original_url, clicks, created_at, is_active')
+        .eq('slug', slug)
+        .single();
+      if (!error && data && data.is_active) return data as LinkRecord;
+    } catch (err) {
+      console.error('Supabase getLinkBySlug error:', err);
+    }
+  }
+
+  const mem = memoryStore.get(slug);
+  if (mem && mem.is_active) return mem;
+
+  return null;
+}
+
+/**
+ * Resolves destination URL for any active slug (including 'go' which points to the latest).
+ */
+export async function resolveDestinationBySlug(slug: string): Promise<string | null> {
+  if (slug === PERMANENT_SLUG) {
+    const latest = await getLatestLink();
+    if (latest && isSafeRedirectUrl(latest.original_url)) {
+      return latest.original_url;
+    }
+  }
+
+  const stored = await getLinkBySlug(slug);
+  if (!stored || !isSafeRedirectUrl(stored.original_url)) {
+    return null;
+  }
+
+  return stored.original_url;
+}
+
+/**
+ * Atomically increments clicks.
+ */
+export async function incrementClicks(slug: string): Promise<number> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        UPDATE links
+        SET clicks = clicks + 1
+        WHERE slug = ${slug}
+        RETURNING clicks;
+      `;
+      if (rows && rows.length > 0) {
+        return Number(rows[0].clicks) || 1;
+      }
+    } catch (err) {
+      console.error('Neon incrementClicks error:', err);
+    }
+  }
+
+  const redis = getRedis();
+  if (redis) {
+    try {
+      return await redis.incr(`clicks:${slug}`);
+    } catch (err) {
+      console.error('Redis incrementClicks error:', err);
+    }
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      const supabase = getServiceSupabase();
+      await supabase.rpc('increment_link_clicks', { link_slug: slug });
+      return 1;
+    } catch (err) {
+      console.error('Supabase incrementClicks error:', err);
+    }
+  }
+
+  const mem = memoryStore.get(slug);
+  if (mem) {
+    mem.clicks += 1;
+    return mem.clicks;
+  }
+  return 0;
+}
+
+/**
+ * Soft deletes links with zero clicks older than 30 days.
+ */
+export async function softDeleteZeroClickLinks(): Promise<number> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const res = await sql`
+        UPDATE links
+        SET is_active = FALSE, updated_at = NOW()
+        WHERE clicks = 0
+          AND slug != ${PERMANENT_SLUG}
+          AND is_active = TRUE
+          AND created_at < NOW() - INTERVAL '30 days'
+        RETURNING slug;
+      `;
+      return res.length;
+    } catch (err) {
+      console.error('softDeleteZeroClickLinks error:', err);
+    }
+  }
+  return 0;
+}
+
+export async function getLinksBySlugs(slugs: string[]): Promise<LinkRecord[]> {
+  const uniqueSlugs = Array.from(new Set(slugs.map((s) => s.trim()).filter(Boolean))).slice(0, 100);
+  if (uniqueSlugs.length === 0) return [];
+
+  const results = await Promise.all(
+    uniqueSlugs.map(async (slug) => {
+      try {
+        return await getLinkBySlug(slug);
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  return results.filter((r): r is LinkRecord => r !== null);
+}
+
+export async function listAllLinks(limit = 50): Promise<LinkRecord[]> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        SELECT slug, original_url, clicks, is_active, created_at, updated_at
+        FROM links
+        WHERE is_active = TRUE
+        ORDER BY updated_at DESC
+        LIMIT ${limit};
+      `;
+      return rows.map((r: any) => ({
+        id: r.slug,
+        slug: r.slug,
+        original_url: r.original_url,
+        clicks: Number(r.clicks) || 0,
+        is_active: Boolean(r.is_active),
+        created_at: new Date(r.created_at).toISOString(),
+        updated_at: new Date(r.updated_at).toISOString(),
+      }));
+    } catch (err) {
+      console.error('Neon listAllLinks error:', err);
+    }
+  }
+
+  return Array.from(memoryStore.values())
+    .filter((l) => l.is_active)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+}
+
+export async function deactivateLink(idOrSlug: string): Promise<boolean> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`
+        UPDATE links
+        SET is_active = FALSE
+        WHERE slug = ${idOrSlug};
+      `;
+      return true;
+    } catch (err) {
+      console.error('Neon deactivateLink error:', err);
+    }
+  }
+
+  const mem = memoryStore.get(idOrSlug);
+  if (mem) mem.is_active = false;
+  return true;
+}
+
+export async function getLinkHistoryFromDb(limit = 100): Promise<{
+  id: string;
+  serial: number;
+  slug: string;
+  original_url: string;
+  clicks: number;
+  created_at: string;
+}[]> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        SELECT id, slug, original_url, clicks, created_at
+        FROM link_history
+        ORDER BY id DESC
+        LIMIT ${limit};
+      `;
+      return rows.map((r: any, idx: number) => ({
+        id: String(r.id),
+        serial: rows.length - idx,
+        slug: r.slug,
+        original_url: r.original_url,
+        clicks: Number(r.clicks) || 0,
+        created_at: new Date(r.created_at).toISOString(),
+      }));
+    } catch (err) {
+      console.error('getLinkHistoryFromDb error:', err);
+    }
+  }
+  return [];
+}
