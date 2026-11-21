@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import SocialLinks from '@/components/SocialLinks';
+import { SUPPORT_EMAIL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'About Us | SafeLink Hardened URL Gateway',
@@ -53,10 +55,14 @@ export default function AboutPage() {
             <h2 className="text-xl font-bold text-slate-200">Get in Touch</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
               We love hearing from our community. For feedback, business collaborations, or security reports, feel free to reach our team at{' '}
-              <a href="mailto:nabil780295@gmail.com" className="text-indigo-400 font-semibold underline hover:text-indigo-300">
-                nabil780295@gmail.com
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-indigo-400 font-semibold underline hover:text-indigo-300">
+                {SUPPORT_EMAIL}
               </a>.
             </p>
+            <div className="pt-2">
+              <span className="text-xs text-slate-400 uppercase font-semibold block mb-3">Connect With Us</span>
+              <SocialLinks iconSize="md" showLabels className="flex-wrap" />
+            </div>
           </section>
         </article>
       </div>

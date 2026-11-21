@@ -10,6 +10,7 @@ import {
   SITE_NAME,
   SITE_TITLE,
   SITE_URL,
+  SOCIAL_LINKS,
 } from '@/lib/seo';
 
 const inter = Inter({
@@ -96,6 +97,13 @@ const structuredData = {
         width: 512,
         height: 512,
       },
+      sameAs: [
+        SOCIAL_LINKS.facebook,
+        SOCIAL_LINKS.tiktok,
+        SOCIAL_LINKS.twitter,
+        SOCIAL_LINKS.reddit,
+        SOCIAL_LINKS.pinterest,
+      ],
     },
     {
       '@type': 'WebSite',

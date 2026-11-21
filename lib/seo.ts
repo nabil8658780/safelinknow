@@ -7,6 +7,8 @@ export const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/share/1FMtwNVe8u/',
   tiktok: 'https://www.tiktok.com/@safelinknow?_r=1&_t=ZS-9Ba5oVJDmlB',
   twitter: 'https://x.com/Safelinknow',
+  reddit: 'https://www.reddit.com/user/Safelinknow/',
+  pinterest: 'https://www.pinterest.com/nabil780294/',
 };
 
 export const SITE_NAME = 'SafeLink';
