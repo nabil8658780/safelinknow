@@ -9,6 +9,8 @@ import AuthControl from '@/components/AuthControl';
 import UpcomingToolsMenu from '@/components/UpcomingToolsMenu';
 import { usePdfLanguage } from '@/components/pdf/PdfLanguageContext';
 import { getPdfApiBase } from '@/lib/pdf/api';
+import SocialLinks from '@/components/SocialLinks';
+import { SUPPORT_EMAIL } from '@/lib/seo';
 import {
   BarChart3,
   Globe,
@@ -109,17 +111,21 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
 
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950/90 py-8 px-3 sm:px-6 text-xs text-slate-400">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-center md:text-left">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="text-center md:text-left space-y-2">
             <p className="font-semibold text-slate-300">
               SafeLink PDF Converter &mdash; Free, Fast &amp; Private PDF Tools
             </p>
-            <p className="text-slate-500 mt-1">
+            <p className="text-slate-500">
               Uploaded files are automatically deleted within 15 minutes. Support:{' '}
-              <a href="mailto:support@safelinknow.xyz" className="text-indigo-400 hover:underline">
-                support@safelinknow.xyz
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-indigo-400 hover:underline">
+                {SUPPORT_EMAIL}
               </a>
             </p>
+            <div className="flex items-center justify-center md:justify-start gap-2 pt-1">
+              <span className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Follow Us:</span>
+              <SocialLinks iconSize="sm" />
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link href="/" className="hover:text-white transition-colors">

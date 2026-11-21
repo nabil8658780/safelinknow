@@ -1,6 +1,14 @@
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || 'https://safelinknow.xyz';
 
+export const SUPPORT_EMAIL = 'nabil780295@gmail.com';
+
+export const SOCIAL_LINKS = {
+  facebook: 'https://www.facebook.com/share/1FMtwNVe8u/',
+  tiktok: 'https://www.tiktok.com/@safelinknow?_r=1&_t=ZS-9Ba5oVJDmlB',
+  twitter: 'https://x.com/Safelinknow',
+};
+
 export const SITE_NAME = 'SafeLink';
 export const SITE_TITLE = 'SafeLink — Permanent Short Link & Anti-Bypass URL Gateway';
 export const SITE_DESCRIPTION =
