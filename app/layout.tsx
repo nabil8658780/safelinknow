@@ -74,13 +74,12 @@ export const metadata: Metadata = {
       'max-video-preview': -1,
     },
   },
-  ...(process.env.GOOGLE_SITE_VERIFICATION
-    ? {
-        verification: {
-          google: process.env.GOOGLE_SITE_VERIFICATION,
-        },
-      }
-    : {}),
+  verification: {
+    google: 'google472bdeb3b1c8d68b',
+    other: {
+      'p:domain_verify': 'f8fdf7b8530c995bdee45b1846d28322',
+    },
+  },
 };
 
 const structuredData = {
@@ -147,6 +146,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={inter.variable}>
+      <head>
+        <meta name="p:domain_verify" content="f8fdf7b8530c995bdee45b1846d28322" />
+      </head>
       <body className="font-sans antialiased bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
         <script
           type="application/ld+json"
