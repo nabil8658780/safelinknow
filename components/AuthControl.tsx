@@ -1496,17 +1496,17 @@ export default function AuthControl({ onUserChange }: AuthControlProps) {
           <button
             type="button"
             onClick={() => openAuthModal('login')}
-            className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[11px] sm:text-xs font-semibold transition-colors flex-shrink-0"
+            className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold transition-colors flex-shrink-0"
           >
-            <LogIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0 text-indigo-400" />
+            <LogIn className="w-3.5 h-3.5 flex-shrink-0 text-indigo-400" />
             <span>Log In</span>
           </button>
           <button
             type="button"
             onClick={() => openAuthModal('signup')}
-            className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-semibold transition-colors shadow-sm flex-shrink-0"
+            className="hidden sm:inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors shadow-sm flex-shrink-0"
           >
-            <UserPlus className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
+            <UserPlus className="w-3.5 h-3.5 flex-shrink-0" />
             <span>Sign Up</span>
           </button>
         </div>

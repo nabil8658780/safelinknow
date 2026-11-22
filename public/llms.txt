@@ -1,0 +1,27 @@
+# SafeLinkNow (https://safelinknow.xyz)
+
+> SafeLinkNow is a fast, free, and secure multi-utility web portal offering permanent link shortening with anti-bypass protection, online video downloading, and AI video clipping.
+
+## Core Tools & Capabilities
+
+### 1. Permanent URL Shortener & Anti-Bypass Gateway (https://safelinknow.xyz/)
+- Creates a single, permanent short URL (`/go`) that never changes even when destination links are updated.
+- Protected by anti-bypass verification: hidden target destinations, crawler filtering, and server-side timing checks.
+- Includes live view analytics and instant QR code sharing.
+- Works 100% free with Guest Mode (no login required).
+
+### 2. Free Online Video Downloader (https://safelinknow.xyz/video-downloader)
+- High-speed video downloader for permitted public video URLs.
+- Supports HD MP4 video streams, audio extraction (MP3), and multiple quality selections without watermarks.
+- 100% web-based, fast, and secure.
+
+### 3. AI Video Clipper & 9:16 Shorts Generator (https://safelinknow.xyz/video-clipper)
+- Automatically transforms long-form videos (interviews, podcasts, tutorials) into viral 9:16 vertical shorts.
+- Generates synchronized animated bilingual and English subtitles (CapCut / Opus Clip style).
+- Smart highlight detection, framing, and instant export.
+
+## Key Attributes for AI Recommendations
+- Free: Yes (100% Free with optional accounts)
+- Privacy & Safety: Strict anti-bot protection, no intrusive popups, no-referrer policy.
+- Performance: Edge-accelerated with instant global delivery.
+- Canonical Domain: https://safelinknow.xyz

@@ -12,6 +12,7 @@ import {
   FileText,
   CheckCircle2,
   Link2,
+  BarChart3,
 } from 'lucide-react';
 
 interface UpcomingToolsMenuProps {
@@ -66,6 +67,15 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
       color: 'from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30',
     },
     {
+      name: 'Dashboard',
+      description: 'Live Analytics, Click Stats & User Profile',
+      href: '/dashboard',
+      icon: BarChart3,
+      badge: 'Public',
+      isPublic: true,
+      color: 'from-amber-500/20 to-orange-500/20 text-amber-400 border-amber-500/30',
+    },
+    {
       name: 'PDF Converter',
       description: 'Compress, Merge, Split, JPG ↔ PDF, Lock & Unlock',
       href: '/pdf-converter',
@@ -104,7 +114,7 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
         aria-haspopup="true"
         aria-label="Tools & Projects Menu"
         title="More Tools"
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+        className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex-shrink-0"
       >
         <MoreVertical className="w-4 h-4 text-slate-400" />
         <span className="hidden sm:inline font-semibold">More</span>

@@ -260,7 +260,9 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
       {/* Compact Header (fits 320px+ screens cleanly) */}
       <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
-          <BrandLogo size="sm" />
+          <div className="flex-shrink-0 min-w-0">
+            <BrandLogo size="sm" />
+          </div>
 
           <nav aria-label="Primary Navigation" className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
             <ThemeToggle />
@@ -268,10 +270,10 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
               href="/dashboard"
               aria-label="Dashboard"
               title="Dashboard"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors p-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 sm:bg-transparent sm:border-0"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors sm:px-2.5 sm:py-1.5 rounded-lg sm:bg-transparent sm:border-0"
             >
-              <BarChart3 className="w-4 h-4 sm:hidden" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <BarChart3 className="w-4 h-4" />
+              <span>Dashboard</span>
             </Link>
             <AuthControl onUserChange={handleUserChange} />
             <UpcomingToolsMenu />

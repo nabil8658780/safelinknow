@@ -69,10 +69,10 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/dashboard"
               aria-label="Dashboard"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors p-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 sm:bg-transparent sm:border-0"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors sm:px-2.5 sm:py-1.5 rounded-lg sm:bg-transparent sm:border-0"
             >
-              <BarChart3 className="w-4 h-4 sm:hidden" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <BarChart3 className="w-4 h-4" />
+              <span>Dashboard</span>
             </Link>
             <AuthControl />
             <UpcomingToolsMenu />
