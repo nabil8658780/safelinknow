@@ -156,6 +156,25 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={inter.variable}>
       <head>
         <meta name="p:domain_verify" content="f8fdf7b8530c995bdee45b1846d28322" />
+        {/* Google Tag (gtag.js / Google Analytics / GTM) */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-T62MBSH8"
+        />
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=GTM-T62MBSH8"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'GTM-T62MBSH8');
+            `,
+          }}
+        />
       </head>
       <body className="font-sans antialiased bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
         <script
