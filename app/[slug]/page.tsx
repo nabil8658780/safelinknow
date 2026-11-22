@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
-import { getLatestLink, resolveDestinationBySlug, PERMANENT_SLUG } from '@/lib/db';
+import { getLatestLink, resolveDestinationBySlug, incrementClicks, PERMANENT_SLUG } from '@/lib/db';
 import {
   createChallengeToken,
   isSocialCrawler,
@@ -14,6 +14,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export const dynamic = 'force-dynamic';
@@ -54,14 +55,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function RedirectPage({ params }: Props) {
+export default async function RedirectPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const search = await searchParams;
+  const isDirect = search?.direct === '1' || search?.skip === '1';
 
   // Single hop 302 redirect for /go to the latest code
   if (slug === PERMANENT_SLUG) {
     const latest = await getLatestLink();
     if (latest && latest.slug && latest.slug !== PERMANENT_SLUG) {
-      redirect(`/s/${latest.slug}`);
+      redirect(`/s/${latest.slug}${isDirect ? '?direct=1' : ''}`);
     }
   }
 
@@ -71,6 +74,12 @@ export default async function RedirectPage({ params }: Props) {
   const destinationUrl = await resolveDestinationBySlug(slug);
   if (!destinationUrl) {
     notFound();
+  }
+
+  // Direct instant redirect when user chose to disable the 5-second gate
+  if (isDirect) {
+    void incrementClicks(slug).catch(() => {});
+    redirect(destinationUrl);
   }
 
   let destinationHost = 'external link';

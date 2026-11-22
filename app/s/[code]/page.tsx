@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import { resolveDestinationBySlug } from '@/lib/db';
+import { resolveDestinationBySlug, incrementClicks } from '@/lib/db';
 import {
   createChallengeToken,
   isSocialCrawler,
@@ -14,6 +14,7 @@ import { SITE_URL, SITE_NAME } from '@/lib/seo';
 
 interface Props {
   params: Promise<{ code: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 export const dynamic = 'force-dynamic';
@@ -56,8 +57,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ShortCodeGatewayPage({ params }: Props) {
+export default async function ShortCodeGatewayPage({ params, searchParams }: Props) {
   const { code } = await params;
+  const search = await searchParams;
+  const isDirect = search?.direct === '1' || search?.skip === '1';
   const headerList = await headers();
   const userAgent = headerList.get('user-agent') || '';
 
@@ -65,6 +68,12 @@ export default async function ShortCodeGatewayPage({ params }: Props) {
   const destinationUrl = await resolveDestinationBySlug(code);
   if (!destinationUrl) {
     notFound();
+  }
+
+  // Direct instant redirect when user chose to disable the 5-second gate
+  if (isDirect) {
+    void incrementClicks(code).catch(() => {});
+    redirect(destinationUrl);
   }
 
   let destinationHost = 'external link';

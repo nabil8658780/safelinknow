@@ -50,6 +50,7 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
   const [updateSuccess, setUpdateSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [antiBypassEnabled, setAntiBypassEnabled] = useState(true);
   const [showQr, setShowQr] = useState(false);
   const [permanentLink, setPermanentLink] = useState<BrowserSavedLink | null>(null);
   const [history, setHistory] = useState<HistoryLinkItem[]>([]);
@@ -206,7 +207,7 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
   };
 
   const activeSlug = permanentLink?.slug || PERMANENT_SLUG;
-  const rawShortUrl =
+  const rawBaseUrl =
     permanentLink?.short_url ||
     (activeSlug === PERMANENT_SLUG
       ? origin
@@ -215,6 +216,14 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
       : origin
         ? `${origin}/s/${activeSlug}`
         : `https://safelinknow.xyz/s/${activeSlug}`);
+
+  // When antiBypassEnabled is false, append ?direct=1 to skip 5s gateway and redirect instantly
+  const rawShortUrl = antiBypassEnabled
+    ? rawBaseUrl
+    : rawBaseUrl.includes('?')
+      ? `${rawBaseUrl}&direct=1`
+      : `${rawBaseUrl}?direct=1`;
+
   // Official Google Search.app Anti-Ban link (No redirect notice, direct instant routing)
   const displayShortUrl = `https://search.app/?link=${rawShortUrl}`;
   const liveViews = permanentLink?.clicks ?? 0;
@@ -403,6 +412,50 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
                     )}
                   </button>
                 </div>
+              </div>
+
+              {/* 5-Second Anti-Bypass Switch */}
+              <div className="flex items-center justify-between p-2.5 sm:p-3 bg-slate-900/90 border border-slate-800 rounded-xl text-xs gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                      antiBypassEnabled
+                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                        : 'bg-slate-800 text-slate-400 border border-slate-700'
+                    }`}
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0 text-left">
+                    <span className="font-semibold text-slate-200 block text-xs truncate">
+                      5-Second Anti-Bypass Gateway (৫ সেকেন্ডের গেটওয়ে)
+                    </span>
+                    <span className="text-[11px] text-slate-400 block truncate">
+                      {antiBypassEnabled ? (
+                        <span className="text-emerald-400 font-medium">চালু আছে — ৫ সেকেন্ড কাউন্টডাউন ও অ্যান্টি-বট প্রটেকশন</span>
+                      ) : (
+                        <span className="text-amber-400 font-medium">বন্ধ করা হয়েছে — ক্লিক করলেই ০ সেকেন্ডে সরাসরি রিডাইরেক্ট</span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={antiBypassEnabled}
+                  onClick={() => setAntiBypassEnabled(!antiBypassEnabled)}
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    antiBypassEnabled ? 'bg-emerald-500' : 'bg-slate-700'
+                  }`}
+                  title={antiBypassEnabled ? 'Click to turn OFF 5-second gateway' : 'Click to turn ON 5-second gateway'}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                      antiBypassEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-slate-800/80 text-[11px] sm:text-xs">
