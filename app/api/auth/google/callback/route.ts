@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { setSessionCookie, signInOrCreateGoogleUser } from '@/lib/auth';
-import { isGoogleOAuthEnabled, OAUTH_STATE_COOKIE } from '@/lib/mailer';
+import { isGoogleOAuthEnabled, OAUTH_STATE_COOKIE, getGoogleRedirectUri } from '@/lib/mailer';
 import { detectDeviceType, getSigningKey } from '@/lib/security';
 
 function verifyOAuthState(state: string, cookieState: string | undefined): boolean {
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
         code,
         client_id: process.env.GOOGLE_CLIENT_ID!,
         client_secret: process.env.GOOGLE_CLIENT_SECRET!,
-        redirect_uri: `${origin}/api/auth/google/callback`,
+        redirect_uri: getGoogleRedirectUri(req),
         grant_type: 'authorization_code',
       }),
     });

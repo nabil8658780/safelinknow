@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { isGoogleOAuthEnabled, OAUTH_STATE_COOKIE } from '@/lib/mailer';
+import { isGoogleOAuthEnabled, OAUTH_STATE_COOKIE, getGoogleRedirectUri } from '@/lib/mailer';
 import { getSigningKey } from '@/lib/security';
 
 function signOAuthState(nonce: string): string {
@@ -17,8 +17,7 @@ export async function GET(req: NextRequest) {
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID!;
-  const origin = req.nextUrl.origin;
-  const redirectUri = `${origin}/api/auth/google/callback`;
+  const redirectUri = getGoogleRedirectUri(req);
 
   const nonce = crypto.randomBytes(16).toString('hex');
   const signedState = signOAuthState(nonce);

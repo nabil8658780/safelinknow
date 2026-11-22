@@ -9,6 +9,29 @@ export function isGoogleOAuthEnabled(): boolean {
 }
 
 /**
+ * Returns the exact canonical Google OAuth redirect URI.
+ * On production safelinknow.xyz, canonicalizes to https://safelinknow.xyz/api/auth/google/callback.
+ */
+export function getGoogleRedirectUri(req?: any): string {
+  if (!req) return 'https://safelinknow.xyz/api/auth/google/callback';
+  
+  const host =
+    req.headers?.get('x-forwarded-host') ||
+    req.headers?.get('host') ||
+    req.nextUrl?.host ||
+    'safelinknow.xyz';
+
+  if (host.includes('safelinknow.xyz')) {
+    return 'https://safelinknow.xyz/api/auth/google/callback';
+  }
+
+  const proto =
+    req.headers?.get('x-forwarded-proto') ||
+    (host.includes('localhost') ? 'http' : 'https');
+  return `${proto}://${host}/api/auth/google/callback`;
+}
+
+/**
  * Sends a transactional verification/OTP code email via Resend REST API.
  */
 export async function sendOtpEmail(toEmail: string, code: string, purpose: 'login' | 'reset'): Promise<void> {
