@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
-import { getLatestLink, resolveDestinationBySlug, incrementClicks, PERMANENT_SLUG } from '@/lib/db';
+import { getLatestLink, resolveDestinationBySlug, incrementClicks, PERMANENT_SLUG, recordSiteEvent } from '@/lib/db';
 import {
   createChallengeToken,
   isSocialCrawler,
@@ -79,8 +79,23 @@ export default async function RedirectPage({ params, searchParams }: Props) {
   // Direct instant redirect when user chose to disable the 5-second gate
   if (isDirect) {
     void incrementClicks(slug).catch(() => {});
+    void recordSiteEvent({
+      event_type: 'click_link',
+      path: `/${slug}`,
+      details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
+      country: headerList.get('x-vercel-ip-country') || 'Unknown',
+      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+    }).catch(() => {});
     redirect(destinationUrl);
   }
+
+  void recordSiteEvent({
+    event_type: 'click_link',
+    path: `/${slug}`,
+    details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
+    country: headerList.get('x-vercel-ip-country') || 'Unknown',
+    device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+  }).catch(() => {});
 
   let destinationHost = 'external link';
   try {

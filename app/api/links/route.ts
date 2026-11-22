@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createUniqueLink, checkAndRecordIpRateLimit } from '@/lib/db';
+import { createUniqueLink, checkAndRecordIpRateLimit, recordSiteEvent } from '@/lib/db';
 import {
   validateDestinationUrl,
   checkGoogleSafeBrowsing,
@@ -81,6 +81,15 @@ export async function POST(req: NextRequest) {
     const protocol = req.headers.get('x-forwarded-proto') || 'https';
 
     const savedRecord = await createUniqueLink(targetUrl);
+
+    // Record activity in real database for admin dashboard
+    void recordSiteEvent({
+      event_type: 'create_link',
+      path: `/s/${savedRecord.slug}`,
+      details: `Shortened to: ${targetUrl.slice(0, 80)}`,
+      country: req.headers.get('x-vercel-ip-country') || 'Unknown',
+      device: req.headers.get('user-agent')?.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+    }).catch(() => {});
 
     // If user optionally signed in, remember their latest target URL on their profile
     const sessionUser = await getSessionUser();

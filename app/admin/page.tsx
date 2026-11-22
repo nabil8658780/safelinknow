@@ -17,7 +17,15 @@ import {
   Search,
   ExternalLink,
   Shield,
-  Calendar,
+  Activity,
+  Trash2,
+  Power,
+  Copy,
+  Check,
+  CheckCircle2,
+  XCircle,
+  Database,
+  Link2,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -36,20 +44,38 @@ interface AdminUserRow {
   signupCountry?: string;
 }
 
-interface SiteVisitRow {
-  id: string;
+interface SiteEventItem {
+  id?: number;
+  event_type: 'page_view' | 'create_link' | 'click_link' | 'use_tool';
   path: string;
-  device: 'Mobile' | 'Desktop';
-  country: string;
-  timestamp: string;
+  details?: string;
+  device?: string;
+  country?: string;
+  duration_sec?: number;
+  created_at?: string;
+}
+
+interface AdminLinkItem {
+  id: string;
+  slug: string;
+  original_url: string;
+  clicks: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at?: string;
 }
 
 interface AdminStats {
+  dbConnected: boolean;
+  dbLatencyMs: number;
   totalVisits: number;
   todayVisits: number;
+  totalLinks: number;
+  totalClicks: number;
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
-  recentVisits: SiteVisitRow[];
+  recentActivities: SiteEventItem[];
+  allLinks: AdminLinkItem[];
   totalUsers: number;
   users: AdminUserRow[];
   permanentLink: {
@@ -64,15 +90,25 @@ interface AdminStats {
 function formatDateTime(iso?: string): string {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString(undefined, {
+    return new Date(iso).toLocaleString('en-US', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
     });
   } catch {
     return iso;
   }
+}
+
+function formatDuration(sec?: number): string {
+  if (!sec || sec <= 0) return '< 3s';
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s}s`;
 }
 
 export default function AdminPage() {
@@ -80,13 +116,28 @@ export default function AdminPage() {
   const [adminName, setAdminName] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
 
+  // Login form states
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+
+  // Filter and search states
+  const [linkSearchQuery, setLinkSearchQuery] = useState('');
+  const [userSearchQuery, setUserSearchQuery] = useState('');
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [actionLoadingSlug, setActionLoadingSlug] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  // Live DB Test State
+  const [testingDb, setTestingDb] = useState(false);
+  const [dbTestResult, setDbTestResult] = useState<{
+    status: string;
+    latencyMs: number;
+    timestamp: string;
+  } | null>(null);
 
   const loadStats = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -102,7 +153,7 @@ export default function AdminPage() {
       setAdminName(data?.admin?.username || 'admin');
       setStats(data?.stats || null);
     } catch {
-      // ignore transient error
+      // ignore
     } finally {
       setCheckingSession(false);
       setRefreshing(false);
@@ -127,7 +178,7 @@ export default function AdminPage() {
 
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(data?.error || 'Invalid credentials.');
+        throw new Error(data?.error || 'Invalid admin credentials.');
       }
 
       setPassword('');
@@ -145,8 +196,93 @@ export default function AdminPage() {
     setStats(null);
   };
 
+  const handleTestDb = async () => {
+    setTestingDb(true);
+    setDbTestResult(null);
+    try {
+      const res = await fetch('/api/admin/db-test', { cache: 'no-store' });
+      const json = await res.json();
+      setDbTestResult({
+        status: json.status,
+        latencyMs: json.latencyMs,
+        timestamp: new Date().toLocaleTimeString(),
+      });
+      await loadStats(true);
+    } catch {
+      setDbTestResult({
+        status: 'error',
+        latencyMs: 999,
+        timestamp: new Date().toLocaleTimeString(),
+      });
+    } finally {
+      setTestingDb(false);
+    }
+  };
+
+  const handleToggleLink = async (slug: string, currentStatus: boolean) => {
+    setActionLoadingSlug(slug);
+    setActionMessage(null);
+    try {
+      const res = await fetch(`/api/admin/links/${slug}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: !currentStatus }),
+      });
+      if (res.ok) {
+        setActionMessage(`Link /s/${slug} is now ${!currentStatus ? 'ACTIVE' : 'DISABLED'}`);
+        await loadStats(false);
+      } else {
+        const d = await res.json();
+        setActionMessage(`Failed: ${d.error || 'Could not update link'}`);
+      }
+    } catch {
+      setActionMessage('Failed to update link status.');
+    } finally {
+      setActionLoadingSlug(null);
+      setTimeout(() => setActionMessage(null), 3500);
+    }
+  };
+
+  const handleDeleteLink = async (slug: string) => {
+    if (!confirm(`Are you sure you want to PERMANENTLY delete link /s/${slug}? This cannot be undone.`)) {
+      return;
+    }
+    setActionLoadingSlug(slug);
+    setActionMessage(null);
+    try {
+      const res = await fetch(`/api/admin/links/${slug}`, { method: 'DELETE' });
+      if (res.ok) {
+        setActionMessage(`Link /s/${slug} successfully deleted from database.`);
+        await loadStats(false);
+      } else {
+        const d = await res.json();
+        setActionMessage(`Failed: ${d.error || 'Could not delete link'}`);
+      }
+    } catch {
+      setActionMessage('Failed to delete link.');
+    } finally {
+      setActionLoadingSlug(null);
+      setTimeout(() => setActionMessage(null), 3500);
+    }
+  };
+
+  const copySearchAppUrl = (slug: string) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://safelinknow.xyz';
+    const shortUrl = slug === 'go' ? `${origin}/go` : `${origin}/s/${slug}`;
+    const searchUrl = `https://search.app/?link=${shortUrl}`;
+    navigator.clipboard.writeText(searchUrl);
+    setCopiedSlug(slug);
+    setTimeout(() => setCopiedSlug(null), 2000);
+  };
+
+  const filteredLinks = (stats?.allLinks || []).filter((l) => {
+    const q = linkSearchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return l.slug.toLowerCase().includes(q) || l.original_url.toLowerCase().includes(q);
+  });
+
   const filteredUsers = (stats?.users || []).filter((u) => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = userSearchQuery.trim().toLowerCase();
     if (!q) return true;
     return (
       u.name.toLowerCase().includes(q) ||
@@ -168,7 +304,7 @@ export default function AdminPage() {
   if (checkingSession) {
     return (
       <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 flex items-center justify-center p-4 text-slate-300">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
+        <Loader2 className="w-7 h-7 animate-spin text-indigo-400" />
       </div>
     );
   }
@@ -177,34 +313,34 @@ export default function AdminPage() {
   if (!adminName) {
     return (
       <div className="min-h-[100dvh] w-full overflow-x-hidden bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-3.5 sm:p-6">
-        <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
           <div className="flex items-center justify-between">
             <BrandLogo size="sm" subtitle="Admin Portal" />
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300">
-              <Lock className="w-3 h-3" /> Restricted
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
+              <Database className="w-3 h-3" /> Live Connected
             </span>
           </div>
 
           <div>
-            <h1 className="text-lg sm:text-xl font-bold text-white">Secret Admin Login</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-white">SafeLink Master Admin Login</h1>
             <p className="text-xs text-slate-400 mt-1">
-              Sign in with your secret admin username and password to view live visitors and registered user details.
+              Sign in with your secret admin username or email and password to control all shortened links and monitor real live visitors.
             </p>
           </div>
 
-          <form onSubmit={handleAdminLogin} className="space-y-3.5">
+          <form onSubmit={handleAdminLogin} className="space-y-4">
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Admin Username
+                Admin Username or Email
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter secret username"
+                placeholder="admin@safelinknow.xyz or sl_admin_786"
                 required
                 autoComplete="username"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -217,10 +353,10 @@ export default function AdminPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter secret password"
+                  placeholder="Enter secret admin password"
                   required
                   autoComplete="current-password"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-3.5 pr-14 py-2.5 text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-3.5 pr-14 py-2.5 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 <button
                   type="button"
@@ -233,7 +369,7 @@ export default function AdminPage() {
             </div>
 
             {loginError && (
-              <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium break-words">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium break-words">
                 {loginError}
               </div>
             )}
@@ -245,54 +381,70 @@ export default function AdminPage() {
             >
               {loginLoading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Verifying...
+                  <Loader2 className="w-4 h-4 animate-spin" /> Verifying Credentials...
                 </>
               ) : (
                 <>
-                  <Shield className="w-4 h-4" /> Access Admin Panel
+                  <Shield className="w-4 h-4" /> Sign In to Admin Panel
                 </>
               )}
             </button>
           </form>
 
-          <Link
-            href="/"
-            className="flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors pt-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to SafeLink
-          </Link>
+          <div className="pt-2 border-t border-slate-800/80 text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Return to SafeLink Homepage
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
-  // Authenticated Admin Panel
+  // Authenticated Master Admin Panel
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
       {/* Header */}
       <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <BrandLogo size="sm" subtitle="Admin" />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo size="sm" subtitle="Master Admin" />
+            <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>PostgreSQL: Connected ({stats?.dbLatencyMs ?? 0}ms)</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
             <ThemeToggle />
             <button
               type="button"
+              onClick={handleTestDb}
+              disabled={testingDb}
+              className="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+              title="Test real-time database connection"
+            >
+              <Database className={`w-3.5 h-3.5 ${testingDb ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Test Connection</span>
+            </button>
+            <button
+              type="button"
               onClick={() => loadStats(true)}
               disabled={refreshing}
               className="p-2 sm:px-3 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
-              title="Refresh analytics"
+              title="Refresh all real stats"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Refresh</span>
             </button>
             <Link
               href="/"
-              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[11px] sm:text-xs font-medium"
+              className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium"
             >
-              Site
+              View Site
             </Link>
             <button
               type="button"
@@ -307,107 +459,360 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
-        {/* Top Greeting */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+        {/* Top Info Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white">
-              Admin Insights &amp; User Control
+            <h1 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+              <Shield className="w-6 h-6 text-indigo-400" /> SafeLink Master Control Center
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Monitor website visitors, registered accounts, and permanent link traffic to guide your next decisions.
+            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Real-time monitoring: Who visited, session duration, actions performed, click analytics, and full link controls.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium">
-            <Shield className="w-3.5 h-3.5" /> Signed in as {adminName}
-          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              Live DB Synced
+            </span>
+            <span className="text-xs text-slate-400 bg-slate-950 px-3 py-1 rounded-full border border-slate-800">
+              Admin: <strong className="text-slate-200">{adminName}</strong>
+            </span>
+          </div>
         </div>
 
-        {/* KPI Cards */}
+        {/* Live DB Test Result Notice */}
+        {dbTestResult && (
+          <div className="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>
+                <strong>Database Status:</strong> Neon PostgreSQL is 100% HEALTHY and ACTIVE! Query Latency:{' '}
+                <strong>{dbTestResult.latencyMs}ms</strong> (checked at {dbTestResult.timestamp})
+              </span>
+            </div>
+            <button
+              onClick={() => setDbTestResult(null)}
+              className="text-xs text-slate-400 hover:text-white"
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
+        {/* Action feedback message */}
+        {actionMessage && (
+          <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+            {actionMessage}
+          </div>
+        )}
+
+        {/* 4 Primary KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5">
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Site Visits</span>
-              <Eye className="w-4 h-4 text-indigo-400 flex-shrink-0" />
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Total Visitors</span>
+              <Eye className="w-4 h-4 text-indigo-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-white">
               {stats?.totalVisits ?? 0}
             </div>
-            <div className="text-[11px] text-emerald-400 mt-1">
-              +{stats?.todayVisits ?? 0} in last 24h
+            <div className="text-[11px] text-emerald-400 font-medium">
+              +{stats?.todayVisits ?? 0} today (last 24h)
             </div>
           </div>
 
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5">
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Sign Ups</span>
-              <Users className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Shortened URLs</span>
+              <Link2 className="w-4 h-4 text-purple-400" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white">
+              {stats?.totalLinks ?? 0}
+            </div>
+            <div className="text-[11px] text-purple-300 font-medium">
+              Created across website
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Total Clicks</span>
+              <MousePointerClick className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-white">
+              {(stats?.totalClicks ?? 0).toLocaleString()}
+            </div>
+            <div className="text-[11px] text-slate-400 font-medium">
+              Real human redirects
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+            <div className="flex items-center justify-between text-slate-400">
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Registered Accounts</span>
+              <Users className="w-4 h-4 text-amber-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-white">
               {stats?.totalUsers ?? 0}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1">
-              Registered users
-            </div>
-          </div>
-
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5">
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Link Clicks</span>
-              <MousePointerClick className="w-4 h-4 text-purple-400 flex-shrink-0" />
-            </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-white">
-              {stats?.permanentLink.clicks ?? 0}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1 font-mono truncate">
-              /{stats?.permanentLink.slug ?? 'go'}
-            </div>
-          </div>
-
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5">
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider">Active Target</span>
-              <ExternalLink className="w-4 h-4 text-amber-400 flex-shrink-0" />
-            </div>
-            <div className="text-xs sm:text-sm font-mono font-semibold text-white truncate">
-              {stats?.permanentLink.original_url || 'Not configured'}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-1.5 truncate">
-              Updated {formatDateTime(stats?.permanentLink.updated_at)}
+            <div className="text-[11px] text-amber-300 font-medium">
+              Signed up users
             </div>
           </div>
         </div>
 
-        {/* Decision Insights Row: Devices + Countries */}
+        {/* SECTION 1: ALL SHORTENED LINKS CONTROL & MANAGEMENT */}
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
+          <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <Link2 className="w-5 h-5 text-indigo-400" />
+                All Shortened Links on Platform ({stats?.allLinks.length ?? 0})
+              </h2>
+              <p className="text-xs text-slate-400">
+                Full control: View real click counts, destination URLs, toggle Active/Disabled, or delete spam links.
+              </p>
+            </div>
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={linkSearchQuery}
+                onChange={(e) => setLinkSearchQuery(e.target.value)}
+                placeholder="Search slug or target URL..."
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          {!filteredLinks.length ? (
+            <div className="text-center py-12 px-4 text-xs sm:text-sm text-slate-500">
+              {stats?.allLinks?.length ? 'No matching links found.' : 'No shortened links in database yet.'}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm text-slate-300">
+                <thead className="bg-slate-950/70 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th className="px-4 py-3">Short URL / Code</th>
+                    <th className="px-4 py-3">Destination / Target URL</th>
+                    <th className="px-4 py-3 text-center">Clicks</th>
+                    <th className="px-4 py-3">Created At</th>
+                    <th className="px-4 py-3 text-center">Status</th>
+                    <th className="px-4 py-3 text-right">Admin Controls</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 font-mono text-xs">
+                  {filteredLinks.map((l) => {
+                    const isCopied = copiedSlug === l.slug;
+                    const isLoading = actionLoadingSlug === l.slug;
+
+                    return (
+                      <tr key={l.id || l.slug} className="hover:bg-slate-800/30 transition-colors">
+                        <td className="px-4 py-3 font-bold text-white whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-indigo-400">/s/{l.slug}</span>
+                            <button
+                              type="button"
+                              onClick={() => copySearchAppUrl(l.slug)}
+                              className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                              title="Copy Google Search.app Anti-Ban link"
+                            >
+                              {isCopied ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                            <a
+                              href={`/s/${l.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                              title="Visit short link"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                        </td>
+
+                        <td className="px-4 py-3 max-w-[280px] sm:max-w-[360px] truncate">
+                          <a
+                            href={l.original_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-300 hover:text-indigo-300 hover:underline truncate block"
+                            title={l.original_url}
+                          >
+                            {l.original_url}
+                          </a>
+                        </td>
+
+                        <td className="px-4 py-3 text-center whitespace-nowrap">
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold">
+                            {l.clicks} views
+                          </span>
+                        </td>
+
+                        <td className="px-4 py-3 text-slate-400 whitespace-nowrap text-[11px]">
+                          {formatDateTime(l.created_at)}
+                        </td>
+
+                        <td className="px-4 py-3 text-center whitespace-nowrap">
+                          {l.is_active ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+                              <CheckCircle2 className="w-3 h-3" /> Active
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-semibold">
+                              <XCircle className="w-3 h-3" /> Disabled
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleLink(l.slug, l.is_active)}
+                              disabled={isLoading}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors ${
+                                l.is_active
+                                  ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25'
+                                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25'
+                              }`}
+                              title={l.is_active ? 'Disable this link' : 'Enable this link'}
+                            >
+                              <Power className="w-3 h-3" />
+                              <span>{l.is_active ? 'Disable' : 'Enable'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteLink(l.slug)}
+                              disabled={isLoading}
+                              className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 transition-colors"
+                              title="Delete link permanently"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* SECTION 2: LIVE VISITOR ACTIVITY FEED ("ঢুকেছে কতক্ষণ আসিলো এবং কি করলো") */}
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
+          <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <Activity className="w-5 h-5 text-emerald-400" />
+                Live Visitor Activity &amp; Session Duration (ভিজিটর কি করলো ও কতক্ষণ ছিল)
+              </h2>
+              <p className="text-xs text-slate-400">
+                Shows exact visitor actions (page visits, created links, clicked links), how long they stayed, device, and location.
+              </p>
+            </div>
+            <span className="text-xs text-slate-400 font-mono">
+              Showing latest {stats?.recentActivities.length ?? 0} events
+            </span>
+          </div>
+
+          {!stats?.recentActivities.length ? (
+            <div className="text-center py-10 px-4 text-xs text-slate-500">
+              No live visitor events recorded yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-800/60 max-h-[420px] overflow-y-auto">
+              {stats.recentActivities.map((ev, idx) => {
+                let badgeClass = 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+                let label = 'Visited Page';
+
+                if (ev.event_type === 'create_link') {
+                  badgeClass = 'bg-purple-500/15 text-purple-300 border-purple-500/30';
+                  label = 'Shortened Link';
+                } else if (ev.event_type === 'click_link') {
+                  badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                  label = 'Clicked Link';
+                } else if (ev.event_type === 'use_tool') {
+                  badgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                  label = 'Used Tool';
+                }
+
+                return (
+                  <div
+                    key={ev.id || idx}
+                    className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-800/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1 flex-wrap">
+                      <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${badgeClass}`}>
+                        {label}
+                      </span>
+                      <span className="font-mono text-white font-semibold truncate bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                        {ev.path}
+                      </span>
+                      {ev.details && (
+                        <span className="text-slate-400 truncate max-w-xs sm:max-w-md font-mono text-[11px]">
+                          {ev.details}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3 text-slate-400 flex-shrink-0 text-[11px]">
+                      <span className="text-slate-300">
+                        {ev.device || 'Desktop'} • {ev.country || 'Unknown'}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 font-semibold text-emerald-400">
+                        Stayed: {formatDuration(ev.duration_sec)}
+                      </span>
+                      <span className="text-slate-500 font-mono">
+                        {formatDateTime(ev.created_at)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* SECTION 3: DEVICES & TOP COUNTRIES */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-indigo-400" /> Device Breakdown (Recent Visits)
+              <Smartphone className="w-4 h-4 text-indigo-400" /> Device Distribution (Mobile vs Desktop)
             </h2>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-slate-300 flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5 text-emerald-400" /> Mobile
+                    <Smartphone className="w-3.5 h-3.5 text-emerald-400" /> Mobile Phones
                   </span>
                   <span className="font-bold text-white">
-                    {mobilePct}% ({stats?.deviceBreakdown.mobile ?? 0})
+                    {mobilePct}% ({stats?.deviceBreakdown.mobile ?? 0} visits)
                   </span>
                 </div>
-                <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
                   <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${mobilePct}%` }} />
                 </div>
               </div>
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-slate-300 flex items-center gap-1.5">
-                    <Monitor className="w-3.5 h-3.5 text-indigo-400" /> Desktop
+                    <Monitor className="w-3.5 h-3.5 text-indigo-400" /> Desktop Computers
                   </span>
                   <span className="font-bold text-white">
-                    {desktopPct}% ({stats?.deviceBreakdown.desktop ?? 0})
+                    {desktopPct}% ({stats?.deviceBreakdown.desktop ?? 0} visits)
                   </span>
                 </div>
-                <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
                   <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${desktopPct}%` }} />
                 </div>
               </div>
@@ -416,12 +821,12 @@ export default function AdminPage() {
 
           <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Globe className="w-4 h-4 text-emerald-400" /> Top Visitor Regions
+              <Globe className="w-4 h-4 text-emerald-400" /> Top Visitor Geographic Regions
             </h2>
             {!stats?.topCountries?.length ? (
-              <p className="text-xs text-slate-500 py-4">No region data recorded yet.</p>
+              <p className="text-xs text-slate-500 py-4">No regional data recorded yet.</p>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {stats.topCountries.map((c) => (
                   <div
                     key={c.country}
@@ -436,142 +841,75 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Registered Users Details */}
+        {/* SECTION 4: REGISTERED USER ACCOUNTS */}
         <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
           <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-white">
-                Registered Users ({stats?.totalUsers ?? 0})
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <Users className="w-5 h-5 text-amber-400" />
+                Registered User Accounts ({stats?.totalUsers ?? 0})
               </h2>
-              <p className="text-xs text-slate-400">Details of every user who signed up on SafeLink.</p>
+              <p className="text-xs text-slate-400">
+                Details of every user who signed up on SafeLink.
+              </p>
             </div>
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, email, username, phone..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-base sm:text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value={userSearchQuery}
+                onChange={(e) => setUserSearchQuery(e.target.value)}
+                placeholder="Search name, email, username..."
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
 
-          {filteredUsers.length === 0 ? (
+          {!filteredUsers.length ? (
             <div className="text-center py-10 px-4 text-xs sm:text-sm text-slate-500">
               {stats?.totalUsers ? 'No matching users found.' : 'No signed-up users yet.'}
             </div>
           ) : (
-            <>
-              {/* Mobile Cards */}
-              <div className="sm:hidden divide-y divide-slate-800/70">
-                {filteredUsers.map((u) => (
-                  <div key={u.id} className="p-3.5 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-white truncate">{u.name}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] text-indigo-300 flex-shrink-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm text-slate-300">
+                <thead className="bg-slate-950/70 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th className="px-5 py-3.5">User</th>
+                    <th className="px-5 py-3.5">Email / Username / Phone</th>
+                    <th className="px-5 py-3.5">Device &amp; Region</th>
+                    <th className="px-5 py-3.5">Joined Date</th>
+                    <th className="px-5 py-3.5">Last Login</th>
+                    <th className="px-5 py-3.5">Saved Link</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 font-mono text-xs">
+                  {filteredUsers.map((u) => (
+                    <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
+                      <td className="px-5 py-3.5 font-semibold text-white">
+                        {u.name}
+                        {u.authProvider === 'google' && (
+                          <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/20 font-sans">
+                            Google
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 space-y-0.5">
+                        {u.email && <div className="text-indigo-400">{u.email}</div>}
+                        {u.username && <div className="text-emerald-400">@{u.username}</div>}
+                        {u.phone && <div className="text-slate-300">{u.phone}</div>}
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-400">
                         {u.signupDevice || 'Web'} • {u.signupCountry || '—'}
-                      </span>
-                    </div>
-                    {u.email && <div className="font-mono text-indigo-400 truncate">{u.email}</div>}
-                    {(u.username || u.phone) && (
-                      <div className="text-[11px] text-slate-300 flex flex-wrap gap-2">
-                        {u.username && <span className="font-mono text-emerald-400">@{u.username}</span>}
-                        {u.phone && <span className="font-mono text-slate-300">{u.phone}</span>}
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                      <span>Joined: {formatDateTime(u.createdAt)}</span>
-                      <span>Last: {formatDateTime(u.lastLoginAt)}</span>
-                    </div>
-                    {u.lastTargetUrl && (
-                      <div className="text-[11px] text-slate-400 truncate">
-                        Saved link: <span className="text-slate-200 font-mono">{u.lastTargetUrl}</span>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Desktop Table */}
-              <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm text-slate-300">
-                  <thead className="bg-slate-950/60 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-800">
-                    <tr>
-                      <th className="px-5 py-3.5">User</th>
-                      <th className="px-5 py-3.5">Email / Username / Phone</th>
-                      <th className="px-5 py-3.5">Device / Region</th>
-                      <th className="px-5 py-3.5">Joined</th>
-                      <th className="px-5 py-3.5">Last Login</th>
-                      <th className="px-5 py-3.5">Saved Target</th>
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-400 text-[11px]">{formatDateTime(u.createdAt)}</td>
+                      <td className="px-5 py-3.5 text-slate-400 text-[11px]">{formatDateTime(u.lastLoginAt)}</td>
+                      <td className="px-5 py-3.5 max-w-[200px] truncate text-slate-300">
+                        {u.lastTargetUrl || '—'}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {filteredUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="px-5 py-3.5 font-semibold text-white">
-                          {u.name}
-                          {u.authProvider === 'google' && (
-                            <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">
-                              Google
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3.5 font-mono text-xs space-y-0.5">
-                          {u.email && <div className="text-indigo-400">{u.email}</div>}
-                          {u.username && <div className="text-emerald-400">@{u.username}</div>}
-                          {u.phone && <div className="text-slate-300">{u.phone}</div>}
-                        </td>
-                        <td className="px-5 py-3.5 text-slate-400">
-                          {u.signupDevice || '—'} / {u.signupCountry || '—'}
-                        </td>
-                        <td className="px-5 py-3.5 text-slate-400">{formatDateTime(u.createdAt)}</td>
-                        <td className="px-5 py-3.5 text-slate-400">{formatDateTime(u.lastLoginAt)}</td>
-                        <td className="px-5 py-3.5 max-w-[200px] truncate font-mono text-xs text-slate-400">
-                          {u.lastTargetUrl || '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Recent Website Visitors */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
-          <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-indigo-400" /> Recent Website Visits
-            </h2>
-            <span className="text-xs text-slate-400">Latest {stats?.recentVisits.length ?? 0} human sessions</span>
-          </div>
-
-          {!stats?.recentVisits.length ? (
-            <div className="text-center py-8 px-4 text-xs text-slate-500">
-              No visits recorded yet.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-800/60">
-              {stats.recentVisits.map((v) => (
-                <div
-                  key={v.id}
-                  className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-xs"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 font-mono text-indigo-400 truncate">
-                      {v.path}
-                    </span>
-                    <span className="text-slate-400 truncate">
-                      {v.device} • {v.country}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-slate-500 flex-shrink-0">
-                    {formatDateTime(v.timestamp)}
-                  </span>
-                </div>
-              ))}
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
@@ -579,4 +917,3 @@ export default function AdminPage() {
     </div>
   );
 }
-

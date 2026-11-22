@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import Link from 'next/link';
-import { resolveDestinationBySlug, incrementClicks } from '@/lib/db';
+import { resolveDestinationBySlug, incrementClicks, recordSiteEvent } from '@/lib/db';
 import {
   createChallengeToken,
   isSocialCrawler,
@@ -73,8 +73,23 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
   // Direct instant redirect when user chose to disable the 5-second gate
   if (isDirect) {
     void incrementClicks(code).catch(() => {});
+    void recordSiteEvent({
+      event_type: 'click_link',
+      path: `/s/${code}`,
+      details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
+      country: headerList.get('x-vercel-ip-country') || 'Unknown',
+      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+    }).catch(() => {});
     redirect(destinationUrl);
   }
+
+  void recordSiteEvent({
+    event_type: 'click_link',
+    path: `/s/${code}`,
+    details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
+    country: headerList.get('x-vercel-ip-country') || 'Unknown',
+    device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+  }).catch(() => {});
 
   let destinationHost = 'external link';
   try {

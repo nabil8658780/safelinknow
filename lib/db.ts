@@ -54,6 +54,18 @@ async function ensureLinksTable(sql: any) {
       );
     `;
     await sql`
+      CREATE TABLE IF NOT EXISTS site_events (
+        id SERIAL PRIMARY KEY,
+        event_type TEXT NOT NULL,
+        path TEXT NOT NULL,
+        details TEXT,
+        device TEXT DEFAULT 'Desktop',
+        country TEXT DEFAULT 'Unknown',
+        duration_sec INTEGER DEFAULT 0,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
       CREATE TABLE IF NOT EXISTS ip_rate_limits (
         id SERIAL PRIMARY KEY,
         ip TEXT NOT NULL,
@@ -62,6 +74,9 @@ async function ensureLinksTable(sql: any) {
     `;
     await sql`
       CREATE INDEX IF NOT EXISTS idx_ip_rate_limits_window ON ip_rate_limits (ip, created_at);
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_site_events_created ON site_events (created_at DESC);
     `;
     _tableInitialized = true;
   } catch (err) {
@@ -546,18 +561,25 @@ export async function getLinksBySlugs(slugs: string[]): Promise<LinkRecord[]> {
   return results.filter((r): r is LinkRecord => r !== null);
 }
 
-export async function listAllLinks(limit = 50): Promise<LinkRecord[]> {
+export async function listAllLinks(limit = 100, activeOnly = false): Promise<LinkRecord[]> {
   const sql = getNeon();
   if (sql) {
     try {
       await ensureLinksTable(sql);
-      const rows = await sql`
-        SELECT slug, original_url, clicks, is_active, created_at, updated_at
-        FROM links
-        WHERE is_active = TRUE
-        ORDER BY updated_at DESC
-        LIMIT ${limit};
-      `;
+      const rows = activeOnly
+        ? await sql`
+            SELECT slug, original_url, clicks, is_active, created_at, updated_at
+            FROM links
+            WHERE is_active = TRUE
+            ORDER BY created_at DESC
+            LIMIT ${limit};
+          `
+        : await sql`
+            SELECT slug, original_url, clicks, is_active, created_at, updated_at
+            FROM links
+            ORDER BY created_at DESC
+            LIMIT ${limit};
+          `;
       return rows.map((r: any) => ({
         id: r.slug,
         slug: r.slug,
@@ -573,8 +595,165 @@ export async function listAllLinks(limit = 50): Promise<LinkRecord[]> {
   }
 
   return Array.from(memoryStore.values())
-    .filter((l) => l.is_active)
+    .filter((l) => (activeOnly ? l.is_active : true))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+}
+
+export async function deleteLinkFromDb(slug: string): Promise<boolean> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`DELETE FROM links WHERE slug = ${slug};`;
+      await sql`DELETE FROM link_history WHERE slug = ${slug};`;
+      memoryStore.delete(slug);
+      return true;
+    } catch (err) {
+      console.error('deleteLinkFromDb error:', err);
+      return false;
+    }
+  }
+  memoryStore.delete(slug);
+  return true;
+}
+
+export async function toggleLinkActiveInDb(slug: string, isActive: boolean): Promise<boolean> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`
+        UPDATE links
+        SET is_active = ${isActive}, updated_at = NOW()
+        WHERE slug = ${slug};
+      `;
+      const mem = memoryStore.get(slug);
+      if (mem) mem.is_active = isActive;
+      return true;
+    } catch (err) {
+      console.error('toggleLinkActiveInDb error:', err);
+      return false;
+    }
+  }
+  const mem = memoryStore.get(slug);
+  if (mem) mem.is_active = isActive;
+  return true;
+}
+
+export interface SiteEventRecord {
+  id?: number;
+  event_type: 'page_view' | 'create_link' | 'click_link' | 'use_tool';
+  path: string;
+  details?: string;
+  device?: string;
+  country?: string;
+  duration_sec?: number;
+  created_at?: string;
+}
+
+export async function recordSiteEvent(event: {
+  event_type: 'page_view' | 'create_link' | 'click_link' | 'use_tool';
+  path: string;
+  details?: string;
+  device?: string;
+  country?: string;
+  duration_sec?: number;
+}): Promise<void> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`
+        INSERT INTO site_events (event_type, path, details, device, country, duration_sec)
+        VALUES (
+          ${event.event_type},
+          ${(event.path || '/').slice(0, 150)},
+          ${(event.details || '').slice(0, 300)},
+          ${event.device || 'Desktop'},
+          ${event.country || 'Unknown'},
+          ${Number(event.duration_sec) || 0}
+        );
+      `;
+      return;
+    } catch (err) {
+      console.error('Neon recordSiteEvent error:', err);
+    }
+  }
+}
+
+export async function getRecentSiteEvents(limit = 40): Promise<SiteEventRecord[]> {
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const rows = await sql`
+        SELECT id, event_type, path, details, device, country, duration_sec, created_at
+        FROM site_events
+        ORDER BY created_at DESC
+        LIMIT ${limit};
+      `;
+      return rows.map((r: any) => ({
+        id: Number(r.id),
+        event_type: r.event_type,
+        path: r.path,
+        details: r.details,
+        device: r.device,
+        country: r.country,
+        duration_sec: Number(r.duration_sec) || 0,
+        created_at: new Date(r.created_at).toISOString(),
+      }));
+    } catch (err) {
+      console.error('getRecentSiteEvents error:', err);
+    }
+  }
+  return [];
+}
+
+export async function getSiteStatsSummary(): Promise<{
+  totalLinks: number;
+  totalClicks: number;
+  totalVisits: number;
+  todayVisits: number;
+  dbHealthy: boolean;
+  latencyMs: number;
+}> {
+  const sql = getNeon();
+  const startTime = Date.now();
+  let totalLinks = 0;
+  let totalClicks = 0;
+  let totalVisits = 0;
+  let todayVisits = 0;
+  let dbHealthy = false;
+
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      const [linksCount, clicksSum, visitsCount, todayVisitsCount] = await Promise.all([
+        sql`SELECT COUNT(*)::int AS count FROM links;`,
+        sql`SELECT COALESCE(SUM(clicks), 0)::int AS sum FROM links;`,
+        sql`SELECT COUNT(*)::int AS count FROM site_events;`,
+        sql`SELECT COUNT(*)::int AS count FROM site_events WHERE created_at >= NOW() - INTERVAL '24 hours';`,
+      ]);
+
+      totalLinks = Number(linksCount[0]?.count || 0);
+      totalClicks = Number(clicksSum[0]?.sum || 0);
+      totalVisits = Number(visitsCount[0]?.count || 0);
+      todayVisits = Number(todayVisitsCount[0]?.count || 0);
+      dbHealthy = true;
+    } catch (err) {
+      console.error('Neon getSiteStatsSummary error:', err);
+    }
+  }
+
+  const latencyMs = Date.now() - startTime;
+  return {
+    totalLinks,
+    totalClicks,
+    totalVisits,
+    todayVisits,
+    dbHealthy,
+    latencyMs,
+  };
 }
 
 export async function deactivateLink(idOrSlug: string): Promise<boolean> {
