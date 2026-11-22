@@ -37,6 +37,9 @@ import {
   mergePermanentLinkClicks,
   savePermanentLink,
   formatLinkDateTime,
+  updateHistoryLinkAntiBypass,
+  toggleAllHistoryLinksAntiBypass,
+  getLinkFormattedUrl,
 } from '@/lib/browserStorage';
 
 interface HomeGatewayProps {
@@ -90,6 +93,9 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
       setPermanentLink(saved);
       if (saved.original_url) {
         setUrl(saved.original_url);
+      }
+      if (typeof saved.anti_bypass === 'boolean') {
+        setAntiBypassEnabled(saved.anti_bypass);
       }
     }
     const historyList = loadLinkHistory();
@@ -190,6 +196,7 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
         clicks: Number(json.data.clicks) || 0,
         created_at: json.data.created_at,
         updated_at: json.data.updated_at || new Date().toISOString(),
+        anti_bypass: antiBypassEnabled,
       };
 
       savePermanentLink(updatedLink);
@@ -446,7 +453,16 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
                   type="button"
                   role="switch"
                   aria-checked={antiBypassEnabled}
-                  onClick={() => setAntiBypassEnabled(!antiBypassEnabled)}
+                  onClick={() => {
+                    const nextVal = !antiBypassEnabled;
+                    setAntiBypassEnabled(nextVal);
+                    const current = loadPermanentLink();
+                    if (current) {
+                      const updated = { ...current, anti_bypass: nextVal };
+                      savePermanentLink(updated);
+                      setPermanentLink(updated);
+                    }
+                  }}
                   className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     antiBypassEnabled ? 'bg-emerald-500' : 'bg-slate-700'
                   }`}
@@ -481,7 +497,7 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
           )}
         </div>
 
-        {/* Shortened Links History List with numbers and time */}
+        {/* Shortened Links History List with individual and bulk 5-Second Anti-Bypass toggles */}
         {hasHydrated && history.length > 0 && (
           <div className="mt-6 bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl text-left max-w-xl mx-auto backdrop-blur-md space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800/80 pb-3 flex-wrap gap-2">
@@ -491,22 +507,38 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
                   Shortened Links History (মোট লিঙ্ক)
                 </h2>
               </div>
-              <span className="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-extrabold text-xs">
-                Total: {history.length} {history.length === 1 ? 'Link' : 'Links'}
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const allEnabled = history.every((h) => h.anti_bypass !== false);
+                    const next = toggleAllHistoryLinksAntiBypass(!allEnabled);
+                    setHistory(next);
+                  }}
+                  className="text-[10px] sm:text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium transition-colors"
+                  title="সবগুলো লিঙ্কের ৫ সেকেন্ড গেট একসাথে অন বা অফ করুন"
+                >
+                  {history.every((h) => h.anti_bypass !== false) ? 'সবগুলো 0s অফ' : 'সবগুলো 5s অন'}
+                </button>
+                <span className="px-2.5 sm:px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-extrabold text-xs">
+                  Total: {history.length}
+                </span>
+              </div>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {history.map((item, index) => {
                 const itemNum = history.length - index;
                 const isItemCopied = copiedId === item.id;
+                const itemAntiBypass = item.anti_bypass !== false;
                 const itemPath =
                   item.slug === PERMANENT_SLUG ? `/${PERMANENT_SLUG}` : `/s/${item.slug}`;
-                const itemFullUrl = item.short_url || `${origin}${itemPath}`;
+                const { searchAppUrl: itemSearchUrl } = getLinkFormattedUrl(item, origin);
+
                 return (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 hover:border-slate-700/80 transition-all space-y-2"
+                    className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 hover:border-slate-700/80 transition-all space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
@@ -539,7 +571,50 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
                       </a>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 text-xs">
+                    {/* Individual 5-Second Anti-Bypass Switch */}
+                    <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/90 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <ShieldCheck
+                          className={`w-3.5 h-3.5 flex-shrink-0 ${
+                            itemAntiBypass ? 'text-emerald-400' : 'text-slate-500'
+                          }`}
+                        />
+                        <span className="text-[11px] text-slate-300 truncate">
+                          ৫ সে. অ্যান্টি-বাইপাস:{' '}
+                          {itemAntiBypass ? (
+                            <span className="text-emerald-400 font-semibold">চালু (5s Gate)</span>
+                          ) : (
+                            <span className="text-amber-400 font-semibold">বন্ধ (0s Direct)</span>
+                          )}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={itemAntiBypass}
+                        onClick={() => {
+                          const updated = updateHistoryLinkAntiBypass(item.id, !itemAntiBypass);
+                          setHistory(updated);
+                        }}
+                        className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                          itemAntiBypass ? 'bg-emerald-500' : 'bg-slate-700'
+                        }`}
+                        title={
+                          itemAntiBypass
+                            ? 'Click to turn OFF 5s gateway for this link'
+                            : 'Click to turn ON 5s gateway for this link'
+                        }
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                            itemAntiBypass ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-0.5 text-xs">
                       <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-semibold">
                         <Eye className="w-3 h-3" /> {item.clicks} views
                       </span>
@@ -547,7 +622,6 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
                         <button
                           type="button"
                           onClick={() => {
-                            const itemSearchUrl = `https://search.app/?link=${itemFullUrl}`;
                             navigator.clipboard.writeText(itemSearchUrl);
                             setCopiedId(item.id);
                             setTimeout(() => setCopiedId(null), 2500);
@@ -565,7 +639,7 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
                           )}
                         </button>
                         <a
-                          href={`https://search.app/?link=${itemFullUrl}`}
+                          href={itemSearchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-all"

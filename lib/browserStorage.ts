@@ -13,6 +13,7 @@ export interface BrowserSavedLink {
   clicks: number;
   created_at: string;
   updated_at?: string;
+  anti_bypass?: boolean;
 }
 
 export interface HistoryLinkItem {
@@ -24,6 +25,7 @@ export interface HistoryLinkItem {
   clicks: number;
   created_at: string;
   updated_at?: string;
+  anti_bypass?: boolean;
 }
 
 const PERMANENT_LINK_KEY = 'safelink_permanent_link_v1';
@@ -77,6 +79,7 @@ export function loadPermanentLink(): BrowserSavedLink | null {
       clicks: Number(parsed.clicks) || 0,
       created_at: parsed.created_at || new Date().toISOString(),
       updated_at: parsed.updated_at,
+      anti_bypass: parsed.anti_bypass !== false,
     };
   } catch {
     return null;
@@ -115,6 +118,7 @@ export function loadLinkHistory(): HistoryLinkItem[] {
           original_url: currentPerm.original_url,
           clicks: currentPerm.clicks,
           created_at: currentPerm.created_at,
+          anti_bypass: currentPerm.anti_bypass !== false,
         };
         saveLinkHistory([initial]);
         return [initial];
@@ -140,6 +144,7 @@ export function loadLinkHistory(): HistoryLinkItem[] {
         clicks: Number(item.clicks) || 0,
         created_at: item.created_at || new Date().toISOString(),
         updated_at: item.updated_at,
+        anti_bypass: item.anti_bypass !== false,
       };
     });
   } catch {
@@ -168,6 +173,7 @@ export function addLinkToHistory(link: {
   original_url: string;
   clicks?: number;
   created_at?: string;
+  anti_bypass?: boolean;
 }): HistoryLinkItem[] {
   const currentHistory = loadLinkHistory();
   const nextSerial = currentHistory.length + 1;
@@ -182,12 +188,58 @@ export function addLinkToHistory(link: {
     clicks: Number(link.clicks) || 0,
     created_at: link.created_at || now,
     updated_at: now,
+    anti_bypass: link.anti_bypass !== false,
   };
 
   // Prepend to show the most recent link at the top
   const updated = [newItem, ...currentHistory];
   saveLinkHistory(updated);
   return updated;
+}
+
+/**
+ * Updates 5-second anti-bypass setting for an individual history link item.
+ */
+export function updateHistoryLinkAntiBypass(id: string, antiBypass: boolean): HistoryLinkItem[] {
+  const current = loadLinkHistory();
+  const updated = current.map((item) => {
+    if (item.id === id) {
+      return { ...item, anti_bypass: antiBypass };
+    }
+    return item;
+  });
+  saveLinkHistory(updated);
+  return updated;
+}
+
+/**
+ * Toggles 5-second anti-bypass setting for all shortened history links at once.
+ */
+export function toggleAllHistoryLinksAntiBypass(antiBypass: boolean): HistoryLinkItem[] {
+  const current = loadLinkHistory();
+  const updated = current.map((item) => ({ ...item, anti_bypass: antiBypass }));
+  saveLinkHistory(updated);
+  return updated;
+}
+
+/**
+ * Helper to build both direct/gated raw URL and Google search.app anti-ban URL.
+ */
+export function getLinkFormattedUrl(
+  item: { short_url?: string; slug?: string; anti_bypass?: boolean },
+  origin = ''
+): { rawUrl: string; searchAppUrl: string } {
+  const isAntiBypass = item.anti_bypass !== false;
+  const baseShort =
+    item.short_url ||
+    (item.slug === PERMANENT_SLUG ? `${origin}/${PERMANENT_SLUG}` : `${origin}/s/${item.slug || PERMANENT_SLUG}`);
+  const rawUrl = isAntiBypass
+    ? baseShort
+    : baseShort.includes('?')
+      ? `${baseShort}&direct=1`
+      : `${baseShort}?direct=1`;
+  const searchAppUrl = `https://search.app/?link=${rawUrl}`;
+  return { rawUrl, searchAppUrl };
 }
 
 /**
