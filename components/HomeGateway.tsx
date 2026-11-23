@@ -732,12 +732,6 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
             <Link href="/contact" className="hover:text-white transition-colors">
               Contact
             </Link>
-            <Link href="/debug" className="hover:text-white transition-colors">
-              Debugger
-            </Link>
-            <Link href="/dashboard" className="hover:text-white transition-colors">
-              Dashboard
-            </Link>
           </div>
         </div>
       </footer>

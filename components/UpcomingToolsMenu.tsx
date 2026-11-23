@@ -62,25 +62,16 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
       description: 'Facebook-Safe Short Links & 5s Smart Gate',
       href: '/',
       icon: Link2,
-      badge: 'Public',
+      badge: 'Live',
       isPublic: true,
       color: 'from-emerald-500/20 to-teal-500/20 text-emerald-400 border-emerald-500/30',
-    },
-    {
-      name: 'Dashboard',
-      description: 'Live Analytics, Click Stats & User Profile',
-      href: '/dashboard',
-      icon: BarChart3,
-      badge: 'Public',
-      isPublic: true,
-      color: 'from-amber-500/20 to-orange-500/20 text-amber-400 border-amber-500/30',
     },
     {
       name: 'PDF Converter',
       description: 'Compress, Merge, Split, JPG ↔ PDF, Lock & Unlock',
       href: '/pdf-converter',
       icon: FileText,
-      badge: 'Public',
+      badge: 'Live',
       isPublic: true,
       color: 'from-rose-500/20 to-indigo-500/20 text-rose-400 border-rose-500/30',
     },
@@ -203,13 +194,7 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
             <span className="flex items-center gap-1">
               <Clock className="w-3 h-3 text-slate-400" /> 100% Free &amp; No Login
             </span>
-            <Link
-              href="/dashboard"
-              onClick={() => setIsOpen(false)}
-              className="text-indigo-400 hover:text-indigo-300 font-medium"
-            >
-              Live Dashboard &rarr;
-            </Link>
+            <span className="text-slate-500 font-medium">SafeLink Suite</span>
           </div>
         </div>
       )}
