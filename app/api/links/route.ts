@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUniqueLink, checkAndRecordIpRateLimit, recordSiteEvent } from '@/lib/db';
+import { isOwnerRequest } from '@/lib/admin';
 import {
   validateDestinationUrl,
   checkGoogleSafeBrowsing,
@@ -80,16 +81,19 @@ export async function POST(req: NextRequest) {
     const host = req.headers.get('host') || 'safelinknow.xyz';
     const protocol = req.headers.get('x-forwarded-proto') || 'https';
 
-    const savedRecord = await createUniqueLink(targetUrl);
+    const isOwner = await isOwnerRequest(req);
+    const savedRecord = await createUniqueLink(targetUrl, isOwner);
 
-    // Record activity in real database for admin dashboard
-    void recordSiteEvent({
-      event_type: 'create_link',
-      path: `/s/${savedRecord.slug}`,
-      details: `Shortened to: ${targetUrl.slice(0, 80)}`,
-      country: req.headers.get('x-vercel-ip-country') || 'Unknown',
-      device: req.headers.get('user-agent')?.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-    }).catch(() => {});
+    // Only record public user link creations in the live public activity feed
+    if (!isOwner) {
+      void recordSiteEvent({
+        event_type: 'create_link',
+        path: `/s/${savedRecord.slug}`,
+        details: `Shortened to: ${targetUrl.slice(0, 80)}`,
+        country: req.headers.get('x-vercel-ip-country') || 'Unknown',
+        device: req.headers.get('user-agent')?.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+      }).catch(() => {});
+    }
 
     // If user optionally signed in, remember their latest target URL on their profile
     const sessionUser = await getSessionUser();

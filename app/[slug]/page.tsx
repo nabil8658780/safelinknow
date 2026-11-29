@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getLatestLink, resolveDestinationBySlug, incrementClicks, PERMANENT_SLUG, recordSiteEvent } from '@/lib/db';
+import { isOwnerServerContext } from '@/lib/admin';
 import {
   createChallengeToken,
   isSocialCrawler,
@@ -76,27 +77,6 @@ export default async function RedirectPage({ params, searchParams }: Props) {
     notFound();
   }
 
-  // Direct instant redirect when user chose to disable the 5-second gate
-  if (isDirect) {
-    void incrementClicks(slug).catch(() => {});
-    void recordSiteEvent({
-      event_type: 'click_link',
-      path: `/${slug}`,
-      details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
-      country: headerList.get('x-vercel-ip-country') || 'Unknown',
-      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-    }).catch(() => {});
-    redirect(destinationUrl);
-  }
-
-  void recordSiteEvent({
-    event_type: 'click_link',
-    path: `/${slug}`,
-    details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
-    country: headerList.get('x-vercel-ip-country') || 'Unknown',
-    device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-  }).catch(() => {});
-
   let destinationHost = 'external link';
   try {
     destinationHost = new URL(destinationUrl).hostname;
@@ -104,7 +84,7 @@ export default async function RedirectPage({ params, searchParams }: Props) {
     destinationHost = 'external link';
   }
 
-  // Social crawlers get static gate HTML only
+  // Social crawlers get static gate HTML only without inflating click stats
   if (isSocialCrawler(userAgent)) {
     return (
       <main className="min-h-[100dvh] w-full flex items-center justify-center bg-slate-950 p-6 text-slate-200">
@@ -122,6 +102,33 @@ export default async function RedirectPage({ params, searchParams }: Props) {
         </div>
       </main>
     );
+  }
+
+  const isOwner = await isOwnerServerContext();
+
+  // Direct instant redirect when user chose to disable the 5-second gate
+  if (isDirect) {
+    if (!isOwner) {
+      void incrementClicks(slug).catch(() => {});
+      void recordSiteEvent({
+        event_type: 'click_link',
+        path: `/${slug}`,
+        details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
+        country: headerList.get('x-vercel-ip-country') || 'Unknown',
+        device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+      }).catch(() => {});
+    }
+    redirect(destinationUrl);
+  }
+
+  if (!isOwner) {
+    void recordSiteEvent({
+      event_type: 'click_link',
+      path: `/${slug}`,
+      details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
+      country: headerList.get('x-vercel-ip-country') || 'Unknown',
+      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+    }).catch(() => {});
   }
 
   // Dead-target check

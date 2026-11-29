@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { resolveDestinationBySlug, incrementClicks, recordSiteEvent } from '@/lib/db';
+import { isOwnerServerContext } from '@/lib/admin';
 import {
   createChallengeToken,
   isSocialCrawler,
@@ -70,27 +71,6 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
     notFound();
   }
 
-  // Direct instant redirect when user chose to disable the 5-second gate
-  if (isDirect) {
-    void incrementClicks(code).catch(() => {});
-    void recordSiteEvent({
-      event_type: 'click_link',
-      path: `/s/${code}`,
-      details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
-      country: headerList.get('x-vercel-ip-country') || 'Unknown',
-      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-    }).catch(() => {});
-    redirect(destinationUrl);
-  }
-
-  void recordSiteEvent({
-    event_type: 'click_link',
-    path: `/s/${code}`,
-    details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
-    country: headerList.get('x-vercel-ip-country') || 'Unknown',
-    device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-  }).catch(() => {});
-
   let destinationHost = 'external link';
   try {
     destinationHost = new URL(destinationUrl).hostname;
@@ -98,9 +78,7 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
     destinationHost = 'external link';
   }
 
-  // 2. Crawler Branch:
-  // if UA matches facebookexternalhit|Facebot|facebookcatalog|Twitterbot|TelegramBot|Googlebot,
-  // return HTTP 200 with static gate HTML only — no countdown, no Turnstile, no client JS.
+  // 2. Social Crawler Branch FIRST so bots never inflate clicks or site_events
   if (isSocialCrawler(userAgent)) {
     return (
       <main className="min-h-[100dvh] w-full flex items-center justify-center bg-slate-950 p-6 text-slate-200">
@@ -118,6 +96,33 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
         </div>
       </main>
     );
+  }
+
+  const isOwner = await isOwnerServerContext();
+
+  // Direct instant redirect when user chose to disable the 5-second gate
+  if (isDirect) {
+    if (!isOwner) {
+      void incrementClicks(code).catch(() => {});
+      void recordSiteEvent({
+        event_type: 'click_link',
+        path: `/s/${code}`,
+        details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
+        country: headerList.get('x-vercel-ip-country') || 'Unknown',
+        device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+      }).catch(() => {});
+    }
+    redirect(destinationUrl);
+  }
+
+  if (!isOwner) {
+    void recordSiteEvent({
+      event_type: 'click_link',
+      path: `/s/${code}`,
+      details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
+      country: headerList.get('x-vercel-ip-country') || 'Unknown',
+      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+    }).catch(() => {});
   }
 
   // 3. Dead-Target Check:

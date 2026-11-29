@@ -61,6 +61,7 @@ interface AdminLinkItem {
   original_url: string;
   clicks: number;
   is_active: boolean;
+  is_owner?: boolean;
   created_at: string;
   updated_at?: string;
 }
@@ -68,6 +69,7 @@ interface AdminLinkItem {
 interface AdminStats {
   dbConnected: boolean;
   dbLatencyMs: number;
+  ownerPcProtected?: boolean;
   totalVisits: number;
   todayVisits: number;
   totalLinks: number;
@@ -133,6 +135,7 @@ export default function AdminPage() {
 
   // Live DB Test State
   const [testingDb, setTestingDb] = useState(false);
+  const [resettingAll, setResettingAll] = useState(false);
   const [dbTestResult, setDbTestResult] = useState<{
     status: string;
     latencyMs: number;
@@ -152,6 +155,11 @@ export default function AdminPage() {
       const data = await res.json();
       setAdminName(data?.admin?.username || 'admin');
       setStats(data?.stats || null);
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem('safelink_owner_pc', '1');
+        } catch {}
+      }
     } catch {
       // ignore
     } finally {
@@ -194,6 +202,33 @@ export default function AdminPage() {
     await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
     setAdminName(null);
     setStats(null);
+  };
+
+  const handleResetAllStats = async () => {
+    if (
+      !confirm(
+        'Reset ALL visitor logs, shortened URLs, and click counts to 0? Your PC will stay recognized as Owner PC.'
+      )
+    ) {
+      return;
+    }
+    setResettingAll(true);
+    setActionMessage(null);
+    try {
+      const res = await fetch('/api/admin/reset', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setActionMessage(data?.message || 'All stats reset to 0! Ready for real public traffic.');
+        await loadStats(true);
+      } else {
+        setActionMessage(`Failed: ${data?.error || 'Could not reset stats.'}`);
+      }
+    } catch {
+      setActionMessage('Failed to reset stats.');
+    } finally {
+      setResettingAll(false);
+      setTimeout(() => setActionMessage(null), 5000);
+    }
   };
 
   const handleTestDb = async () => {
@@ -422,6 +457,16 @@ export default function AdminPage() {
             <ThemeToggle />
             <button
               type="button"
+              onClick={handleResetAllStats}
+              disabled={resettingAll}
+              className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+              title="Reset all visitors, links, and clicks to 0"
+            >
+              <Trash2 className={`w-3.5 h-3.5 ${resettingAll ? 'animate-pulse' : ''}`} />
+              <span className="hidden sm:inline">{resettingAll ? 'Resetting…' : 'Reset All to 0'}</span>
+            </button>
+            <button
+              type="button"
               onClick={handleTestDb}
               disabled={testingDb}
               className="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 hover:text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
@@ -471,6 +516,10 @@ export default function AdminPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-200 text-xs font-semibold">
+              <Shield className="w-3.5 h-3.5 text-emerald-400" />
+              This PC Recognized (Excluded from Public Stats)
+            </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
               Live DB Synced
@@ -613,6 +662,11 @@ export default function AdminPage() {
                         <td className="px-4 py-3 font-bold text-white whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
                             <span className="text-indigo-400">/s/{l.slug}</span>
+                            {l.is_owner && (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                Owner
+                              </span>
+                            )}
                             <button
                               type="button"
                               onClick={() => copySearchAppUrl(l.slug)}

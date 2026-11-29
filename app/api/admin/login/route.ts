@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
   isAdminConfigured,
+  registerOwnerDeviceFromRequest,
   setAdminSessionCookie,
   verifyAdminCredentials,
 } from '@/lib/admin';
@@ -40,11 +41,12 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({
       success: true,
       admin: { username },
+      ownerPcProtected: true,
     });
     setAdminSessionCookie(res, username);
+    await registerOwnerDeviceFromRequest(req, res);
     return res;
   } catch {
     return NextResponse.json({ error: 'Unable to log in right now.' }, { status: 500 });
   }
 }
-

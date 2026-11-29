@@ -17,6 +17,7 @@ export interface LinkRecord {
   original_url: string;
   clicks: number;
   is_active: boolean;
+  is_owner?: boolean;
   created_at: string;
   updated_at?: string;
 }
@@ -40,7 +41,17 @@ async function ensureLinksTable(sql: any) {
         original_url TEXT NOT NULL,
         clicks INTEGER DEFAULT 0,
         is_active BOOLEAN DEFAULT TRUE,
+        is_owner BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
+      ALTER TABLE links ADD COLUMN IF NOT EXISTS is_owner BOOLEAN DEFAULT FALSE;
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS admin_owner_ips (
+        ip TEXT PRIMARY KEY,
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
     `;
@@ -158,9 +169,12 @@ export function getRedis(): Redis | null {
 /**
  * Creates a unique short link (e.g. /s/x7Kapc) and updates /go to point to it as latest.
  */
-export async function createUniqueLink(originalUrl: string): Promise<LinkRecord> {
+export async function createUniqueLink(
+  originalUrl: string,
+  isOwner = false
+): Promise<LinkRecord> {
   const slug = generateSlug();
-  const linkRecord = await saveLink(slug, originalUrl);
+  const linkRecord = await saveLink(slug, originalUrl, null, isOwner);
 
   // Keep /go updated to the latest destination for fast redirection
   await saveOrUpdatePermanentLink(originalUrl).catch(() => {});
@@ -285,7 +299,8 @@ export async function saveOrUpdatePermanentLink(originalUrl: string): Promise<Li
 export async function saveLink(
   slug: string,
   originalUrl: string,
-  existing?: LinkRecord | null
+  existing?: LinkRecord | null,
+  isOwner = false
 ): Promise<LinkRecord> {
   const now = new Date().toISOString();
   const record: LinkRecord = {
@@ -294,6 +309,7 @@ export async function saveLink(
     original_url: originalUrl,
     clicks: existing?.clicks ?? 0,
     is_active: true,
+    is_owner: isOwner,
     created_at: existing?.created_at ?? now,
     updated_at: now,
   };
@@ -303,13 +319,13 @@ export async function saveLink(
     try {
       await ensureLinksTable(sql);
       const rows = await sql`
-        INSERT INTO links (slug, original_url, clicks, is_active, updated_at)
-        VALUES (${slug}, ${originalUrl}, ${record.clicks}, TRUE, NOW())
+        INSERT INTO links (slug, original_url, clicks, is_active, is_owner, updated_at)
+        VALUES (${slug}, ${originalUrl}, ${record.clicks}, TRUE, ${isOwner}, NOW())
         ON CONFLICT (slug) DO UPDATE
         SET original_url = EXCLUDED.original_url,
             is_active = TRUE,
             updated_at = NOW()
-        RETURNING slug, original_url, clicks, is_active, created_at, updated_at;
+        RETURNING slug, original_url, clicks, is_active, is_owner, created_at, updated_at;
       `;
       if (rows && rows.length > 0) {
         const r = rows[0];
@@ -319,6 +335,7 @@ export async function saveLink(
           original_url: r.original_url,
           clicks: Number(r.clicks) || 0,
           is_active: Boolean(r.is_active),
+          is_owner: Boolean(r.is_owner),
           created_at: new Date(r.created_at).toISOString(),
           updated_at: new Date(r.updated_at).toISOString(),
         };
@@ -568,15 +585,16 @@ export async function listAllLinks(limit = 100, activeOnly = false): Promise<Lin
       await ensureLinksTable(sql);
       const rows = activeOnly
         ? await sql`
-            SELECT slug, original_url, clicks, is_active, created_at, updated_at
+            SELECT slug, original_url, clicks, is_active, is_owner, created_at, updated_at
             FROM links
-            WHERE is_active = TRUE
+            WHERE is_active = TRUE AND slug != ${PERMANENT_SLUG}
             ORDER BY created_at DESC
             LIMIT ${limit};
           `
         : await sql`
-            SELECT slug, original_url, clicks, is_active, created_at, updated_at
+            SELECT slug, original_url, clicks, is_active, is_owner, created_at, updated_at
             FROM links
+            WHERE slug != ${PERMANENT_SLUG}
             ORDER BY created_at DESC
             LIMIT ${limit};
           `;
@@ -586,6 +604,7 @@ export async function listAllLinks(limit = 100, activeOnly = false): Promise<Lin
         original_url: r.original_url,
         clicks: Number(r.clicks) || 0,
         is_active: Boolean(r.is_active),
+        is_owner: Boolean(r.is_owner),
         created_at: new Date(r.created_at).toISOString(),
         updated_at: new Date(r.updated_at).toISOString(),
       }));
@@ -595,7 +614,7 @@ export async function listAllLinks(limit = 100, activeOnly = false): Promise<Lin
   }
 
   return Array.from(memoryStore.values())
-    .filter((l) => (activeOnly ? l.is_active : true))
+    .filter((l) => l.slug !== PERMANENT_SLUG && (activeOnly ? l.is_active : true))
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 }
 
@@ -658,12 +677,12 @@ export async function recordSiteEvent(event: {
   device?: string;
   country?: string;
   duration_sec?: number;
-}): Promise<void> {
+}): Promise<number | null> {
   const sql = getNeon();
   if (sql) {
     try {
       await ensureLinksTable(sql);
-      await sql`
+      const rows = await sql`
         INSERT INTO site_events (event_type, path, details, device, country, duration_sec)
         VALUES (
           ${event.event_type},
@@ -672,12 +691,78 @@ export async function recordSiteEvent(event: {
           ${event.device || 'Desktop'},
           ${event.country || 'Unknown'},
           ${Number(event.duration_sec) || 0}
-        );
+        )
+        RETURNING id;
       `;
-      return;
+      return rows?.[0]?.id ? Number(rows[0].id) : null;
     } catch (err) {
       console.error('Neon recordSiteEvent error:', err);
     }
+  }
+  return null;
+}
+
+export async function updateSiteEventDuration(id: number, durationSec: number): Promise<void> {
+  const sql = getNeon();
+  if (!sql || !id || durationSec <= 0) return;
+  try {
+    await ensureLinksTable(sql);
+    await sql`
+      UPDATE site_events
+      SET duration_sec = GREATEST(COALESCE(duration_sec, 0), ${Math.min(Math.round(durationSec), 86400)})
+      WHERE id = ${id};
+    `;
+  } catch (err) {
+    console.error('updateSiteEventDuration error:', err);
+  }
+}
+
+export async function registerOwnerIpInDb(ip: string): Promise<void> {
+  const clean = (ip || '').trim();
+  if (!clean || clean === '127.0.0.1' || clean === 'unknown') return;
+  const sql = getNeon();
+  if (!sql) return;
+  try {
+    await ensureLinksTable(sql);
+    await sql`
+      INSERT INTO admin_owner_ips (ip, updated_at)
+      VALUES (${clean}, NOW())
+      ON CONFLICT (ip) DO UPDATE SET updated_at = NOW();
+    `;
+  } catch (err) {
+    console.error('registerOwnerIpInDb error:', err);
+  }
+}
+
+export async function isOwnerIpInDb(ip: string): Promise<boolean> {
+  const clean = (ip || '').trim();
+  if (!clean || clean === 'unknown') return false;
+  const sql = getNeon();
+  if (!sql) return false;
+  try {
+    await ensureLinksTable(sql);
+    const rows = await sql`
+      SELECT ip FROM admin_owner_ips WHERE ip = ${clean} LIMIT 1;
+    `;
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export async function resetAllDatabaseStats(): Promise<boolean> {
+  const sql = getNeon();
+  memoryStore.clear();
+  if (!sql) return false;
+  try {
+    await ensureLinksTable(sql);
+    await sql`
+      TRUNCATE TABLE site_events, links, link_history, ip_rate_limits RESTART IDENTITY;
+    `;
+    return true;
+  } catch (err) {
+    console.error('resetAllDatabaseStats error:', err);
+    return false;
   }
 }
 
@@ -729,10 +814,10 @@ export async function getSiteStatsSummary(): Promise<{
     try {
       await ensureLinksTable(sql);
       const [linksCount, clicksSum, visitsCount, todayVisitsCount] = await Promise.all([
-        sql`SELECT COUNT(*)::int AS count FROM links;`,
-        sql`SELECT COALESCE(SUM(clicks), 0)::int AS sum FROM links;`,
-        sql`SELECT COUNT(*)::int AS count FROM site_events;`,
-        sql`SELECT COUNT(*)::int AS count FROM site_events WHERE created_at >= NOW() - INTERVAL '24 hours';`,
+        sql`SELECT COUNT(*)::int AS count FROM links WHERE slug != ${PERMANENT_SLUG} AND COALESCE(is_owner, FALSE) = FALSE;`,
+        sql`SELECT COALESCE(SUM(clicks), 0)::int AS sum FROM links WHERE slug != ${PERMANENT_SLUG};`,
+        sql`SELECT COUNT(*)::int AS count FROM site_events WHERE event_type = 'page_view';`,
+        sql`SELECT COUNT(*)::int AS count FROM site_events WHERE event_type = 'page_view' AND created_at >= NOW() - INTERVAL '24 hours';`,
       ]);
 
       totalLinks = Number(linksCount[0]?.count || 0);
