@@ -3,8 +3,14 @@ import { ProtectTool } from '@/components/pdf/tools/ProtectTool';
 import { PdfToolSeoSection } from '@/components/pdf/PdfToolSeoSection';
 
 export const metadata: Metadata = {
-  title: 'Protect PDF with Password Online Free — AES-256 Lock',
-  description: 'Secure your PDF files with strong AES-256 password encryption online for free.',
+  title: 'Protect PDF with Password Online Free — AES-256 Encryption No Signup',
+  description:
+    'Protect PDF with password online free using strong AES-256 encryption. Lock confidential PDF documents in seconds with no account required.',
+  keywords: [
+    'protect pdf with password online free',
+    'encrypt pdf online free no signup',
+    'lock pdf file with password free',
+  ],
   alternates: { canonical: '/pdf-converter/protect' },
 };
 

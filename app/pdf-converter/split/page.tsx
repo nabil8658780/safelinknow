@@ -3,8 +3,14 @@ import { SplitTool } from '@/components/pdf/tools/SplitTool';
 import { PdfToolSeoSection } from '@/components/pdf/PdfToolSeoSection';
 
 export const metadata: Metadata = {
-  title: 'Split PDF Online Free — Extract Pages from PDF',
-  description: 'Preview and extract selected pages or page ranges from any PDF into a new PDF or ZIP.',
+  title: 'Split PDF Online Free — Extract Pages from PDF No Signup',
+  description:
+    'Split PDF online free and extract specific pages or custom page ranges with live thumbnail previews. No signup, no watermark.',
+  keywords: [
+    'split pdf online free extract pages',
+    'extract pages from pdf online free no signup',
+    'separate pdf pages online free no watermark',
+  ],
   alternates: { canonical: '/pdf-converter/split' },
 };
 

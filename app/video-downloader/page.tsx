@@ -6,6 +6,7 @@ import AuthControl from '@/components/AuthControl';
 import UpcomingToolsMenu from '@/components/UpcomingToolsMenu';
 import VideoDownloaderClient from '@/components/VideoDownloaderClient';
 import SocialLinks from '@/components/SocialLinks';
+import { VIDEO_PLATFORM_PAGES } from '@/lib/videoSeoPages';
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from '@/lib/seo';
 import { ChevronRight, ShieldCheck, ArrowRight, FileText, Link2 } from 'lucide-react';
 
@@ -200,6 +201,33 @@ export default function VideoDownloaderPage() {
 
         {/* Interactive Downloader Client */}
         <VideoDownloaderClient />
+
+        {/* Dedicated Platform Downloaders Internal SEO Grid */}
+        <section
+          aria-label="Popular Platform Video Downloaders"
+          className="text-left bg-slate-900/45 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-4"
+        >
+          <div>
+            <h2 className="text-base sm:text-xl font-bold text-white">
+              Dedicated Social Video &amp; MP3 Downloaders
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              Open a platform-optimized downloader with no watermark and zero signup.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {VIDEO_PLATFORM_PAGES.map((vp) => (
+              <Link
+                key={vp.slug}
+                href={`/video-downloader/${vp.slug}`}
+                className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-blue-500/50 transition-all flex flex-col justify-between"
+              >
+                <span className="text-xs font-bold text-white">{vp.navLabel}</span>
+                <span className="text-[11px] text-blue-300 mt-1">{vp.badge}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* How It Works */}
         <section

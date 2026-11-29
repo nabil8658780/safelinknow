@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import HomeGateway from '@/components/HomeGateway';
 import { PDF_TOOLS_SEO_DIRECTORY } from '@/lib/pdf/seoContent';
+import { VIDEO_PLATFORM_PAGES } from '@/lib/videoSeoPages';
 import { BLOG_POSTS } from '@/lib/blog';
 import { HOME_FAQS, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
 
@@ -154,6 +155,42 @@ export default function HomePage() {
             >
               <span className="text-xs font-bold text-white">{tool.title}</span>
               <span className="text-[11px] text-slate-400 mt-1 leading-snug">{tool.tagline}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Crawlable Internal SEO Links for Video Downloader Suite */}
+      <section
+        aria-labelledby="video-suite-heading"
+        className="max-w-4xl mx-auto mt-6 sm:mt-8 text-left bg-slate-900/40 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="video-suite-heading" className="text-base sm:text-xl font-bold text-white">
+              Free TikTok No-Watermark, Reels &amp; Social Video Downloader
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              Download TikTok without watermark free, extract TikTok MP3 audio, or save Facebook Reels &amp; X videos with no signup.
+            </p>
+          </div>
+          <Link
+            href="/video-downloader"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/35 text-blue-300 text-xs font-bold whitespace-nowrap transition-colors"
+          >
+            Open Video Downloader &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {VIDEO_PLATFORM_PAGES.map((vp) => (
+            <Link
+              key={vp.slug}
+              href={`/video-downloader/${vp.slug}`}
+              className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-blue-500/50 transition-colors flex flex-col justify-between"
+            >
+              <span className="text-xs font-bold text-white">{vp.navLabel}</span>
+              <span className="text-[11px] text-slate-400 mt-1 leading-snug">{vp.badge}</span>
             </Link>
           ))}
         </div>

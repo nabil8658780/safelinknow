@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { BLOG_POSTS } from '@/lib/blog';
+import { VIDEO_PLATFORM_PAGES } from '@/lib/videoSeoPages';
 import { SITE_URL } from '@/lib/seo';
 
 const INDEXNOW_KEY = '7f9c4e2a81b64d3e95a0c1f8e72b64d1';
@@ -15,9 +16,10 @@ function getAllPublicSeoUrls(): string[] {
     `${SITE_URL}/pdf-converter/pdf-to-jpg`,
     `${SITE_URL}/pdf-converter/protect`,
     `${SITE_URL}/pdf-converter/unlock`,
+    `${SITE_URL}/video-downloader`,
+    ...VIDEO_PLATFORM_PAGES.map((vp) => `${SITE_URL}/video-downloader/${vp.slug}`),
     `${SITE_URL}/blog`,
     ...BLOG_POSTS.map((p) => `${SITE_URL}/blog/${p.slug}`),
-    `${SITE_URL}/video-downloader`,
     `${SITE_URL}/video-clipper`,
     `${SITE_URL}/about`,
     `${SITE_URL}/contact`,

@@ -225,12 +225,20 @@ function formatBytes(bytes?: number | null): string {
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
-export default function VideoDownloaderClient() {
+export interface VideoDownloaderClientProps {
+  placeholder?: string;
+  preferredTab?: 'video' | 'audio';
+}
+
+export default function VideoDownloaderClient({
+  placeholder = 'Paste TikTok, Instagram, Facebook, X, Reddit or Pinterest link...',
+  preferredTab = 'video',
+}: VideoDownloaderClientProps = {}) {
   const [videoUrl, setVideoUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ExtractResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<'video' | 'audio'>('video');
+  const [activeTab, setActiveTab] = useState<'video' | 'audio'>(preferredTab);
   const [savingKey, setSavingKey] = useState<string | null>(null);
 
   const detected = detectPlatform(videoUrl);
@@ -324,8 +332,13 @@ export default function VideoDownloaderClient() {
         Array.isArray(parsedData.video_options) && parsedData.video_options.length > 0
           ? parsedData.video_options
           : [parsedData.downloads?.hd, parsedData.downloads?.sd].filter(Boolean);
+      const audList = Array.isArray(parsedData.audio_options) ? parsedData.audio_options : [];
 
-      setActiveTab(vidList.length > 0 ? 'video' : 'audio');
+      if (preferredTab === 'audio' && audList.length > 0) {
+        setActiveTab('audio');
+      } else {
+        setActiveTab(vidList.length > 0 ? 'video' : 'audio');
+      }
       setResult(parsedData);
     } catch {
       setError('Network error while contacting the video server. Please try again.');
@@ -387,7 +400,7 @@ export default function VideoDownloaderClient() {
                 if (error) setError(null);
               }}
               disabled={loading}
-              placeholder="Paste TikTok, Instagram, Facebook, X, Reddit or Pinterest link..."
+              placeholder={placeholder}
               aria-label="Video URL"
               className="w-full min-h-[52px] pl-11 pr-20 py-3 rounded-xl sm:rounded-2xl bg-slate-950/90 border border-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 text-white placeholder-slate-500 text-base sm:text-sm outline-none transition-all"
             />

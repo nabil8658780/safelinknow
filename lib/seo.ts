@@ -12,20 +12,27 @@ export const SOCIAL_LINKS = {
 };
 
 export const SITE_NAME = 'SafeLink';
-export const SITE_TITLE = 'SafeLink — Permanent Short Link & Anti-Bypass URL Gateway';
+export const SITE_TITLE =
+  'Facebook-Safe URL Shortener — Anti-Bypass 5s Smart Gate & Editable Short Links | SafeLink';
 export const SITE_DESCRIPTION =
-  'Create one permanent short link with anti-bypass protection, instant QR code sharing, real-time click analytics, and a 10-second smart verification gate.';
+  'Free Facebook-safe URL shortener and anti-bypass smart gate generator. Create permanent short links with editable destinations that work on Facebook, Messenger, and bios without getting blocked.';
 
 export const SEO_KEYWORDS = [
-  'SafeLink',
-  'permanent short link',
-  'URL shortener',
-  'anti-bypass link protector',
-  'verified link gateway',
-  'QR code short link',
-  'link click analytics',
-  'smart countdown link',
-  'bot protected short URL',
+  'facebook safe url shortener',
+  'facebook safe short links',
+  'short links that work on facebook',
+  'facebook friendly url shortener',
+  'anti bypass url shortener',
+  'smart gate url shortener',
+  'permanent short link with editable destination',
+  'facebook safe short link generator',
+  'short link for facebook without getting blocked',
+  '5 second smart gate shortener',
+  'url shortener with countdown gate',
+  'safe short links for facebook messenger',
+  'facebook bio safe short link',
+  'permanent short url that can be updated',
+  'anti bot url shortener for facebook',
 ];
 
 export interface SeoFaqItem {
@@ -35,24 +42,23 @@ export interface SeoFaqItem {
 
 export const HOME_FAQS: SeoFaqItem[] = [
   {
-    question: 'What is SafeLink permanent short link?',
+    question: 'Why is SafeLink a Facebook-safe URL shortener?',
     answer:
-      'SafeLink gives you one fixed public short URL (/go) whose target destination you can update anytime without changing or breaking the shared link.',
+      'SafeLink generates clean /s/code short links with verified OpenGraph previews and bot filtering, giving you Facebook-safe short links that work on Facebook posts, Messenger, comments, and bios without getting blocked.',
   },
   {
-    question: 'How does SafeLink anti-bypass protection work?',
+    question: 'How does the 5-second smart gate anti-bypass URL shortener work?',
     answer:
-      'Destination URLs are never exposed in public HTML or unverified API responses. Visitors pass a 2-second human check and 10-second countdown before the server verifies an HMAC token and redirects.',
+      'Destination URLs stay hidden from scraper bots until visitors pass a 5-second smart countdown gate verified by a cryptographic HMAC token—or you can toggle 0-second instant redirect anytime.',
   },
   {
-    question: 'Do I need to create an account to use SafeLink?',
+    question: 'How do I create a permanent short link with an editable destination?',
     answer:
-      'No. Guest Mode lets you update your permanent link, copy it, generate QR codes, and monitor live clicks immediately without signing up. Optional Email, Phone, Username, or Google login is available whenever you prefer.',
+      'SafeLink provides a permanent short URL (/go) whose target destination can be updated anytime without breaking previously shared links or printed QR codes.',
   },
   {
-    question: 'How do click counts and live views stay accurate?',
+    question: 'Can I create safe short links for Facebook Messenger without signing up?',
     answer:
-      'Every verified human redirect increments the persistent server counter and syncs automatically to the home page and live analytics dashboard.',
+      'Yes. Guest Mode lets you generate Facebook-friendly short links, toggle the 5-second countdown gate, download QR codes, and view bot-filtered clicks for free with no signup required.',
   },
 ];
-

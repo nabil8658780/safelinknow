@@ -4,19 +4,21 @@ import { PdfShell } from '@/components/pdf/PdfShell';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Free Online PDF Converter & Toolkit — Compress, Merge, Split, JPG to PDF',
+  title: 'PDF Tools Online Free No Registration — Compress, Merge, Split, JPG to PDF',
   description:
-    'Free online PDF converter on SafeLink. Compress PDF, merge PDFs, split pages, convert JPG to PDF and PDF to JPG, protect with AES-256 password, or unlock PDFs instantly without login.',
+    'Free PDF tools online with no registration or signup. Compress PDF under 100KB/200KB, merge PDF files with no watermark, split pages, convert JPG to PDF, or lock/unlock PDFs free.',
   keywords: [
-    'pdf converter',
-    'free pdf converter online',
-    'compress pdf',
-    'merge pdf',
-    'split pdf',
-    'jpg to pdf',
-    'pdf to jpg',
-    'protect pdf',
-    'unlock pdf',
+    'pdf tools online free no registration',
+    'compress pdf online free no signup',
+    'merge pdf online free no watermark',
+    'split pdf online free extract pages',
+    'jpg to pdf converter online free no signup',
+    'pdf to jpg converter online free',
+    'compress pdf under 100kb online free',
+    'compress pdf under 200kb online free',
+    'free pdf compressor no account required',
+    'protect pdf with password online free',
+    'unlock pdf online free no signup',
   ],
   alternates: {
     canonical: '/pdf-converter',
