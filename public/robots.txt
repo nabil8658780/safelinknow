@@ -1,0 +1,20 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /debug
+Disallow: /api/
+Disallow: /go
+Disallow: /s/
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /debug
+Disallow: /api/
+Disallow: /go
+Disallow: /s/
+
+Sitemap: https://safelinknow.xyz/sitemap.xml
+Sitemap: https://safelinknow.xyz/sitemap-index.xml

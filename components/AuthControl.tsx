@@ -123,7 +123,7 @@ export default function AuthControl({ onUserChange }: AuthControlProps) {
   const [user, setUser] = useState<ClientAuthUser | null>(null);
   const [checked, setChecked] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [providers, setProviders] = useState({ googleEnabled: false, emailOtpEnabled: false });
+  const [providers, setProviders] = useState({ googleEnabled: true, emailOtpEnabled: false });
 
   // Auth modal state
   const [isOpen, setIsOpen] = useState(false);
@@ -238,13 +238,7 @@ export default function AuthControl({ onUserChange }: AuthControlProps) {
 
   const handleGoogleClick = () => {
     resetMessages();
-    if (providers.googleEnabled) {
-      window.location.assign('/api/auth/google');
-    } else {
-      setInfoMsg(
-        'Google Sign-In is built in — add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel Environment Variables to activate it.'
-      );
-    }
+    window.location.assign('/api/auth/google');
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
