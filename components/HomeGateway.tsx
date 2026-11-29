@@ -274,13 +274,12 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
           <nav aria-label="Primary Navigation" className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
             <ThemeToggle />
             <Link
-              href="/dashboard"
-              aria-label="Dashboard"
-              title="Dashboard"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors sm:px-2.5 sm:py-1.5 rounded-lg sm:bg-transparent sm:border-0"
+              href="/video-downloader"
+              aria-label="Video Downloader"
+              title="Social Video Downloader"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-blue-300 hover:text-white transition-colors sm:px-2.5 sm:py-1.5 rounded-lg sm:bg-transparent sm:border-0"
             >
-              <BarChart3 className="w-4 h-4" />
-              <span>Dashboard</span>
+              <span>Video Downloader</span>
             </Link>
             <AuthControl onUserChange={handleUserChange} />
             <UpcomingToolsMenu />
@@ -704,6 +703,9 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link href="/" className="hover:text-white transition-colors">
               Home
+            </Link>
+            <Link href="/video-downloader" className="text-blue-300 hover:text-blue-200 font-medium transition-colors">
+              Video Downloader
             </Link>
             <Link href="/pdf-converter" className="text-rose-300 hover:text-rose-200 font-medium transition-colors">
               PDF Converter

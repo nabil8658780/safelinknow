@@ -86,12 +86,12 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
     },
     {
       name: 'Video Downloader',
-      description: 'Fast HD MP4 & MP3 Audio Saver',
+      description: 'TikTok No-Watermark, Reels, FB, X & MP3 Saver',
       href: '/video-downloader',
       icon: Download,
-      badge: 'Upcoming',
-      isPublic: false,
-      color: 'from-blue-500/20 to-indigo-500/20 text-indigo-400 border-indigo-500/30',
+      badge: 'Live',
+      isPublic: true,
+      color: 'from-blue-500/20 to-indigo-500/20 text-blue-400 border-blue-500/30',
     },
     {
       name: 'AI Video Clipper',
@@ -139,7 +139,7 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
                 Tools &amp; Projects
               </span>
               <span className="text-[10px] text-emerald-400 font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                3 Live • 2 Upcoming
+                4 Live • 1 Upcoming
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">

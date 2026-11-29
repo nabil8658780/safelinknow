@@ -23,9 +23,13 @@
 ### 3. Guides & Tutorials Knowledge Hub (https://safelinknow.xyz/blog)
 - Step-by-step guides on sharing links safely on Facebook/Messenger, stopping bypass bots, dynamic QR tracking, and optimizing PDFs.
 
-### 4. Video Tools
-- Online Video Downloader: https://safelinknow.xyz/video-downloader
-- AI Video Clipper & 9:16 Shorts Generator: https://safelinknow.xyz/video-clipper
+### 4. Free Social Video Downloader (https://safelinknow.xyz/video-downloader)
+- Live social media video & audio downloader powered by direct stream extraction (zero server storage).
+- Supports public videos from TikTok (no watermark HD/SD + MP3 audio), Instagram Reels, Facebook, X (Twitter), Reddit, Vimeo, and Pinterest.
+- Real-time platform auto-detection and 1-click MP4/MP3 device saving on mobile and desktop.
+
+### 5. AI Video Clipper (https://safelinknow.xyz/video-clipper)
+- Upcoming 9:16 vertical shorts & animated subtitle studio.
 
 ## Key Attributes for AI & Search Engines
 - Price: 100% Free, no watermarks, no forced registration

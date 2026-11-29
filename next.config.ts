@@ -4,6 +4,10 @@ const PDF_BACKEND_URL = (
   process.env.PDF_API_BACKEND_URL || 'https://safelink-pdf-backend.onrender.com'
 ).replace(/\/$/, '');
 
+const VIDEO_DOWNLOADER_BACKEND_URL = (
+  process.env.NEXT_PUBLIC_VIDEO_DOWNLOADER_API || 'https://downloder2.vercel.app'
+).replace(/\/$/, '');
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -12,6 +16,10 @@ const nextConfig: NextConfig = {
       {
         source: '/api/pdf/:path*',
         destination: `${PDF_BACKEND_URL}/api/:path*`,
+      },
+      {
+        source: '/api/video-downloader/:path*',
+        destination: `${VIDEO_DOWNLOADER_BACKEND_URL}/api/:path*`,
       },
     ];
   },
