@@ -16,5 +16,6 @@ Disallow: /api/
 Disallow: /go
 Disallow: /s/
 
-Sitemap: https://safelinknow.xyz/sitemap.xml
 Sitemap: https://safelinknow.xyz/sitemap-index.xml
+Sitemap: https://safelinknow.xyz/sitemap-pages.xml
+Sitemap: https://safelinknow.xyz/sitemap.xml
