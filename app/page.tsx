@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import HomeGateway from '@/components/HomeGateway';
 import { PDF_TOOLS_SEO_DIRECTORY } from '@/lib/pdf/seoContent';
-import { HOME_FAQS, SITE_DESCRIPTION, SITE_TITLE } from '@/lib/seo';
+import { BLOG_POSTS } from '@/lib/blog';
+import { HOME_FAQS, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: {
@@ -14,9 +15,60 @@ export const metadata: Metadata = {
   },
 };
 
+const homeHowToSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${SITE_URL}/#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: SITE_URL,
+        },
+      ],
+    },
+    {
+      '@type': 'HowTo',
+      '@id': `${SITE_URL}/#howto`,
+      name: 'How SafeLink Permanent URL Protection Works',
+      description:
+        'Shorten any HTTPS URL with optional 5-second anti-bypass verification, QR code generation, and live click tracking.',
+      step: [
+        {
+          '@type': 'HowToStep',
+          position: 1,
+          name: 'Set Your Destination',
+          text: 'Paste any HTTPS link and save it to your SafeLink URL without creating an account.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 2,
+          name: 'Share Link or QR Code',
+          text: 'Distribute your short link or QR code everywhere and update the destination later anytime.',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 3,
+          name: 'Verified Redirect & Analytics',
+          text: 'Bots and scrapers are filtered automatically while genuine visitors increment live clicks.',
+        },
+      ],
+    },
+  ],
+};
+
 export default function HomePage() {
+  const featuredGuides = BLOG_POSTS.slice(0, 6);
+
   return (
     <HomeGateway>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeHowToSchema) }}
+      />
       {/* Semantic How It Works Section */}
       <section
         aria-labelledby="how-safelink-works"
@@ -124,6 +176,44 @@ export default function HomePage() {
               <h3 className="text-xs sm:text-sm font-semibold text-white">{item.question}</h3>
               <p className="text-xs text-slate-400 leading-relaxed">{item.answer}</p>
             </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Crawlable Internal SEO Guides Section */}
+      <section
+        aria-labelledby="guides-heading"
+        className="max-w-4xl mx-auto mt-6 sm:mt-8 text-left bg-slate-900/40 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="guides-heading" className="text-base sm:text-xl font-bold text-white">
+              Link Security &amp; Free PDF Tutorials
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              Step-by-step guides on sharing social-safe links, stopping bots, and optimizing PDFs.
+            </p>
+          </div>
+          <Link
+            href="/blog"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-300 text-xs font-bold whitespace-nowrap transition-colors"
+          >
+            View All 10 Guides &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {featuredGuides.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={`/blog/${guide.slug}`}
+              className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-indigo-500/50 transition-colors flex flex-col justify-between"
+            >
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                {guide.category}
+              </span>
+              <span className="text-xs font-bold text-white mt-1 leading-snug">{guide.title}</span>
+            </Link>
           ))}
         </div>
       </section>

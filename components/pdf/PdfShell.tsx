@@ -12,7 +12,6 @@ import { getPdfApiBase } from '@/lib/pdf/api';
 import SocialLinks from '@/components/SocialLinks';
 import { SUPPORT_EMAIL } from '@/lib/seo';
 import {
-  BarChart3,
   Globe,
   LayoutGrid,
   Minimize2,
@@ -67,12 +66,11 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
             </button>
             <ThemeToggle />
             <Link
-              href="/dashboard"
-              aria-label="Dashboard"
+              href="/blog"
+              aria-label="Guides"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors sm:px-2.5 sm:py-1.5 rounded-lg sm:bg-transparent sm:border-0"
             >
-              <BarChart3 className="w-4 h-4" />
-              <span>Dashboard</span>
+              <span>Guides</span>
             </Link>
             <AuthControl />
             <UpcomingToolsMenu />
@@ -133,6 +131,9 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link href="/pdf-converter" className="hover:text-white transition-colors">
               PDF Converter
+            </Link>
+            <Link href="/blog" className="hover:text-white transition-colors">
+              Guides &amp; Blog
             </Link>
             <Link href="/about" className="hover:text-white transition-colors">
               About

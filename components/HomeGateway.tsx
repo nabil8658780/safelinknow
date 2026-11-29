@@ -708,6 +708,9 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
             <Link href="/pdf-converter" className="text-rose-300 hover:text-rose-200 font-medium transition-colors">
               PDF Converter
             </Link>
+            <Link href="/blog" className="text-indigo-300 hover:text-indigo-200 font-medium transition-colors">
+              Guides &amp; Blog
+            </Link>
             <Link href="/pdf-converter/compress" className="hover:text-white transition-colors">
               Compress PDF
             </Link>

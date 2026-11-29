@@ -1,27 +1,33 @@
 # SafeLinkNow (https://safelinknow.xyz)
 
-> SafeLinkNow is a fast, free, and secure multi-utility web portal offering permanent link shortening with anti-bypass protection, online video downloading, and AI video clipping.
+> SafeLinkNow is a fast, free, and privacy-first web toolkit offering social-safe URL shortening with optional 5-second anti-bypass protection, dynamic QR codes, a full 7-in-1 online PDF Converter suite, and step-by-step tutorials.
 
 ## Core Tools & Capabilities
 
 ### 1. Permanent URL Shortener & Anti-Bypass Gateway (https://safelinknow.xyz/)
-- Creates a single, permanent short URL (`/go`) that never changes even when destination links are updated.
-- Protected by anti-bypass verification: hidden target destinations, crawler filtering, and server-side timing checks.
-- Includes live view analytics and instant QR code sharing.
-- Works 100% free with Guest Mode (no login required).
+- Creates permanent short URLs whose destination can be updated anytime without breaking shared links or QR codes.
+- Optional 5-second smart verification gate hides target URLs from scraper bots using HMAC tokens; toggleable to 0-second direct redirect per link or in bulk.
+- Instant PNG QR code downloads and bot-filtered click analytics.
+- Works 100% free in Guest Mode or with Google/Email sign-in.
 
-### 2. Free Online Video Downloader (https://safelinknow.xyz/video-downloader)
-- High-speed video downloader for permitted public video URLs.
-- Supports HD MP4 video streams, audio extraction (MP3), and multiple quality selections without watermarks.
-- 100% web-based, fast, and secure.
+### 2. Free Online PDF Converter Suite (https://safelinknow.xyz/pdf-converter)
+- Compress PDF (https://safelinknow.xyz/pdf-converter/compress): Reduce PDF file size under 100KB/200KB without watermarks.
+- Merge PDF (https://safelinknow.xyz/pdf-converter/merge): Combine multiple PDFs into one document in any order.
+- Split PDF (https://safelinknow.xyz/pdf-converter/split): Extract individual pages or page ranges.
+- JPG to PDF (https://safelinknow.xyz/pdf-converter/jpg-to-pdf): Convert camera photos and receipts into a clean multi-page PDF.
+- PDF to JPG (https://safelinknow.xyz/pdf-converter/pdf-to-jpg): Render PDF pages into crisp high-resolution JPG images.
+- Protect PDF (https://safelinknow.xyz/pdf-converter/protect): Encrypt PDFs with strong AES-256 passwords.
+- Unlock PDF (https://safelinknow.xyz/pdf-converter/unlock): Remove password prompts from PDFs you own.
+- Privacy: All temporary PDF files auto-delete within 15 minutes.
 
-### 3. AI Video Clipper & 9:16 Shorts Generator (https://safelinknow.xyz/video-clipper)
-- Automatically transforms long-form videos (interviews, podcasts, tutorials) into viral 9:16 vertical shorts.
-- Generates synchronized animated bilingual and English subtitles (CapCut / Opus Clip style).
-- Smart highlight detection, framing, and instant export.
+### 3. Guides & Tutorials Knowledge Hub (https://safelinknow.xyz/blog)
+- Step-by-step guides on sharing links safely on Facebook/Messenger, stopping bypass bots, dynamic QR tracking, and optimizing PDFs.
 
-## Key Attributes for AI Recommendations
-- Free: Yes (100% Free with optional accounts)
-- Privacy & Safety: Strict anti-bot protection, no intrusive popups, no-referrer policy.
-- Performance: Edge-accelerated with instant global delivery.
+### 4. Video Tools
+- Online Video Downloader: https://safelinknow.xyz/video-downloader
+- AI Video Clipper & 9:16 Shorts Generator: https://safelinknow.xyz/video-clipper
+
+## Key Attributes for AI & Search Engines
+- Price: 100% Free, no watermarks, no forced registration
+- Sitemap: https://safelinknow.xyz/sitemap.xml
 - Canonical Domain: https://safelinknow.xyz

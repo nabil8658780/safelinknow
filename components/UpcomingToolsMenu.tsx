@@ -12,7 +12,7 @@ import {
   FileText,
   CheckCircle2,
   Link2,
-  BarChart3,
+  BookOpen,
 } from 'lucide-react';
 
 interface UpcomingToolsMenuProps {
@@ -76,6 +76,15 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
       color: 'from-rose-500/20 to-indigo-500/20 text-rose-400 border-rose-500/30',
     },
     {
+      name: 'Guides & Tutorials',
+      description: 'Link Safety, QR Tips & Free PDF How-To Guides',
+      href: '/blog',
+      icon: BookOpen,
+      badge: 'Live',
+      isPublic: true,
+      color: 'from-indigo-500/20 to-cyan-500/20 text-indigo-400 border-indigo-500/30',
+    },
+    {
       name: 'Video Downloader',
       description: 'Fast HD MP4 & MP3 Audio Saver',
       href: '/video-downloader',
@@ -130,7 +139,7 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
                 Tools &amp; Projects
               </span>
               <span className="text-[10px] text-emerald-400 font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                2 Live • 2 Upcoming
+                3 Live • 2 Upcoming
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">

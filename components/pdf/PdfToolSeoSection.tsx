@@ -11,9 +11,31 @@ export function PdfToolSeoSection({ toolId }: PdfToolSeoSectionProps) {
   const data = PDF_SEO_CONTENT[toolId];
   const canonicalUrl = `${SITE_URL}${data.path}`;
 
+  const breadcrumbItems =
+    toolId === 'hub'
+      ? [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'PDF Converter', item: canonicalUrl },
+        ]
+      : [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'PDF Converter',
+            item: `${SITE_URL}/pdf-converter`,
+          },
+          { '@type': 'ListItem', position: 3, name: data.shortTitle, item: canonicalUrl },
+        ];
+
   const schemaGraph = {
     '@context': 'https://schema.org',
     '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: breadcrumbItems,
+      },
       ...(toolId !== 'hub'
         ? [
             {
@@ -32,6 +54,18 @@ export function PdfToolSeoSection({ toolId }: PdfToolSeoSectionProps) {
             },
           ]
         : []),
+      {
+        '@type': 'HowTo',
+        '@id': `${canonicalUrl}#howto`,
+        name: data.stepsTitle,
+        description: data.summary,
+        step: data.steps.map((step, index) => ({
+          '@type': 'HowToStep',
+          position: index + 1,
+          name: step.title,
+          text: step.desc,
+        })),
+      },
       {
         '@type': 'FAQPage',
         '@id': `${canonicalUrl}#faq`,
