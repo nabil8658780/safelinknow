@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     canonical: '/video-downloader',
   },
   openGraph: {
-    title: 'Free Social Video Downloader — TikTok No Watermark, Instagram, Facebook & X | SafeLink',
+    title: 'Free Social Video Downloader — TikTok No Watermark, Instagram, Facebook & X | SafeLinkNow',
     description:
       'Paste any public video link from TikTok, Instagram, Facebook, X, Reddit, Vimeo, or Pinterest to save HD MP4 video and MP3 audio with one click.',
     url: `${SITE_URL}/video-downloader`,
@@ -44,14 +44,14 @@ export const metadata: Metadata = {
 
 const VIDEO_FAQS = [
   {
-    question: 'Which platforms are supported by SafeLink Social Video Downloader?',
+    question: 'Which platforms are supported by SafeLinkNow Social Video Downloader?',
     answer:
       'You can extract direct HD & SD MP4 video and audio streams from public posts on TikTok (without watermark), Instagram Reels, Facebook, X (Twitter), Reddit, Vimeo, Pinterest, and many other public video sites.',
   },
   {
     question: 'Do you store or host any downloaded videos on your server?',
     answer:
-      'No. SafeLink reads public video metadata and streams or links directly from the source CDN without storing copies of any media files on disk.',
+      'No. SafeLinkNow reads public video metadata and streams or links directly from the source CDN without storing copies of any media files on disk.',
   },
   {
     question: 'Why did a video link fail to extract?',
@@ -115,8 +115,8 @@ const structuredData = {
         {
           '@type': 'HowToStep',
           position: 2,
-          name: 'Paste into SafeLink Video Downloader',
-          text: 'Tap Paste and let SafeLink auto-detect the platform and available HD/SD/Audio streams.',
+          name: 'Paste into SafeLinkNow Video Downloader',
+          text: 'Tap Paste and let SafeLinkNow auto-detect the platform and available HD/SD/Audio streams.',
         },
         {
           '@type': 'HowToStep',
@@ -320,7 +320,7 @@ export default function VideoDownloaderPage() {
               Need Short Links or Free PDF Tools?
             </h2>
             <p className="text-xs text-slate-400">
-              Explore SafeLink Facebook-safe URL shortener and our 7-in-1 free PDF Converter toolkit.
+              Explore SafeLinkNow Facebook-safe URL shortener and our 7-in-1 free PDF Converter toolkit.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">

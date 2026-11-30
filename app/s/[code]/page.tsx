@@ -24,14 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   return {
     title: `${SITE_NAME} — Verified Secure Link Gateway`,
-    description: 'SafeLink verified cloud connectivity channel with anti-bypass security.',
+    description: 'SafeLinkNow verified cloud connectivity channel with anti-bypass security.',
     robots: {
       index: false,
       follow: false,
     },
     openGraph: {
       title: `${SITE_NAME} — Verified Secure Link Gateway`,
-      description: 'Access verified and protected links securely with SafeLink smart gateway.',
+      description: 'Access verified and protected links securely with SafeLinkNow smart gateway.',
       url: `${SITE_URL}/s/${code}`,
       siteName: SITE_NAME,
       type: 'website',
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       title: `${SITE_NAME} — Verified Secure Link Gateway`,
-      description: 'Access verified and protected links securely with SafeLink smart gateway.',
+      description: 'Access verified and protected links securely with SafeLinkNow smart gateway.',
       images: [`${SITE_URL}/og-default.png`],
     },
     other: {
@@ -86,7 +86,7 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
           <div className="w-14 h-14 bg-indigo-600/20 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto text-2xl font-bold">
             🛡️
           </div>
-          <h1 className="text-2xl font-black text-white">SafeLink Verified Gateway</h1>
+          <h1 className="text-2xl font-black text-white">SafeLinkNow Verified Gateway</h1>
           <p className="text-sm text-slate-400 leading-relaxed">
             This resource is safely verified and maintained under standard web safety protocols.
           </p>
@@ -147,7 +147,7 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-lg shadow-indigo-600/20"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Return to SafeLink Home</span>
+              <span>Return to SafeLinkNow Home</span>
             </Link>
           </div>
         </div>

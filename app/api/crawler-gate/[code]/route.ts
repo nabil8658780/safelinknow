@@ -60,7 +60,7 @@ export async function GET(
   const ogImage = `${SITE_URL}/og-default.png`;
   const title = `${SITE_NAME} — Verified Secure Link Gateway`;
   const description =
-    'Access verified and protected links securely with SafeLink smart gateway.';
+    'Access verified and protected links securely with SafeLinkNow smart gateway.';
 
   const html = `<!DOCTYPE html>
 <html lang="en">

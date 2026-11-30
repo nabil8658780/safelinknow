@@ -246,7 +246,7 @@ export default function WaitingCard({
 
         {/* Footer info */}
         <div className="pt-2 border-t border-slate-800/80 text-[11px] text-slate-500">
-          Protected by SafeLink Anti-Bypass Gateway • SSL Encrypted
+          Protected by SafeLinkNow Anti-Bypass Gateway • SSL Encrypted
         </div>
       </div>
     </>

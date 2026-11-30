@@ -34,7 +34,7 @@ const homeHowToSchema = {
     {
       '@type': 'HowTo',
       '@id': `${SITE_URL}/#howto`,
-      name: 'How SafeLink Permanent URL Protection Works',
+      name: 'How SafeLinkNow Permanent URL Protection Works',
       description:
         'Shorten any HTTPS URL with optional 5-second anti-bypass verification, QR code generation, and live click tracking.',
       step: [
@@ -42,7 +42,7 @@ const homeHowToSchema = {
           '@type': 'HowToStep',
           position: 1,
           name: 'Set Your Destination',
-          text: 'Paste any HTTPS link and save it to your SafeLink URL without creating an account.',
+          text: 'Paste any HTTPS link and save it to your SafeLinkNow URL without creating an account.',
         },
         {
           '@type': 'HowToStep',
@@ -77,7 +77,7 @@ export default function HomePage() {
       >
         <div>
           <h2 id="how-safelink-works" className="text-base sm:text-xl font-bold text-white">
-            How SafeLink Permanent URL Protection Works
+            How SafeLinkNow Permanent URL Protection Works
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
             Built for creators, communities, and teams who need one reliable public link that stays active even when the destination URL changes.
@@ -91,7 +91,7 @@ export default function HomePage() {
             </span>
             <h3 className="font-semibold text-white">Set Your Destination</h3>
             <p className="text-slate-400 text-xs leading-relaxed">
-              Paste any HTTPS link and save it to your single fixed SafeLink URL without creating an account.
+              Paste any HTTPS link and save it to your single fixed SafeLinkNow URL without creating an account.
             </p>
           </li>
           <li className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-1.5">
@@ -126,7 +126,7 @@ export default function HomePage() {
               Free Online PDF Converter &amp; Document Tools
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Compress, merge, split, convert JPG to PDF, or lock documents right on SafeLink with zero sign-up.
+              Compress, merge, split, convert JPG to PDF, or lock documents right on SafeLinkNow with zero sign-up.
             </p>
           </div>
           <Link

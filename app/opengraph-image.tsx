@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo';
 
 export const runtime = 'edge';
-export const alt = 'SafeLink — Permanent Short Link & Anti-Bypass URL Gateway';
+export const alt = 'SafeLinkNow — Facebook-Safe Short Links, PDF Converter & Video Downloader';
 export const size = {
   width: 1200,
   height: 630,
@@ -87,7 +87,7 @@ export default function OpenGraphImage() {
         >
           <span>• Permanent /go URL</span>
           <span>• QR Code &amp; Live Clicks</span>
-          <span>• 10s Smart Verification Gate</span>
+          <span>• 5s Smart Verification Gate</span>
         </div>
       </div>
     ),

@@ -11,13 +11,15 @@ export const SOCIAL_LINKS = {
   pinterest: 'https://www.pinterest.com/nabil780294/',
 };
 
-export const SITE_NAME = 'SafeLink';
+export const SITE_NAME = 'SafeLinkNow';
 export const SITE_TITLE =
-  'Facebook-Safe URL Shortener — Anti-Bypass 5s Smart Gate & Editable Short Links | SafeLink';
+  'SafeLinkNow — Facebook-Safe URL Shortener, 5s Smart Gate & Editable Short Links';
 export const SITE_DESCRIPTION =
-  'Free Facebook-safe URL shortener and anti-bypass smart gate generator. Create permanent short links with editable destinations that work on Facebook, Messenger, and bios without getting blocked.';
+  'SafeLinkNow is a free Facebook-safe URL shortener, anti-bypass 5s smart gate generator, online PDF converter, and social video downloader. Create permanent short links that work on Facebook & Messenger without getting blocked.';
 
 export const SEO_KEYWORDS = [
+  'safelinknow',
+  'safelinknow.xyz',
   'facebook safe url shortener',
   'facebook safe short links',
   'short links that work on facebook',
@@ -42,9 +44,9 @@ export interface SeoFaqItem {
 
 export const HOME_FAQS: SeoFaqItem[] = [
   {
-    question: 'Why is SafeLink a Facebook-safe URL shortener?',
+    question: 'Why is SafeLinkNow a Facebook-safe URL shortener?',
     answer:
-      'SafeLink generates clean /s/code short links with verified OpenGraph previews and bot filtering, giving you Facebook-safe short links that work on Facebook posts, Messenger, comments, and bios without getting blocked.',
+      'SafeLinkNow generates clean /s/code short links with verified OpenGraph previews and bot filtering, giving you Facebook-safe short links that work on Facebook posts, Messenger, comments, and bios without getting blocked.',
   },
   {
     question: 'How does the 5-second smart gate anti-bypass URL shortener work?',
@@ -54,11 +56,11 @@ export const HOME_FAQS: SeoFaqItem[] = [
   {
     question: 'How do I create a permanent short link with an editable destination?',
     answer:
-      'SafeLink provides a permanent short URL (/go) whose target destination can be updated anytime without breaking previously shared links or printed QR codes.',
+      'SafeLinkNow provides a permanent short URL (/go) whose target destination can be updated anytime without breaking previously shared links or printed QR codes.',
   },
   {
     question: 'Can I create safe short links for Facebook Messenger without signing up?',
     answer:
-      'Yes. Guest Mode lets you generate Facebook-friendly short links, toggle the 5-second countdown gate, download QR codes, and view bot-filtered clicks for free with no signup required.',
+      'Yes. SafeLinkNow Guest Mode lets you generate Facebook-friendly short links, toggle the 5-second countdown gate, download QR codes, and view bot-filtered clicks for free with no signup required.',
   },
 ];

@@ -8,7 +8,7 @@ import { BarChart3, Scissors, Sparkles, Clock, ArrowLeft } from 'lucide-react';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'AI Video Clipper & 9:16 Shorts Generator — SafeLink',
+  title: 'AI Video Clipper & 9:16 Shorts Generator — SafeLinkNow',
   description:
     'Automatically convert long videos into viral 9:16 vertical shorts, reels, and TikToks with synchronized animated Bengali and English subtitles.',
   keywords: [
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     canonical: '/video-clipper',
   },
   openGraph: {
-    title: 'AI Video Clipper & 9:16 Shorts Generator | SafeLink',
+    title: 'AI Video Clipper & 9:16 Shorts Generator | SafeLinkNow',
     description:
       'Turn long videos into viral 9:16 vertical clips with auto subtitles in Bengali & English, smart reframing, and instant export.',
     url: `${SITE_URL}/video-clipper`,
@@ -136,7 +136,7 @@ export default function VideoClipperPage() {
 
         {/* Footer */}
         <footer className="border-t border-slate-800/80 bg-slate-950/80 py-6 text-center text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} SafeLink. Permanent URL Shortener & Verified Gateway.</p>
+          <p>© {new Date().getFullYear()} SafeLinkNow. Permanent URL Shortener & Verified Gateway.</p>
         </footer>
       </main>
     </>

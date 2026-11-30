@@ -1,12 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import BrandLogo from '@/components/BrandLogo';
 import SocialLinks from '@/components/SocialLinks';
 import { SUPPORT_EMAIL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | SafeLink',
-  description: 'Get in touch with SafeLink team for customer support, abuse reports, enterprise integration, or technical help.',
+  title: 'Contact Us | SafeLinkNow',
+  description: 'Get in touch with the SafeLinkNow team for customer support, abuse reports, enterprise integration, or technical help.',
 };
 
 export default function ContactPage() {
@@ -14,9 +15,8 @@ export default function ContactPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
-          <Link href="/" className="text-xl font-bold tracking-tight text-white hover:text-indigo-400 flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-sm">SL</span>
-            SafeLink
+          <Link href="/" className="hover:opacity-90 transition-opacity">
+            <BrandLogo size="sm" />
           </Link>
           <Link href="/" className="text-sm font-medium text-slate-400 hover:text-white transition">
             &larr; Back to Home
@@ -24,7 +24,7 @@ export default function ContactPage() {
         </div>
 
         <article className="prose prose-invert max-w-none space-y-6">
-          <h1 className="text-3xl font-extrabold text-white">Contact SafeLink Team</h1>
+          <h1 className="text-3xl font-extrabold text-white">Contact SafeLinkNow Team</h1>
           <p className="text-sm text-slate-400">We are here to assist with link safety, abuse reports, and technical inquiries.</p>
 
           <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 my-6">
@@ -43,7 +43,7 @@ export default function ContactPage() {
                 </a>
               </div>
               <a
-                href={`mailto:${SUPPORT_EMAIL}?subject=SafeLink%20Inquiry`}
+                href={`mailto:${SUPPORT_EMAIL}?subject=SafeLinkNow%20Inquiry`}
                 className="inline-flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg text-sm transition"
               >
                 Send Email &rarr;
@@ -59,7 +59,7 @@ export default function ContactPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-200">Reporting Phishing or Malicious Links</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              SafeLink strictly enforces a zero-tolerance policy against malicious activities. If you encounter any SafeLink URL that directs to phishing, deceptive download prompts, financial scams, or malware distribution, please report the full URL to{' '}
+              SafeLinkNow strictly enforces a zero-tolerance policy against malicious activities. If you encounter any SafeLinkNow URL that directs to phishing, deceptive download prompts, financial scams, or malware distribution, please report the full URL to{' '}
               <a href={`mailto:${SUPPORT_EMAIL}?subject=Urgent%20Abuse%20Report`} className="text-indigo-400 font-semibold underline">
                 {SUPPORT_EMAIL}
               </a>{' '}

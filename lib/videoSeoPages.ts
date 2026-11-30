@@ -42,7 +42,7 @@ export const VIDEO_PLATFORM_PAGES: VideoPlatformSeoPage[] = [
       },
       {
         title: 'Paste Link & Auto-Detect',
-        desc: 'Paste the link above and click Download—SafeLink fetches clean HD (No Watermark) and SD streams.',
+        desc: 'Paste the link above and click Download—SafeLinkNow fetches clean HD (No Watermark) and SD streams.',
       },
       {
         title: 'Save HD MP4 Without Watermark',
@@ -53,12 +53,12 @@ export const VIDEO_PLATFORM_PAGES: VideoPlatformSeoPage[] = [
       {
         question: 'Is this TikTok no watermark downloader free with no signup?',
         answer:
-          'Yes! SafeLink lets you download TikTok videos without watermark online free with zero registration, watermarks, or app installs.',
+          'Yes! SafeLinkNow lets you download TikTok videos without watermark online free with zero registration, watermarks, or app installs.',
       },
       {
         question: 'Does the TikTok no watermark downloader work on mobile (Android & iPhone)?',
         answer:
-          'Yes. Open SafeLink inside Chrome on Android or Safari on iOS, paste the TikTok link, and tap Download to save HD MP4 directly.',
+          'Yes. Open SafeLinkNow inside Chrome on Android or Safari on iOS, paste the TikTok link, and tap Download to save HD MP4 directly.',
       },
       {
         question: 'Can I also save the TikTok background sound as MP3?',
@@ -150,7 +150,7 @@ export const VIDEO_PLATFORM_PAGES: VideoPlatformSeoPage[] = [
       {
         question: 'Does Facebook Reels Downloader add any watermark?',
         answer:
-          'Never. SafeLink extracts the clean original MP4 video directly from Facebook without adding logos or watermarks.',
+          'Never. SafeLinkNow extracts the clean original MP4 video directly from Facebook without adding logos or watermarks.',
       },
       {
         question: 'Why did a Facebook video fail to download?',

@@ -140,20 +140,20 @@ export function PdfToolSeoSection({ toolId }: PdfToolSeoSectionProps) {
 
       {/* Internal Cross-Linking Grid to Other PDF Tools & Main Shortener */}
       <section
-        aria-label="Explore More SafeLink Tools"
+        aria-label="Explore More SafeLinkNow Tools"
         className="bg-slate-900/40 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-indigo-400" />
-            <span>Explore More Free SafeLink Tools</span>
+            <span>Explore More Free SafeLinkNow Tools</span>
           </h2>
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
           >
             <Link2 className="w-3.5 h-3.5" />
-            <span>Open SafeLink URL Shortener</span>
+            <span>Open SafeLinkNow URL Shortener</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

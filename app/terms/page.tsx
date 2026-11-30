@@ -1,10 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import BrandLogo from '@/components/BrandLogo';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | SafeLink',
-  description: 'Read the terms of service governing usage of SafeLink secure URL shortener and redirect gateway.',
+  title: 'Terms of Service | SafeLinkNow',
+  description: 'Read the terms of service governing usage of SafeLinkNow secure URL shortener and web tools.',
 };
 
 export default function TermsOfServicePage() {
@@ -12,9 +13,8 @@ export default function TermsOfServicePage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
-          <Link href="/" className="text-xl font-bold tracking-tight text-white hover:text-indigo-400 flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-sm">SL</span>
-            SafeLink
+          <Link href="/" className="hover:opacity-90 transition-opacity">
+            <BrandLogo size="sm" />
           </Link>
           <Link href="/" className="text-sm font-medium text-slate-400 hover:text-white transition">
             &larr; Back to Home
@@ -28,14 +28,14 @@ export default function TermsOfServicePage() {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-200">1. Acceptance of Terms</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              By accessing, browsing, generating links with, or traversing redirects via SafeLink (safelinknow.xyz), you explicitly acknowledge and agree to be legally bound by these Terms of Service. If you disagree with any portion of these provisions, you must immediately discontinue using our services. SafeLink reserves the right to revise or update these terms at any time without prior individual notice.
+              By accessing, browsing, generating links with, or traversing redirects via SafeLinkNow (safelinknow.xyz), you explicitly acknowledge and agree to be legally bound by these Terms of Service. If you disagree with any portion of these provisions, you must immediately discontinue using our services. SafeLinkNow reserves the right to revise or update these terms at any time without prior individual notice.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-200">2. Acceptable Use and Absolute Prohibitions</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              SafeLink provides a high-reputation, hardened gateway intended strictly for legitimate link sharing, professional marketing, and verified social distribution. You are expressly prohibited from using SafeLink to shorten, conceal, distribute, or facilitate access to:
+              SafeLinkNow provides a high-reputation, hardened gateway intended strictly for legitimate link sharing, professional marketing, and verified social distribution. You are expressly prohibited from using SafeLinkNow to shorten, conceal, distribute, or facilitate access to:
             </p>
             <ul className="list-disc pl-6 space-y-2 text-slate-300 text-sm sm:text-base">
               <li>Malware, ransomware, spyware, Trojans, keyloggers, or unauthorized executables.</li>
@@ -49,14 +49,14 @@ export default function TermsOfServicePage() {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-200">3. Automated Monitoring and Termination</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              We employ real-time automated safety evaluations, including Google Safe Browsing and live server health checks. SafeLink reserves the unconditioned authority to immediately invalidate, deactivate, or blacklist any generated link, IP address, or user session found violating these safety standards. Links pointing to offline or dead destinations will be halted and replaced with an inactive gateway notice.
+              We employ real-time automated safety evaluations, including Google Safe Browsing and live server health checks. SafeLinkNow reserves the unconditioned authority to immediately invalidate, deactivate, or blacklist any generated link, IP address, or user session found violating these safety standards. Links pointing to offline or dead destinations will be halted and replaced with an inactive gateway notice.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-200">4. Limitation of Liability and Disclaimers</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              SafeLink is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind, whether express or implied. Under no circumstances shall SafeLink or its operators be liable for indirect, punitive, or consequential damages resulting from third-party destination content or temporary downtime.
+              SafeLinkNow is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind, whether express or implied. Under no circumstances shall SafeLinkNow or its operators be liable for indirect, punitive, or consequential damages resulting from third-party destination content or temporary downtime.
             </p>
           </section>
 

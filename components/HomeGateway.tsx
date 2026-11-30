@@ -687,7 +687,7 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left space-y-2">
             <p className="font-semibold text-slate-300">
-              SafeLink &mdash; Ban-Resistant Hardened URL Gateway &amp; Shortener
+              SafeLinkNow &mdash; Ban-Resistant Hardened URL Gateway &amp; Free Web Tools
             </p>
             <p className="text-slate-500">
               Protected by Cloudflare &amp; Google Safe Browsing. Contact:{' '}

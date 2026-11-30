@@ -82,12 +82,12 @@ export const PDF_TOOLS_SEO_DIRECTORY: {
 export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
   hub: {
     id: 'hub',
-    name: 'SafeLink Free Online PDF Converter & Toolkit',
+    name: 'SafeLinkNow Free Online PDF Converter & Toolkit',
     shortTitle: 'PDF Converter',
     path: '/pdf-converter',
     summary:
-      'SafeLink PDF Converter offers 7 fast, free online document tools including Compress PDF, Merge PDF, Split PDF, JPG to PDF, PDF to JPG, Protect PDF, and Unlock PDF—with zero signup and automatic 15-minute file deletion.',
-    stepsTitle: 'How to Use SafeLink Online PDF Converter',
+      'SafeLinkNow PDF Converter offers 7 fast, free online document tools including Compress PDF, Merge PDF, Split PDF, JPG to PDF, PDF to JPG, Protect PDF, and Unlock PDF—with zero signup and automatic 15-minute file deletion.',
+    stepsTitle: 'How to Use SafeLinkNow Online PDF Converter',
     steps: [
       {
         title: 'Choose a PDF Tool',
@@ -104,7 +104,7 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
     ],
     faqs: [
       {
-        question: 'Is SafeLink PDF Converter completely free to use?',
+        question: 'Is SafeLinkNow PDF Converter completely free to use?',
         answer:
           'Yes. All 7 PDF tools—Compress, Merge, Split, JPG to PDF, PDF to JPG, Protect, and Unlock—are 100% free with no watermarks or registration required.',
       },
@@ -114,14 +114,14 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
           'Yes. Files travel over HTTPS encryption, are never stored permanently or indexed, and are automatically deleted within 15 minutes after processing.',
       },
       {
-        question: 'Can I use SafeLink PDF tools in Bengali and English?',
+        question: 'Can I use SafeLinkNow PDF tools in Bengali and English?',
         answer:
           'Yes. Click the বাংলা / EN language toggle in the top header at any time to switch the entire PDF Converter interface between English and Bengali.',
       },
       {
-        question: 'Does SafeLink also include a Facebook-safe URL Shortener?',
+        question: 'Does SafeLinkNow also include a Facebook-safe URL Shortener?',
         answer:
-          'Yes. You can switch back to the main SafeLink URL Shortener anytime from the header menu or footer links to create protected share links.',
+          'Yes. You can switch back to the main SafeLinkNow URL Shortener anytime from the header menu or footer links to create protected share links.',
       },
     ],
   },
@@ -156,7 +156,7 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
       {
         question: 'Does compressing a PDF add any watermark?',
         answer:
-          'No. SafeLink never stamps watermarks onto your compressed PDFs.',
+          'No. SafeLinkNow never stamps watermarks onto your compressed PDFs.',
       },
       {
         question: 'Will my compressed PDF remain readable?',
@@ -211,7 +211,7 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
       {
         question: 'Is there any login or software download required?',
         answer:
-          'No. SafeLink Merge PDF works directly inside Chrome, Safari, Firefox, and mobile browsers.',
+          'No. SafeLinkNow Merge PDF works directly inside Chrome, Safari, Firefox, and mobile browsers.',
       },
     ],
   },
@@ -336,7 +336,7 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
       {
         question: 'Can I download just one page instead of the whole ZIP?',
         answer:
-          'Yes. After conversion finishes, SafeLink displays both the full ZIP button and individual download buttons for every page.',
+          'Yes. After conversion finishes, SafeLinkNow displays both the full ZIP button and individual download buttons for every page.',
       },
       {
         question: 'What JPEG quality percentage is recommended?',
@@ -376,7 +376,7 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
       {
         question: 'What encryption strength does Protect PDF use?',
         answer:
-          'SafeLink encrypts locked PDFs using modern AES-256 standard PDF encryption.',
+          'SafeLinkNow encrypts locked PDFs using modern AES-256 standard PDF encryption.',
       },
       {
         question: 'Do you store or log my PDF password?',
@@ -421,7 +421,7 @@ export const PDF_SEO_CONTENT: Record<PdfSeoToolId, PdfToolSeoData> = {
       {
         question: 'Can Unlock PDF open a file if I do not know the password?',
         answer:
-          'No. For security and legal compliance, SafeLink only removes password prompts when you enter the correct authorized password.',
+          'No. For security and legal compliance, SafeLinkNow only removes password prompts when you enter the correct authorized password.',
       },
       {
         question: 'Why remove a password from my own PDF?',

@@ -61,7 +61,7 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] sm:text-xs font-semibold text-slate-200 transition-colors flex-shrink-0"
               title="Switch English / বাংলা"
             >
-              <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-400 flex-shrink-0" />
+              <Globe className="hidden min-[390px]:inline w-3.5 h-3.5 text-rose-400 flex-shrink-0" />
               <span>{lang === 'en' ? 'বাংলা' : 'EN'}</span>
             </button>
             <ThemeToggle />
@@ -112,7 +112,7 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left space-y-2">
             <p className="font-semibold text-slate-300">
-              SafeLink PDF Converter &mdash; Free, Fast &amp; Private PDF Tools
+              SafeLinkNow PDF Converter &mdash; Free, Fast &amp; Private PDF Tools
             </p>
             <p className="text-slate-500">
               Uploaded files are automatically deleted within 15 minutes. Support:{' '}

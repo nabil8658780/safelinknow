@@ -693,8 +693,8 @@ export default function AuthControl({ onUserChange }: AuthControlProps) {
                     <ShieldCheck className="w-3 h-3" /> Optional Account
                   </div>
                   <h2 className="text-base sm:text-lg font-bold text-white">
-                    {view === 'login' && 'Log In to SafeLink'}
-                    {view === 'signup' && 'Sign Up for SafeLink'}
+                    {view === 'login' && 'Log In to SafeLinkNow'}
+                    {view === 'signup' && 'Sign Up for SafeLinkNow'}
                     {view === 'forgot' && 'Reset Password'}
                     {view === 'otp' && 'Sign In with Email OTP'}
                     {view === 'recovery-shown' && 'Save Your Recovery Code'}

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     'compress pdf under 100kb guide',
     'merge pdf tutorial',
     'anti bypass link security',
-    'SafeLink blog',
+    'SafeLinkNow blog',
   ],
   alternates: {
     canonical: '/blog',
@@ -111,7 +111,7 @@ export default function BlogIndexPage() {
         <section className="bg-slate-900/50 border border-slate-800/80 rounded-3xl p-6 sm:p-9 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>SafeLink Knowledge Hub</span>
+            <span>SafeLinkNow Knowledge Hub</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Link Protection, QR Growth &amp; Free PDF Guides

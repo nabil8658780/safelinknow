@@ -162,7 +162,7 @@ export default function SupportChatWidget() {
       {isOpen && (
         <div
           role="dialog"
-          aria-label="SafeLink Live Support"
+          aria-label="SafeLinkNow Live Support"
           className="pointer-events-auto mb-2.5 w-[min(336px,calc(100vw-24px))] h-[min(410px,56dvh)] bg-slate-900/95 backdrop-blur-xl border border-slate-700/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150"
         >
           {/* Compact Header */}
@@ -174,7 +174,7 @@ export default function SupportChatWidget() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-extrabold leading-tight truncate">
-                  SafeLink Live Support
+                  SafeLinkNow Support
                 </p>
                 <p className="text-[10px] text-indigo-100 leading-tight truncate">
                   AI + Human Team • বাংলা / English
@@ -200,7 +200,7 @@ export default function SupportChatWidget() {
             {/* Static UI Greeting (not stored in DB until user actually messages!) */}
             <div className="flex items-start gap-2">
               <div className="max-w-[86%] rounded-2xl rounded-tl-sm px-3 py-2 bg-slate-800/90 border border-slate-700/80 text-slate-100 leading-relaxed">
-                হ্যালো! 👋 SafeLink-এ কোনো কিছু বুঝতে সমস্যা হলে বাংলা বা ইংরেজিতে মেসেজ দিন—সাথে সাথে সমাধান পাবেন।
+                হ্যালো! 👋 SafeLinkNow-এ কোনো কিছু বুঝতে সমস্যা হলে বাংলা বা ইংরেজিতে মেসেজ দিন—সাথে সাথে সমাধান পাবেন।
               </div>
             </div>
 
