@@ -63,6 +63,29 @@ async function ensureLinksTable(sql: any) {
       );
     `;
     await sql`
+      CREATE TABLE IF NOT EXISTS admin_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS support_messages (
+        id SERIAL PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        sender TEXT NOT NULL,
+        message TEXT NOT NULL,
+        page_path TEXT DEFAULT '/',
+        device TEXT DEFAULT 'Desktop',
+        country TEXT DEFAULT 'Unknown',
+        interaction_id TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_support_messages_session ON support_messages (session_id, created_at ASC);
+    `;
+    await sql`
       CREATE TABLE IF NOT EXISTS link_history (
         id SERIAL PRIMARY KEY,
         slug TEXT NOT NULL,
@@ -1031,6 +1054,212 @@ export async function getTrafficTimeSeriesFromDb(): Promise<{
   } catch (err) {
     console.error('getTrafficTimeSeriesFromDb error:', err);
     return { hourly24h: [], daily30d: [] };
+  }
+}
+
+export interface SupportMessageRecord {
+  id: number;
+  session_id: string;
+  sender: 'user' | 'ai' | 'admin';
+  message: string;
+  page_path: string;
+  device: string;
+  country: string;
+  interaction_id?: string | null;
+  created_at: string;
+}
+
+export interface SupportThreadSummary {
+  session_id: string;
+  device: string;
+  country: string;
+  last_page: string;
+  message_count: number;
+  user_message_count: number;
+  last_user_message: string;
+  updated_at: string;
+  messages: SupportMessageRecord[];
+}
+
+export async function getAdminSettingFromDb(key: string): Promise<string | null> {
+  const sql = getNeon();
+  if (!sql) return null;
+  try {
+    await ensureLinksTable(sql);
+    const rows = await sql`SELECT value FROM admin_settings WHERE key = ${key} LIMIT 1;`;
+    return rows?.[0]?.value ? String(rows[0].value) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setAdminSettingInDb(key: string, value: string): Promise<boolean> {
+  const sql = getNeon();
+  if (!sql) return false;
+  try {
+    await ensureLinksTable(sql);
+    await sql`
+      INSERT INTO admin_settings (key, value, updated_at)
+      VALUES (${key}, ${value}, NOW())
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW();
+    `;
+    return true;
+  } catch (err) {
+    console.error('setAdminSettingInDb error:', err);
+    return false;
+  }
+}
+
+export async function insertSupportMessage(params: {
+  sessionId: string;
+  sender: 'user' | 'ai' | 'admin';
+  message: string;
+  pagePath?: string;
+  device?: string;
+  country?: string;
+  interactionId?: string | null;
+}): Promise<SupportMessageRecord | null> {
+  const sql = getNeon();
+  if (!sql) return null;
+  try {
+    await ensureLinksTable(sql);
+    const rows = await sql`
+      INSERT INTO support_messages (session_id, sender, message, page_path, device, country, interaction_id)
+      VALUES (
+        ${params.sessionId.slice(0, 80)},
+        ${params.sender},
+        ${params.message.slice(0, 2000)},
+        ${(params.pagePath || '/').slice(0, 150)},
+        ${params.device || 'Desktop'},
+        ${params.country || 'Unknown'},
+        ${params.interactionId || null}
+      )
+      RETURNING id, session_id, sender, message, page_path, device, country, interaction_id, created_at;
+    `;
+    const r = rows?.[0];
+    if (!r) return null;
+    return {
+      id: Number(r.id),
+      session_id: String(r.session_id),
+      sender: r.sender,
+      message: String(r.message),
+      page_path: String(r.page_path || '/'),
+      device: String(r.device || 'Desktop'),
+      country: String(r.country || 'Unknown'),
+      interaction_id: r.interaction_id ? String(r.interaction_id) : null,
+      created_at: new Date(r.created_at).toISOString(),
+    };
+  } catch (err) {
+    console.error('insertSupportMessage error:', err);
+    return null;
+  }
+}
+
+export async function getSupportSessionMessages(
+  sessionId: string
+): Promise<SupportMessageRecord[]> {
+  const sql = getNeon();
+  if (!sql || !sessionId) return [];
+  try {
+    await ensureLinksTable(sql);
+    const rows = await sql`
+      SELECT id, session_id, sender, message, page_path, device, country, interaction_id, created_at
+      FROM support_messages
+      WHERE session_id = ${sessionId.slice(0, 80)}
+      ORDER BY created_at ASC, id ASC
+      LIMIT 80;
+    `;
+    return rows.map((r: any) => ({
+      id: Number(r.id),
+      session_id: String(r.session_id),
+      sender: r.sender,
+      message: String(r.message),
+      page_path: String(r.page_path || '/'),
+      device: String(r.device || 'Desktop'),
+      country: String(r.country || 'Unknown'),
+      interaction_id: r.interaction_id ? String(r.interaction_id) : null,
+      created_at: new Date(r.created_at).toISOString(),
+    }));
+  } catch (err) {
+    console.error('getSupportSessionMessages error:', err);
+    return [];
+  }
+}
+
+export async function listAllSupportThreadsForAdmin(
+  maxThreads = 50
+): Promise<SupportThreadSummary[]> {
+  const sql = getNeon();
+  if (!sql) return [];
+  try {
+    await ensureLinksTable(sql);
+    const rows = await sql`
+      SELECT id, session_id, sender, message, page_path, device, country, interaction_id, created_at
+      FROM support_messages
+      WHERE session_id IN (
+        SELECT session_id
+        FROM support_messages
+        GROUP BY session_id
+        ORDER BY MAX(created_at) DESC
+        LIMIT ${maxThreads}
+      )
+      ORDER BY created_at ASC, id ASC;
+    `;
+
+    const map = new Map<string, SupportMessageRecord[]>();
+    for (const r of rows) {
+      const msg: SupportMessageRecord = {
+        id: Number(r.id),
+        session_id: String(r.session_id),
+        sender: r.sender,
+        message: String(r.message),
+        page_path: String(r.page_path || '/'),
+        device: String(r.device || 'Desktop'),
+        country: String(r.country || 'Unknown'),
+        interaction_id: r.interaction_id ? String(r.interaction_id) : null,
+        created_at: new Date(r.created_at).toISOString(),
+      };
+      const arr = map.get(msg.session_id) || [];
+      arr.push(msg);
+      map.set(msg.session_id, arr);
+    }
+
+    const threads: SupportThreadSummary[] = [];
+    for (const [sid, msgs] of map.entries()) {
+      const userMsgs = msgs.filter((m) => m.sender === 'user');
+      if (userMsgs.length === 0) continue; // Only show threads where a real user actually sent a message!
+      const last = msgs[msgs.length - 1];
+      const lastUser = userMsgs[userMsgs.length - 1];
+      threads.push({
+        session_id: sid,
+        device: lastUser.device,
+        country: lastUser.country,
+        last_page: lastUser.page_path,
+        message_count: msgs.length,
+        user_message_count: userMsgs.length,
+        last_user_message: lastUser.message,
+        updated_at: last.created_at,
+        messages: msgs,
+      });
+    }
+
+    threads.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+    return threads;
+  } catch (err) {
+    console.error('listAllSupportThreadsForAdmin error:', err);
+    return [];
+  }
+}
+
+export async function deleteSupportThreadFromDb(sessionId: string): Promise<boolean> {
+  const sql = getNeon();
+  if (!sql || !sessionId) return false;
+  try {
+    await ensureLinksTable(sql);
+    await sql`DELETE FROM support_messages WHERE session_id = ${sessionId};`;
+    return true;
+  } catch {
+    return false;
   }
 }
 

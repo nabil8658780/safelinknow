@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import VisitTracker from '@/components/VisitTracker';
+import SupportChatWidget from '@/components/SupportChatWidget';
 import {
   HOME_FAQS,
   SEO_KEYWORDS,
@@ -184,6 +185,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <VisitTracker />
           {children}
+          <SupportChatWidget />
         </ThemeProvider>
       </body>
     </html>

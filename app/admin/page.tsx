@@ -38,6 +38,7 @@ import AdminTrafficCharts, {
   DailyChartPoint,
   HourlyChartPoint,
 } from '@/components/AdminTrafficCharts';
+import AdminSupportInbox from '@/components/AdminSupportInbox';
 
 interface AdminUserRow {
   id: string;
@@ -818,6 +819,9 @@ export default function AdminPage() {
             )}
           </div>
         </div>
+
+        {/* LIVE VISITOR SUPPORT CHAT INBOX & GEMINI AI SETTINGS */}
+        <AdminSupportInbox />
 
         {/* SECTION 1: ALL SHORTENED LINKS CONTROL & MANAGEMENT */}
         <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
