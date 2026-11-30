@@ -91,6 +91,7 @@ const structuredData = {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
+      alternateName: ['safelinknow', 'safelinknow.xyz', 'SafeLink Now'],
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
@@ -111,7 +112,7 @@ const structuredData = {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: SITE_NAME,
-      alternateName: 'safelinknow.xyz',
+      alternateName: ['safelinknow', 'safelinknow.xyz', 'SafeLink Now'],
       publisher: {
         '@id': `${SITE_URL}/#organization`,
       },

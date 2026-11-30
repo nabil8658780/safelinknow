@@ -296,14 +296,15 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
         </div>
 
         <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight text-white mb-2.5 sm:mb-4 leading-snug sm:leading-tight px-1">
-          Facebook-Safe Short Links <br />
+          SafeLinkNow &mdash; Facebook-Safe Short Links <br />
           <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
             Unique Codes &amp; 5-Second Smart Gate
           </span>
         </h1>
 
         <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-5 sm:mb-7 leading-relaxed px-1">
-          Every share gets its own clean <code className="text-indigo-300 font-mono">/s/code</code> URL with branded preview protection against social media bans.
+          <strong className="text-slate-200 font-semibold">SafeLinkNow</strong> gives every share its own clean{' '}
+          <code className="text-indigo-300 font-mono">/s/code</code> URL with branded preview protection against social media bans, plus free PDF &amp; video tools.
         </p>
 
         {/* Compact Shortener Card */}
