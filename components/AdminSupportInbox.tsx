@@ -234,7 +234,7 @@ export default function AdminSupportInbox() {
               type="password"
               value={apiKeyInput}
               onChange={(e) => setApiKeyInput(e.target.value)}
-              placeholder="Paste AIzaSy... Gemini API Key"
+              placeholder="Paste AQ... or AIzaSy... Custom AI Key"
               className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-indigo-500"
             />
             <button
