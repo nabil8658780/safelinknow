@@ -34,6 +34,10 @@ import {
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import AdminTrafficCharts, {
+  DailyChartPoint,
+  HourlyChartPoint,
+} from '@/components/AdminTrafficCharts';
 
 interface AdminUserRow {
   id: string;
@@ -114,6 +118,8 @@ interface AdminStats {
   toolPerformance?: ToolPerformanceItem[];
   topPages?: TopVisitedPageItem[];
   targetAdvisor?: TargetAdvisorSummary;
+  hourly24h?: HourlyChartPoint[];
+  daily30d?: DailyChartPoint[];
   recentActivities: SiteEventItem[];
   allLinks: AdminLinkItem[];
   totalUsers: number;
@@ -395,22 +401,24 @@ export default function AdminPage() {
           </div>
 
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white">SafeLink Master Admin Login</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+              <Lock className="w-5 h-5 text-indigo-400" /> Restricted Private Portal
+            </h1>
             <p className="text-xs text-slate-400 mt-1">
-              Sign in with your secret admin username or email and password to control all shortened links and monitor real live visitors.
+              Authorized owner access only. Brute-force protection active (auto-lockout after 5 failed attempts).
             </p>
           </div>
 
           <form onSubmit={handleAdminLogin} className="space-y-4">
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Admin Username or Email
+                Authorized ID
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin@safelinknow.xyz or sl_admin_786"
+                placeholder="Enter private admin ID"
                 required
                 autoComplete="username"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -648,6 +656,12 @@ export default function AdminPage() {
             </div>
           </div>
         </div>
+
+        {/* VISITOR ANALYTICS GRAPH (24H HOURLY + 14D / 30D DAILY) */}
+        <AdminTrafficCharts
+          hourly24h={stats?.hourly24h}
+          daily30d={stats?.daily30d}
+        />
 
         {/* SECTION 0: TOOL PERFORMANCE & TARGET GROWTH ADVISOR ("কোন টুলে বেশি ভিজিটর ও কোনটা টার্গেট করবেন") */}
         <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">

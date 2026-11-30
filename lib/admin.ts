@@ -12,6 +12,9 @@ import {
   getRecentSiteEvents,
   getSiteStatsSummary,
   getToolTrafficBreakdownFromDb,
+  getTrafficTimeSeriesFromDb,
+  HourlyTrafficPoint,
+  DailyTrafficPoint,
   SiteEventRecord,
   recordSiteEvent,
   registerOwnerIpInDb,
@@ -75,6 +78,8 @@ export interface AdminStatsPayload {
   toolPerformance: ToolPerformanceItem[];
   topPages: TopVisitedPageItem[];
   targetAdvisor: TargetAdvisorSummary;
+  hourly24h: HourlyTrafficPoint[];
+  daily30d: DailyTrafficPoint[];
   recentVisits: SiteVisitRecord[];
   recentActivities: SiteEventRecord[];
   allLinks: LinkRecord[];
@@ -107,12 +112,11 @@ export function verifyAdminCredentials(username: string, password: string): bool
   if (!expectedPass) return false;
 
   const input = username.trim().toLowerCase();
+  // Only allow exact secret username or official admin email (never generic 'admin')
   const matchesUser =
     safeCompareSecret(username.trim(), expectedUser) ||
     input === expectedUser.toLowerCase() ||
-    input === 'admin@safelinknow.xyz' ||
-    input === 'sl_admin_786' ||
-    input === 'admin';
+    input === 'admin@safelinknow.xyz';
 
   return matchesUser && safeCompareSecret(password, expectedPass);
 }
@@ -262,7 +266,7 @@ export async function getAdminSession(): Promise<{ username: string } | null> {
 export function setAdminSessionCookie(res: NextResponse, username: string): void {
   res.cookies.set(ADMIN_COOKIE_NAME, createAdminToken(username), {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: 'strict',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 12 * 60 * 60,
@@ -274,7 +278,7 @@ export function clearAdminSessionCookie(res: NextResponse): void {
   // Only clear admin session; intentionally preserve OWNER_PC_COOKIE_NAME so Owner PC stays excluded!
   res.cookies.set(ADMIN_COOKIE_NAME, '', {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: 'strict',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 0,
@@ -367,21 +371,23 @@ function describePagePath(p: string): string {
  * tool-by-tool performance, and target growth recommendations directly from Neon PostgreSQL.
  */
 export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
-  const [users, permLink, dbSummary, recentEvents, allLinks, toolBreakdown] = await Promise.all([
-    listAllUsers().catch(() => []),
-    getLinkBySlug(PERMANENT_SLUG).catch(() => null),
-    getSiteStatsSummary().catch(() => ({
-      totalLinks: 0,
-      totalClicks: 0,
-      totalVisits: 0,
-      todayVisits: 0,
-      dbHealthy: false,
-      latencyMs: 999,
-    })),
-    getRecentSiteEvents(50).catch(() => []),
-    listAllLinks(150, false).catch(() => []),
-    getToolTrafficBreakdownFromDb().catch(() => ({ categories: [], topPages: [] })),
-  ]);
+  const [users, permLink, dbSummary, recentEvents, allLinks, toolBreakdown, timeSeries] =
+    await Promise.all([
+      listAllUsers().catch(() => []),
+      getLinkBySlug(PERMANENT_SLUG).catch(() => null),
+      getSiteStatsSummary().catch(() => ({
+        totalLinks: 0,
+        totalClicks: 0,
+        totalVisits: 0,
+        todayVisits: 0,
+        dbHealthy: false,
+        latencyMs: 999,
+      })),
+      getRecentSiteEvents(50).catch(() => []),
+      listAllLinks(150, false).catch(() => []),
+      getToolTrafficBreakdownFromDb().catch(() => ({ categories: [], topPages: [] })),
+      getTrafficTimeSeriesFromDb().catch(() => ({ hourly24h: [], daily30d: [] })),
+    ]);
 
   const totalVisits = dbSummary.dbHealthy ? dbSummary.totalVisits : memoryVisits.length;
   const todayVisits = dbSummary.dbHealthy
@@ -556,6 +562,8 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     toolPerformance,
     topPages,
     targetAdvisor,
+    hourly24h: timeSeries.hourly24h,
+    daily30d: timeSeries.daily30d,
     recentVisits: recentVisits.slice(0, 20),
     recentActivities: recentEvents,
     allLinks,

@@ -56,6 +56,13 @@ async function ensureLinksTable(sql: any) {
       );
     `;
     await sql`
+      CREATE TABLE IF NOT EXISTS admin_login_attempts (
+        id SERIAL PRIMARY KEY,
+        ip TEXT NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `;
+    await sql`
       CREATE TABLE IF NOT EXISTS link_history (
         id SERIAL PRIMARY KEY,
         slug TEXT NOT NULL,
@@ -872,6 +879,158 @@ export async function getToolTrafficBreakdownFromDb(): Promise<{
   } catch (err) {
     console.error('getToolTrafficBreakdownFromDb error:', err);
     return { categories: [], topPages: [] };
+  }
+}
+
+const memoryAdminAttempts = new Map<string, number[]>();
+
+export async function checkAdminLoginAllowed(
+  ip: string,
+  maxFailures = 5
+): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const cleanIp = (ip || 'unknown').trim();
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`DELETE FROM admin_login_attempts WHERE created_at < NOW() - INTERVAL '30 minutes';`;
+      const rows = await sql`
+        SELECT COUNT(*)::int AS cnt, MIN(created_at) AS oldest
+        FROM admin_login_attempts
+        WHERE ip = ${cleanIp} AND created_at > NOW() - INTERVAL '15 minutes';
+      `;
+      const cnt = Number(rows[0]?.cnt || 0);
+      if (cnt >= maxFailures) {
+        const oldestMs = rows[0]?.oldest ? new Date(rows[0].oldest).getTime() : Date.now();
+        const remSec = Math.max(60, Math.ceil((oldestMs + 15 * 60 * 1000 - Date.now()) / 1000));
+        return { allowed: false, retryAfterSec: remSec };
+      }
+      return { allowed: true, retryAfterSec: 0 };
+    } catch {
+      // fall through to memory check
+    }
+  }
+
+  const cutoff = Date.now() - 15 * 60 * 1000;
+  const list = (memoryAdminAttempts.get(cleanIp) || []).filter((t) => t > cutoff);
+  memoryAdminAttempts.set(cleanIp, list);
+  if (list.length >= maxFailures) {
+    const remSec = Math.max(60, Math.ceil((list[0] + 15 * 60 * 1000 - Date.now()) / 1000));
+    return { allowed: false, retryAfterSec: remSec };
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export async function recordAdminLoginFailure(ip: string): Promise<void> {
+  const cleanIp = (ip || 'unknown').trim();
+  const list = memoryAdminAttempts.get(cleanIp) || [];
+  list.push(Date.now());
+  memoryAdminAttempts.set(cleanIp, list);
+
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`INSERT INTO admin_login_attempts (ip) VALUES (${cleanIp});`;
+    } catch {}
+  }
+}
+
+export async function clearAdminLoginFailures(ip: string): Promise<void> {
+  const cleanIp = (ip || 'unknown').trim();
+  memoryAdminAttempts.delete(cleanIp);
+  const sql = getNeon();
+  if (sql) {
+    try {
+      await ensureLinksTable(sql);
+      await sql`DELETE FROM admin_login_attempts WHERE ip = ${cleanIp};`;
+    } catch {}
+  }
+}
+
+export interface HourlyTrafficPoint {
+  bucketIso: string;
+  visits: number;
+  actions: number;
+}
+
+export interface DailyTrafficPoint {
+  dateKey: string;
+  visits: number;
+  linksCreated: number;
+  linkClicks: number;
+  toolUses: number;
+}
+
+export async function getTrafficTimeSeriesFromDb(): Promise<{
+  hourly24h: HourlyTrafficPoint[];
+  daily30d: DailyTrafficPoint[];
+}> {
+  const sql = getNeon();
+  if (!sql) return { hourly24h: [], daily30d: [] };
+
+  try {
+    await ensureLinksTable(sql);
+    const [hourlyRows, dailyRows] = await Promise.all([
+      sql`
+        WITH hours AS (
+          SELECT generate_series(
+            date_trunc('hour', NOW()) - INTERVAL '23 hours',
+            date_trunc('hour', NOW()),
+            INTERVAL '1 hour'
+          ) AS bucket
+        )
+        SELECT
+          h.bucket AS bucket_iso,
+          COUNT(e.id) FILTER (WHERE e.event_type = 'page_view')::int AS visits,
+          COUNT(e.id) FILTER (
+            WHERE e.event_type IN ('create_link', 'click_link', 'use_tool')
+          )::int AS actions
+        FROM hours h
+        LEFT JOIN site_events e
+          ON date_trunc('hour', e.created_at) = h.bucket
+        GROUP BY h.bucket
+        ORDER BY h.bucket ASC;
+      `,
+      sql`
+        WITH days AS (
+          SELECT generate_series(
+            date_trunc('day', NOW() AT TIME ZONE 'Asia/Dhaka') - INTERVAL '29 days',
+            date_trunc('day', NOW() AT TIME ZONE 'Asia/Dhaka'),
+            INTERVAL '1 day'
+          ) AS day_bucket
+        )
+        SELECT
+          to_char(d.day_bucket, 'YYYY-MM-DD') AS date_key,
+          COUNT(e.id) FILTER (WHERE e.event_type = 'page_view')::int AS visits,
+          COUNT(e.id) FILTER (WHERE e.event_type = 'create_link')::int AS links_created,
+          COUNT(e.id) FILTER (WHERE e.event_type = 'click_link')::int AS link_clicks,
+          COUNT(e.id) FILTER (WHERE e.event_type = 'use_tool')::int AS tool_uses
+        FROM days d
+        LEFT JOIN site_events e
+          ON date_trunc('day', e.created_at AT TIME ZONE 'Asia/Dhaka') = d.day_bucket
+        GROUP BY d.day_bucket
+        ORDER BY d.day_bucket ASC;
+      `,
+    ]);
+
+    return {
+      hourly24h: hourlyRows.map((r: any) => ({
+        bucketIso: new Date(r.bucket_iso).toISOString(),
+        visits: Number(r.visits) || 0,
+        actions: Number(r.actions) || 0,
+      })),
+      daily30d: dailyRows.map((r: any) => ({
+        dateKey: String(r.date_key),
+        visits: Number(r.visits) || 0,
+        linksCreated: Number(r.links_created) || 0,
+        linkClicks: Number(r.link_clicks) || 0,
+        toolUses: Number(r.tool_uses) || 0,
+      })),
+    };
+  } catch (err) {
+    console.error('getTrafficTimeSeriesFromDb error:', err);
+    return { hourly24h: [], daily30d: [] };
   }
 }
 
