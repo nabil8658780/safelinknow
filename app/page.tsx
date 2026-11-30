@@ -3,6 +3,7 @@ import Link from 'next/link';
 import HomeGateway from '@/components/HomeGateway';
 import { PDF_TOOLS_SEO_DIRECTORY } from '@/lib/pdf/seoContent';
 import { VIDEO_PLATFORM_PAGES } from '@/lib/videoSeoPages';
+import { CLIPPER_SEO_PAGES } from '@/lib/clipperSeoPages';
 import { BLOG_POSTS } from '@/lib/blog';
 import { HOME_FAQS, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
 
@@ -191,6 +192,42 @@ export default function HomePage() {
             >
               <span className="text-xs font-bold text-white">{vp.navLabel}</span>
               <span className="text-[11px] text-slate-400 mt-1 leading-snug">{vp.badge}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Crawlable Internal SEO Links for AI YouTube Video Clipper Suite */}
+      <section
+        aria-labelledby="clipper-suite-heading"
+        className="max-w-4xl mx-auto mt-6 sm:mt-8 text-left bg-slate-900/40 border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="clipper-suite-heading" className="text-base sm:text-xl font-bold text-white">
+              Free AI YouTube Video Clipper &amp; 9:16 Subtitle Studio
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              Turn long YouTube videos &amp; podcasts into viral 9:16 Shorts, Reels &amp; TikToks with Bengali and English animated captions.
+            </p>
+          </div>
+          <Link
+            href="/video-clipper"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold whitespace-nowrap transition-colors"
+          >
+            Open AI Video Clipper &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {CLIPPER_SEO_PAGES.map((cp) => (
+            <Link
+              key={cp.slug}
+              href={`/video-clipper/${cp.slug}`}
+              className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-amber-500/50 transition-colors flex flex-col justify-between"
+            >
+              <span className="text-xs font-bold text-white">{cp.navLabel}</span>
+              <span className="text-[11px] text-slate-400 mt-1 leading-snug">{cp.badge}</span>
             </Link>
           ))}
         </div>

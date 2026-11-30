@@ -84,7 +84,17 @@ function formatBytes(bytes: number): string {
   return `${(mb / 1024).toFixed(2)} GB`;
 }
 
-export default function VideoClipperStudio() {
+export interface VideoClipperStudioProps {
+  defaultAiFocus?: string;
+  headingTitle?: string;
+  headingSubtitle?: string;
+}
+
+export default function VideoClipperStudio({
+  defaultAiFocus,
+  headingTitle,
+  headingSubtitle,
+}: VideoClipperStudioProps = {}) {
   const [darkMode, setDarkMode] = useState(true);
   const [systemStatus, setSystemStatus] = useState<SystemStatusResponse | null>(
     null
@@ -114,7 +124,7 @@ export default function VideoClipperStudio() {
   const [subtitlePreset, setSubtitlePreset] =
     useState<SubtitlePreset>("word_highlight");
   const [aiFocusMode, setAiFocusMode] = useState<string>(
-    "Most viral & high-retention hook moments"
+    defaultAiFocus || "Most viral & high-retention hook moments"
   );
   const [customAiFocus, setCustomAiFocus] = useState<string>("");
   const [permissionConfirmed, setPermissionConfirmed] = useState(true);
@@ -150,23 +160,8 @@ export default function VideoClipperStudio() {
     if (existing) {
       setGeminiApiKeyInput(existing);
       setHasSavedGeminiKey(true);
-    } else {
-      const defaultKey =
-        "AQ.Ab8RN6KvSReg4FutpB2fWFuImDkVNpDXrz4AxUo4v4om-qIenQ";
-      setStoredGeminiKey(defaultKey);
-      setGeminiApiKeyInput(defaultKey);
-      setHasSavedGeminiKey(true);
     }
   }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }, [darkMode]);
 
   const loadAllData = useCallback(async () => {
     try {
@@ -251,6 +246,11 @@ export default function VideoClipperStudio() {
           ai_focus: customAiFocus.trim() || aiFocusMode,
         });
         setVideoUrl("");
+        fetch("/api/analytics/visit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ eventType: "use_tool", path: window.location.pathname || "/video-clipper" }),
+        }).catch(() => {});
         await loadAllData();
         if (createdProj.clips && createdProj.clips.length > 0) {
           setDashClipTime(0);
@@ -368,7 +368,7 @@ export default function VideoClipperStudio() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="w-full max-w-full overflow-x-hidden flex flex-col">
       {/* Full Clip Editor Modal */}
       {activeStudioProject && (
         <ClipStudioEditor
@@ -607,77 +607,18 @@ export default function VideoClipperStudio() {
         </div>
       )}
 
-      {/* Mobile-Responsive Header */}
-      <header className="sticky top-0 z-30 h-15 px-4 sm:px-8 py-3 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-obsidian-950/90 backdrop-blur-md flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-zinc-950 shadow-sm shrink-0">
-            <Scissors className="w-5 h-5 stroke-[2.2]" />
-          </div>
-          <div>
-            <span className="font-extrabold tracking-tight text-sm sm:text-base block leading-tight">
-              AI Viral Video Clipper
-            </span>
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">
-              ৯:১৬ শর্টস মেকার ও অ্যানিমেটেড সাবটাইটেল স্টুডিও
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowGeminiModal(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
-              hasSavedGeminiKey || systemStatus?.llm_key_configured
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>
-              {hasSavedGeminiKey || systemStatus?.llm_key_configured
-                ? "✓ Gemini AI চালু"
-                : "🔑 Gemini Key দিন"}
-            </span>
-          </button>
-
-          <button
-            onClick={() => {
-              setInputMode("url");
-              urlInputRef.current?.focus();
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span className="hidden sm:inline">নতুন ভিডিও</span>
-          </button>
-
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-obsidian-900 text-zinc-600 dark:text-zinc-300"
-            title="লাইট / ডার্ক মোড"
-          >
-            {darkMode ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4" />
-            )}
-          </button>
-        </div>
-      </header>
-
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-5 sm:py-8 space-y-8">
+      <div className="w-full max-w-6xl mx-auto space-y-6 sm:space-y-8">
         {/* STEP 1: SUPER SIMPLE YOUTUBE URL / UPLOAD BOX */}
         <section className="rounded-3xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
           <div className="p-4 sm:p-7 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight">
-                  YouTube লিংক থেকে অটোমেটিক ভাইরাল শর্ট ক্লিপ তৈরি করুন
-                </h1>
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  ১. YouTube লিংক পেস্ট করুন → ২. সময় ও ভাষা সিলেক্ট করুন → ৩. Analyze Video চাপুন
+                <h2 className="text-base sm:text-2xl font-extrabold tracking-tight text-white">
+                  {headingTitle || "YouTube লিংক থেকে অটোমেটিক ভাইরাল ৯:১৬ শর্ট ক্লিপ তৈরি করুন"}
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+                  {headingSubtitle || "১. YouTube লিংক পেস্ট করুন → ২. সময় ও ভাষা সিলেক্ট করুন → ৩. Analyze Video চাপুন"}
                 </p>
               </div>
 
@@ -722,7 +663,7 @@ export default function VideoClipperStudio() {
                       value={videoUrl}
                       onChange={(e) => setVideoUrl(e.target.value)}
                       placeholder="এখানে YouTube ভিডিওর লিংক পেস্ট করুন (https://youtu.be/...)"
-                      className="w-full pl-11 pr-4 py-3.5 rounded-2xl text-sm bg-zinc-50 dark:bg-obsidian-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-amber-500"
+                      className="w-full min-w-0 pl-11 pr-4 py-3.5 rounded-2xl text-base sm:text-sm bg-zinc-50 dark:bg-obsidian-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-amber-500"
                     />
                   </div>
                   <button
@@ -745,10 +686,10 @@ export default function VideoClipperStudio() {
                 </div>
               ) : (
                 <div className="flex flex-col sm:flex-row gap-2.5">
-                  <label className="flex-1 flex items-center justify-between px-4 py-3.5 rounded-2xl bg-zinc-50 dark:bg-obsidian-950 border border-dashed border-zinc-300 dark:border-zinc-700 cursor-pointer hover:border-amber-500">
-                    <div className="flex items-center gap-3">
-                      <Upload className="w-4 h-4 text-amber-500" />
-                      <span className="text-sm text-zinc-600 dark:text-zinc-300">
+                  <label className="flex-1 min-w-0 flex items-center justify-between px-3.5 sm:px-4 py-3.5 rounded-2xl bg-zinc-50 dark:bg-obsidian-950 border border-dashed border-zinc-300 dark:border-zinc-700 cursor-pointer hover:border-amber-500">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Upload className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 truncate">
                         {selectedFile
                           ? `${selectedFile.name} (${formatBytes(
                               selectedFile.size
@@ -902,7 +843,7 @@ export default function VideoClipperStudio() {
                     <span>✨ Gemini AI ভিডিও থেকে কোন ধরনের অংশ কাটবে? (AI Moment Finder)</span>
                   </label>
                   <span className="text-[11px] font-bold text-emerald-500">
-                    ✓ Powered by Gemini 2.5 Flash
+                    ✓ Powered by SafeLinkNow Gemini AI
                   </span>
                 </div>
 
@@ -1275,7 +1216,7 @@ export default function VideoClipperStudio() {
                                 "9:16"}
                           </span>
                         </div>
-                        <div className="grid grid-cols-7 gap-1">
+                        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1">
                           {[
                             { id: "1:1", label: "1:1" },
                             { id: "4:5", label: "4:5" },
@@ -1329,7 +1270,7 @@ export default function VideoClipperStudio() {
 
                         {/* Auto Move vs Hand Fixed Move Controls directly on Card */}
                         <div className="pt-1.5 border-t border-zinc-800 space-y-1.5">
-                          <div className="grid grid-cols-4 gap-1">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
                             {[
                               { id: "auto_track", label: "🤖 অটো মুভ", panX: 0 },
                               { id: "left", label: "⬅️ বামে", panX: -32 },
@@ -1628,7 +1569,7 @@ export default function VideoClipperStudio() {
             </div>
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }

@@ -50,7 +50,17 @@ COMPLETE MASTER KNOWLEDGE BASE OF SAFELINKNOW (https://safelinknow.xyz):
   • YouTube links are NOT supported due to copyright/platform policies. Politely explain this and remind them TikTok, Facebook, Instagram, X, Reddit, Vimeo, and Pinterest work free!
   • Private accounts, friends-only Facebook posts, stories, or DRM streams cannot be fetched—make sure the video post is set to Public.
 
-4. ACCOUNTS, NAVIGATION, GUIDES & HUMAN SUPPORT:
+4. FREE AI YOUTUBE VIDEO CLIPPER & 9:16 SHORTS STUDIO (https://safelinknow.xyz/video-clipper):
+- 100% Free, No Signup, No Watermark, works on mobile phones and PC!
+- What it does: Turns long permitted YouTube videos or uploaded MP4/MOV files into viral 9:16 vertical Shorts, Facebook Reels, and TikTok clips!
+- Key features:
+  • Gemini AI Moment Finder: Automatically finds the most viral hooks, funny moments, educational tips, or any custom topic you type in Bengali or English!
+  • Animated Bengali & English Subtitles: Supports Auto-Detect, বাংলা (Bengali), English, and Bilingual (বাংলা + English) with Word Pop, Colorful, Creator Box, Bold, and Karaoke styles + 1-click AI translation & auto-emojis.
+  • Multi-Ratio Canvas & Speaker Pan: Switch between 9:16, 1:1, 4:5, 16:9, 3:4, and 4:3, and use Auto Move or drag with your finger on the video to frame the speaker!
+  • AI Viral Kit & Export: Copy ready-to-post viral titles, social captions, and hashtags, and download your 1080p clip in 1 click!
+- Dedicated pages: /video-clipper/youtube-to-shorts, /video-clipper/auto-subtitle-generator, /video-clipper/youtube-clip-maker, /video-clipper/podcast-clip-maker.
+
+5. ACCOUNTS, NAVIGATION, GUIDES & HUMAN SUPPORT:
 - Guest Mode vs Account Login: NO signup or login is required—every tool on SafeLinkNow is 100% free in Guest Mode! If a user wants to save & sync their shortened links across phone and PC, they can click "Log In / Sign Up" at the top-right and use 1-click "Continue with Google" or Email/Username/Phone.
 - Finding Tools & Theme: Click "More • Tools" in the top-right header to jump between URL Shortener, PDF Converter, Video Downloader, and Guides (/blog — 12 free step-by-step tutorials). Click the Sun/Moon icon to toggle Dark or Light mode.
 - Human Support Team Connection: If a visitor asks to talk to a human/owner or has a custom issue, reassure them that their messages in this chat box go directly to the SafeLinkNow Admin Support Team (who can reply right inside this live chat!) or they can email nabil780295@gmail.com.

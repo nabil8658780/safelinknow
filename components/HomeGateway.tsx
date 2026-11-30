@@ -705,6 +705,9 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
             <Link href="/" className="hover:text-white transition-colors">
               Home
             </Link>
+            <Link href="/video-clipper" className="text-amber-300 hover:text-amber-200 font-medium transition-colors">
+              AI Video Clipper
+            </Link>
             <Link href="/video-downloader" className="text-blue-300 hover:text-blue-200 font-medium transition-colors">
               Video Downloader
             </Link>

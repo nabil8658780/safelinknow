@@ -5,7 +5,7 @@ import {
   SystemStatusResponse,
 } from "@/types/clipper";
 
-const API_BASE = "";
+const API_BASE = "/api/clipper";
 const LOCAL_CLIPS_KEY = "kinetic_saved_clips_v2";
 const LOCAL_PROJECTS_KEY = "kinetic_saved_projects_v2";
 
@@ -667,7 +667,7 @@ export async function downloadClipVideoFile(
 
 /**
  * Records the live moving #clip-canvas-stage (YouTubeVerticalPlayer + Subtitles + Hook Banner + Original Audio)
- * using Region Capture (CropTarget) so ONLY the edited video canvas box is recorded as a real moving video!
+ * in 1080p Full HD (18 Mbps) using Region Capture (CropTarget) so ONLY the edited video canvas box is recorded!
  */
 export async function recordLiveStageVideo(
   clip: ClipItem,
@@ -675,19 +675,31 @@ export async function recordLiveStageVideo(
 ): Promise<Blob> {
   const stageEl = document.getElementById("clip-canvas-stage");
   onProgress?.(
-    "🎥 চলমান ভিডিও ক্যাপচারের জন্য 'This Tab / এই ট্যাব' সিলেক্ট করে Allow চাপুন..."
+    "🎥 Full HD (1080p) চলমান ভিডিও ক্যাপচারের জন্য 'This Tab / এই ট্যাব' সিলেক্ট করে Allow চাপুন..."
   );
 
-  // Request current browser tab video + audio stream
+  // Request current browser tab video at 2K/4K 60fps + system/tab audio stream
   const displayStream = await navigator.mediaDevices.getDisplayMedia({
     video: {
-      frameRate: { ideal: 30, max: 60 },
+      width: { ideal: 2560, max: 3840 },
+      height: { ideal: 1440, max: 2160 },
+      frameRate: { ideal: 60, max: 60 },
     },
     audio: true,
     preferCurrentTab: true,
     selfBrowserSurface: "include",
     systemAudio: "include",
   } as MediaStreamConstraints);
+
+  // Tell ClipStudioEditor to expand #clip-canvas-stage to Full-Height HD, seek to clip.start_time, unmute, hide HUD badge, and play in 1080p!
+  window.dispatchEvent(
+    new CustomEvent("kinetic:prepare-live-record", {
+      detail: { recording: true, startTime: clip.start_time || 0 },
+    })
+  );
+
+  // Wait 1200ms for stage HD expansion, player seek & 1080p stream lock
+  await new Promise((r) => setTimeout(r, 1200));
 
   // Crop the stream strictly to #clip-canvas-stage if browser supports Region Capture API (Chrome/Edge)
   const [videoTrack] = displayStream.getVideoTracks();
@@ -705,17 +717,8 @@ export async function recordLiveStageVideo(
     }
   }
 
-  // Tell ClipStudioEditor to seek to clip.start_time, unmute, hide HUD badge, and play!
-  window.dispatchEvent(
-    new CustomEvent("kinetic:prepare-live-record", {
-      detail: { recording: true, startTime: clip.start_time || 0 },
-    })
-  );
-
-  // Wait 600ms for player seek & clean HUD transition
-  await new Promise((r) => setTimeout(r, 600));
-
   const mimeCandidates = [
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
     "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
     "video/mp4",
     "video/webm;codecs=vp9,opus",
@@ -733,7 +736,16 @@ export async function recordLiveStageVideo(
   const chunks: BlobPart[] = [];
   const recorder = new MediaRecorder(
     displayStream,
-    chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 4500000 } : undefined
+    chosenMime
+      ? {
+          mimeType: chosenMime,
+          videoBitsPerSecond: 18000000, // 18 Mbps Ultra-Crisp 1080p HD Bitrate
+          audioBitsPerSecond: 192000,
+        }
+      : {
+          videoBitsPerSecond: 18000000,
+          audioBitsPerSecond: 192000,
+        }
   );
   recorder.ondataavailable = (e) => {
     if (e.data && e.data.size > 0) chunks.push(e.data);
@@ -756,7 +768,7 @@ export async function recordLiveStageVideo(
     const remaining = Math.max(1, recordDurationSec - elapsed);
     const pct = Math.min(99, Math.round((tick / totalTicks) * 100));
     onProgress?.(
-      `🔴 আসল চলমান ভিডিও ও অডিও রেকর্ড হচ্ছে (${pct}% — ${remaining}s বাকি)...`
+      `🔴 1080p Full HD চলমান ভিডিও ও অডিও রেকর্ড হচ্ছে (${pct}% — ${remaining}s বাকি)...`
     );
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -826,7 +838,7 @@ async function loadPlayableVideoElement(
         const timeout = setTimeout(() => {
           cleanup();
           reject(new Error("Video stream load timeout"));
-        }, 7500);
+        }, 8000);
 
         const cleanup = () => {
           clearTimeout(timeout);
@@ -875,10 +887,75 @@ async function loadPlayableVideoElement(
   return null;
 }
 
+async function loadPlayableAudioElement(
+  clip: ClipItem
+): Promise<HTMLAudioElement | null> {
+  if (typeof document === "undefined" || !clip.video_id) return null;
+  const candidates = [
+    `http://127.0.0.1:8787/proxy-audio?videoId=${encodeURIComponent(
+      clip.video_id
+    )}`,
+    `${API_BASE}/api/proxy-audio?videoId=${encodeURIComponent(clip.video_id)}`,
+  ];
+
+  for (const src of candidates) {
+    try {
+      const audio = await new Promise<HTMLAudioElement>((resolve, reject) => {
+        const el = document.createElement("audio");
+        el.crossOrigin = "anonymous";
+        el.preload = "auto";
+
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Audio load timeout"));
+        }, 5000);
+
+        const cleanup = () => {
+          clearTimeout(timeout);
+          el.onloadeddata = null;
+          el.onerror = null;
+        };
+
+        el.onloadeddata = () => {
+          const targetStart = Math.max(0, clip.start_time || 0);
+          if (targetStart > 0.5 && el.duration > targetStart) {
+            el.onseeked = () => {
+              el.onseeked = null;
+              cleanup();
+              resolve(el);
+            };
+            try {
+              el.currentTime = targetStart;
+            } catch {
+              cleanup();
+              resolve(el);
+            }
+          } else {
+            cleanup();
+            resolve(el);
+          }
+        };
+
+        el.onerror = () => {
+          cleanup();
+          reject(new Error("Audio failed"));
+        };
+
+        el.src = src;
+        el.load();
+      });
+      return audio;
+    } catch {
+      // Try next
+    }
+  }
+  return null;
+}
+
 async function loadThumbnailImage(clip: ClipItem): Promise<HTMLImageElement | null> {
   const candidates: string[] = [];
   if (clip.video_id) {
-    candidates.push(`/api/proxy-image?videoId=${encodeURIComponent(clip.video_id)}`);
+    candidates.push(`${API_BASE}/api/proxy-image?videoId=${encodeURIComponent(clip.video_id)}`);
     candidates.push(`https://i.ytimg.com/vi/${clip.video_id}/maxresdefault.jpg`);
     candidates.push(`https://i.ytimg.com/vi/${clip.video_id}/hqdefault.jpg`);
   }
@@ -912,35 +989,40 @@ async function renderClipToPlayableVideoBlob(
   preloadedVideo?: HTMLVideoElement | null
 ): Promise<Blob> {
   const ratio = clip.text_overlay_json?.canvas_aspect_ratio || "9:16";
-  let width = 720;
-  let height = 1280;
+  // Full HD 1080p Resolution for every Canvas Aspect Ratio!
+  let width = 1080;
+  let height = 1920;
   if (ratio === "1:1") {
-    width = 720;
-    height = 720;
+    width = 1080;
+    height = 1080;
   } else if (ratio === "4:5") {
-    width = 720;
-    height = 900;
+    width = 1080;
+    height = 1350;
   } else if (ratio === "16:9") {
-    width = 1280;
-    height = 720;
+    width = 1920;
+    height = 1080;
   } else if (ratio === "3:4") {
-    width = 720;
-    height = 960;
+    width = 1080;
+    height = 1440;
   } else if (ratio === "4:3") {
-    width = 960;
-    height = 720;
+    width = 1440;
+    height = 1080;
   }
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d", { alpha: false })!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
   const videoEl = preloadedVideo || (await loadPlayableVideoElement(clip));
+  const audioEl = videoEl ? await loadPlayableAudioElement(clip) : null;
   const thumbImg = videoEl ? null : await loadThumbnailImage(clip);
 
-  // Choose supported MediaRecorder video mimeType (prefer MP4 if browser supports it, else WebM VP9/VP8)
+  // Choose supported MediaRecorder video mimeType (prefer High-Profile MP4 if browser supports it, else WebM VP9/VP8)
   const mimeCandidates = [
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
     "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
     "video/mp4",
     "video/webm;codecs=vp9,opus",
@@ -957,7 +1039,7 @@ async function renderClipToPlayableVideoBlob(
 
   const stream = canvas.captureStream(30);
 
-  // Connect real video audio if videoEl is loaded, otherwise subtle background beat
+  // Connect real AAC audio track (audioEl or videoEl) into MediaRecorder stream
   let audioCtx: AudioContext | null = null;
   try {
     const AudioContextClass =
@@ -967,7 +1049,10 @@ async function renderClipToPlayableVideoBlob(
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
       const dest = audioCtx.createMediaStreamDestination();
-      if (videoEl) {
+      if (audioEl) {
+        const audioSource = audioCtx.createMediaElementSource(audioEl);
+        audioSource.connect(dest);
+      } else if (videoEl) {
         const mediaSource = audioCtx.createMediaElementSource(videoEl);
         mediaSource.connect(dest);
       } else {
@@ -990,7 +1075,16 @@ async function renderClipToPlayableVideoBlob(
   const chunks: BlobPart[] = [];
   const recorder = new MediaRecorder(
     stream,
-    chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 4000000 } : undefined
+    chosenMime
+      ? {
+          mimeType: chosenMime,
+          videoBitsPerSecond: 16000000, // 16 Mbps True 1080p Full HD Bitrate
+          audioBitsPerSecond: 192000,
+        }
+      : {
+          videoBitsPerSecond: 16000000,
+          audioBitsPerSecond: 192000,
+        }
   );
   recorder.ondataavailable = (e) => {
     if (e.data && e.data.size > 0) chunks.push(e.data);
@@ -1011,11 +1105,16 @@ async function renderClipToPlayableVideoBlob(
       await videoEl.play().catch(() => {});
     }
   }
+  if (audioEl) {
+    await audioEl.play().catch(() => {});
+  }
 
   recorder.start(100);
 
   const panMode = clip.text_overlay_json?.camera_pan_mode || "auto_track";
   const fixedPanX = clip.text_overlay_json?.camera_pan_x ?? 0;
+  const fixedPanY = clip.text_overlay_json?.camera_pan_y ?? 0;
+  const alignY = clip.text_overlay_json?.canvas_align_y || "center";
   const canvasZoom = clip.text_overlay_json?.canvas_zoom ?? 1;
   const segs = clip.subtitle_segments_json || [];
 
@@ -1031,11 +1130,11 @@ async function renderClipToPlayableVideoBlob(
 
     const mediaSource = videoEl || thumbImg;
     const sourceW = videoEl
-      ? videoEl.videoWidth || 1280
-      : thumbImg?.naturalWidth || 1280;
+      ? videoEl.videoWidth || 1920
+      : thumbImg?.naturalWidth || 1920;
     const sourceH = videoEl
-      ? videoEl.videoHeight || 720
-      : thumbImg?.naturalHeight || 720;
+      ? videoEl.videoHeight || 1080
+      : thumbImg?.naturalHeight || 1080;
 
     if (mediaSource) {
       // Blurred backdrop
@@ -1082,9 +1181,14 @@ async function renderClipToPlayableVideoBlob(
         }
       }
 
+      const baseAlignOffsetY =
+        alignY === "top" ? -height * 0.12 : alignY === "bottom" ? height * 0.12 : 0;
       const drawX =
         (width - drawW) / 2 - (panOffsetPercent / 100) * (drawW * 0.35);
-      const drawY = (height - drawH) / 2;
+      const drawY =
+        (height - drawH) / 2 +
+        baseAlignOffsetY +
+        (fixedPanY / 100) * (drawH * 0.25);
       ctx.drawImage(mediaSource, drawX, drawY, drawW, drawH);
       ctx.restore();
     }
@@ -1092,8 +1196,8 @@ async function renderClipToPlayableVideoBlob(
     // Dark gradient vignette for readable subtitles
     const grad = ctx.createLinearGradient(0, 0, 0, height);
     grad.addColorStop(0, "rgba(0,0,0,0.45)");
-    grad.addColorStop(0.5, "rgba(0,0,0,0.08)");
-    grad.addColorStop(1, "rgba(0,0,0,0.75)");
+    grad.addColorStop(0.5, "rgba(0,0,0,0.06)");
+    grad.addColorStop(1, "rgba(0,0,0,0.72)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
@@ -1103,7 +1207,7 @@ async function renderClipToPlayableVideoBlob(
       ctx.save();
       ctx.font = `bold ${Math.round(width * 0.042)}px sans-serif`;
       const metrics = ctx.measureText(bannerText);
-      const padX = 28;
+      const padX = 36;
       const boxW = Math.min(width * 0.88, metrics.width + padX * 2);
       const boxH = Math.round(width * 0.085);
       const boxX = (width - boxW) / 2;
@@ -1111,13 +1215,13 @@ async function renderClipToPlayableVideoBlob(
 
       ctx.fillStyle = clip.text_overlay_json.bg_color || "#E11D48";
       ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 16);
+      ctx.roundRect(boxX, boxY, boxW, boxH, 20);
       ctx.fill();
 
       ctx.fillStyle = clip.text_overlay_json.text_color || "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(bannerText, width / 2, boxY + boxH / 2, boxW - 20);
+      ctx.fillText(bannerText, width / 2, boxY + boxH / 2, boxW - 24);
       ctx.restore();
     }
 
@@ -1130,7 +1234,7 @@ async function renderClipToPlayableVideoBlob(
 
       if (activeSeg?.text) {
         ctx.save();
-        const subFontSize = Math.round(width * 0.055);
+        const subFontSize = Math.round(width * 0.056);
         ctx.font = `900 ${subFontSize}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1140,7 +1244,7 @@ async function renderClipToPlayableVideoBlob(
             (Math.min(78, clip.subtitle_style_json?.position_y_percent || 74) /
               100)
         );
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 9;
         ctx.strokeStyle = clip.subtitle_style_json?.stroke_color || "#09090B";
         ctx.fillStyle = clip.subtitle_style_json?.highlight_color || "#FACC15";
 
@@ -1159,7 +1263,7 @@ async function renderClipToPlayableVideoBlob(
       ctx.save();
       const ctaText = clip.text_overlay_json.cta_sticker_text;
       ctx.font = `bold ${Math.round(width * 0.032)}px sans-serif`;
-      const boxW = Math.min(width * 0.7, ctx.measureText(ctaText).width + 36);
+      const boxW = Math.min(width * 0.7, ctx.measureText(ctaText).width + 44);
       const boxH = Math.round(width * 0.062);
       const boxX = (width - boxW) / 2;
       const boxY = height - boxH - Math.round(height * 0.045);
@@ -1172,13 +1276,13 @@ async function renderClipToPlayableVideoBlob(
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(ctaText, width / 2, boxY + boxH / 2, boxW - 16);
+      ctx.fillText(ctaText, width / 2, boxY + boxH / 2, boxW - 20);
       ctx.restore();
     }
 
     // 5. Bottom Progress Bar
     ctx.fillStyle = clip.subtitle_style_json?.highlight_color || "#FACC15";
-    ctx.fillRect(0, height - 8, width * progress, 8);
+    ctx.fillRect(0, height - 10, width * progress, 10);
 
     if (frame % 5 === 0) {
       onPercent?.(Math.min(99, Math.round(progress * 100)));
@@ -1189,6 +1293,10 @@ async function renderClipToPlayableVideoBlob(
   if (videoEl) {
     videoEl.pause();
     videoEl.src = "";
+  }
+  if (audioEl) {
+    audioEl.pause();
+    audioEl.src = "";
   }
 
   const blob = await new Promise<Blob>((resolve) => {

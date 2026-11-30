@@ -40,7 +40,7 @@ import {
   getClipDownloadUrl,
   getProjectZipDownloadUrl,
   downloadClipVideoFile,
-} from "@/lib/api";
+} from "@/lib/clipperApi";
 import YouTubeVerticalPlayer from "@/components/YouTubeVerticalPlayer";
 
 interface ClipStudioEditorProps {
@@ -785,16 +785,17 @@ export default function ClipStudioEditor({
   const clipDuration = Math.max(1, +(endTime - startTime).toFixed(1));
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-zinc-50 dark:bg-obsidian-950 text-zinc-900 dark:text-zinc-100 overflow-hidden">
+    <div className="fixed inset-0 z-[70] flex flex-col w-full max-w-full bg-zinc-50 dark:bg-obsidian-950 text-zinc-900 dark:text-zinc-100 overflow-x-hidden overflow-y-hidden">
       {/* TOP BAR — Mobile & Desktop Friendly */}
       <header className="px-3 sm:px-6 py-2.5 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-obsidian-900 shrink-0 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={onClose}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors shrink-0"
           >
-            <ChevronLeft className="w-4 h-4" />
-            <span>ব্যাকে যান (Back)</span>
+            <ChevronLeft className="w-4 h-4 shrink-0" />
+            <span className="sm:hidden">ব্যাকে</span>
+            <span className="hidden sm:inline">ব্যাকে যান (Back)</span>
           </button>
 
           {/* Editable Clip Title on Desktop */}
@@ -813,14 +814,14 @@ export default function ClipStudioEditor({
             <button
               onClick={() => handleSaveAndRender(true)}
               disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition-all disabled:opacity-50 shrink-0"
             >
               {isSaving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
               ) : (
                 <Check className="w-4 h-4 stroke-[2.5]" />
               )}
-              <span>সেভ করুন (Save)</span>
+              <span className="sm:hidden">সেভ</span><span className="hidden sm:inline">সেভ করুন (Save)</span>
             </button>
 
             {isLiveCapturing ? (
@@ -840,7 +841,7 @@ export default function ClipStudioEditor({
                   type="button"
                   onClick={() => handleDownloadVideo("auto")}
                   disabled={isDownloadingVideo}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow-sm transition-all disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 shadow-sm transition-all disabled:opacity-50 shrink-0"
                 >
                   {isDownloadingVideo ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />
@@ -985,7 +986,19 @@ export default function ClipStudioEditor({
               setIsDraggingHand(false);
             }}
             className={`relative shrink-0 touch-none ${
-              textOverlay.canvas_aspect_ratio === "1:1"
+              isLiveCapturing
+                ? textOverlay.canvas_aspect_ratio === "1:1"
+                  ? "h-[82vh] aspect-square"
+                  : textOverlay.canvas_aspect_ratio === "4:5"
+                  ? "h-[82vh] aspect-[4/5]"
+                  : textOverlay.canvas_aspect_ratio === "16:9"
+                  ? "w-[90vw] max-w-[1280px] aspect-video"
+                  : textOverlay.canvas_aspect_ratio === "3:4"
+                  ? "h-[82vh] aspect-[3/4]"
+                  : textOverlay.canvas_aspect_ratio === "4:3"
+                  ? "h-[82vh] aspect-[4/3]"
+                  : "h-[84vh] aspect-[9/16]"
+                : textOverlay.canvas_aspect_ratio === "1:1"
                 ? "w-[290px] sm:w-[360px] lg:w-[400px] aspect-square"
                 : textOverlay.canvas_aspect_ratio === "4:5"
                 ? "w-[275px] sm:w-[330px] lg:w-[355px] aspect-[4/5]"
@@ -996,7 +1009,9 @@ export default function ClipStudioEditor({
                 : textOverlay.canvas_aspect_ratio === "4:3"
                 ? "w-full max-w-[440px] lg:max-w-[480px] aspect-[4/3]"
                 : "w-[255px] sm:w-[295px] lg:w-[315px] aspect-[9/16]"
-            } rounded-2xl overflow-hidden bg-black shadow-2xl border-2 ${
+            } ${
+              isLiveCapturing ? "rounded-none border-0" : "rounded-2xl border-2"
+            } overflow-hidden bg-black shadow-2xl ${
               isDraggingHand
                 ? "border-amber-400 cursor-grabbing"
                 : "border-zinc-800 cursor-grab"
@@ -1565,7 +1580,7 @@ export default function ClipStudioEditor({
             </div>
 
             {/* Quick 1-Tap Fixed Presets */}
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               {[
                 { id: "left", label: "⬅️ বামে ফিক্সড", panX: -32 },
                 { id: "center", label: "🎯 মাঝে ফিক্সড", panX: 0 },
@@ -1604,10 +1619,10 @@ export default function ClipStudioEditor({
         {/* EASY 4-TAB EDITOR PANEL (Bottom on Mobile, Right 6 cols on Desktop) */}
         <aside className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800 bg-white dark:bg-obsidian-900 flex flex-col lg:min-h-0">
           {/* 5 Big Touch-Friendly Tabs */}
-          <div className="grid grid-cols-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-obsidian-950/60 shrink-0">
+          <div className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-obsidian-950/60 shrink-0">
             <button
               onClick={() => setActiveTab("style")}
-              className={`py-3 px-1.5 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all ${
+              className={`py-2.5 px-2.5 sm:px-1.5 flex-shrink-0 sm:flex-shrink flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 activeTab === "style"
                   ? "border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-obsidian-900"
                   : "border-transparent text-zinc-500"
@@ -1619,7 +1634,7 @@ export default function ClipStudioEditor({
 
             <button
               onClick={() => setActiveTab("viral")}
-              className={`py-3 px-1.5 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all ${
+              className={`py-2.5 px-2.5 sm:px-1.5 flex-shrink-0 sm:flex-shrink flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 activeTab === "viral"
                   ? "border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-obsidian-900"
                   : "border-transparent text-zinc-500"
@@ -1631,7 +1646,7 @@ export default function ClipStudioEditor({
 
             <button
               onClick={() => setActiveTab("trim")}
-              className={`py-3 px-1.5 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all ${
+              className={`py-2.5 px-2.5 sm:px-1.5 flex-shrink-0 sm:flex-shrink flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 activeTab === "trim"
                   ? "border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-obsidian-900"
                   : "border-transparent text-zinc-500"
@@ -1643,7 +1658,7 @@ export default function ClipStudioEditor({
 
             <button
               onClick={() => setActiveTab("text")}
-              className={`py-3 px-1.5 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all ${
+              className={`py-2.5 px-2.5 sm:px-1.5 flex-shrink-0 sm:flex-shrink flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 activeTab === "text"
                   ? "border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-obsidian-900"
                   : "border-transparent text-zinc-500"
@@ -1655,7 +1670,7 @@ export default function ClipStudioEditor({
 
             <button
               onClick={() => setActiveTab("frame")}
-              className={`py-3 px-1.5 flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all ${
+              className={`py-2.5 px-2.5 sm:px-1.5 flex-shrink-0 sm:flex-shrink flex flex-col sm:flex-row items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 activeTab === "frame"
                   ? "border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-obsidian-900"
                   : "border-transparent text-zinc-500"

@@ -31,6 +31,7 @@ import {
   FileText,
   Download,
   BookOpen,
+  Scissors,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -77,7 +78,7 @@ interface AdminLinkItem {
 }
 
 interface ToolPerformanceItem {
-  id: 'shortener' | 'video' | 'pdf' | 'blog';
+  id: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog';
   name: string;
   banglaName: string;
   totalVisits: number;
@@ -100,7 +101,7 @@ interface TopVisitedPageItem {
 
 interface TargetAdvisorSummary {
   hasTraffic: boolean;
-  winningToolId: 'shortener' | 'video' | 'pdf' | 'blog' | null;
+  winningToolId: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog' | null;
   headline: string;
   summary: string;
   actionTip: string;
@@ -703,17 +704,19 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* 4 Tool Category Comparison Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* 5 Tool Category Comparison Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {(stats?.toolPerformance || []).map((tool) => {
               const ToolIcon =
-                tool.id === 'video'
-                  ? Download
-                  : tool.id === 'pdf'
-                    ? FileText
-                    : tool.id === 'blog'
-                      ? BookOpen
-                      : Link2;
+                tool.id === 'clipper'
+                  ? Scissors
+                  : tool.id === 'video'
+                    ? Download
+                    : tool.id === 'pdf'
+                      ? FileText
+                      : tool.id === 'blog'
+                        ? BookOpen
+                        : Link2;
 
               return (
                 <div

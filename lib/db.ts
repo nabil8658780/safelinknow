@@ -825,7 +825,7 @@ export async function getRecentSiteEvents(limit = 40): Promise<SiteEventRecord[]
 }
 
 export interface ToolCategoryDbRow {
-  category: 'shortener' | 'video' | 'pdf' | 'blog' | 'other';
+  category: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog' | 'other';
   total_visits: number;
   today_visits: number;
   avg_duration_sec: number;
@@ -852,6 +852,7 @@ export async function getToolTrafficBreakdownFromDb(): Promise<{
       sql`
         SELECT
           CASE
+            WHEN path LIKE '/video-clipper%' THEN 'clipper'
             WHEN path LIKE '/video-downloader%' THEN 'video'
             WHEN path LIKE '/pdf-converter%' THEN 'pdf'
             WHEN path LIKE '/blog%' THEN 'blog'

@@ -95,12 +95,12 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
     },
     {
       name: 'AI Video Clipper',
-      description: '9:16 Viral Shorts & Subtitles Generator',
+      description: 'YouTube to 9:16 Viral Shorts & Animated Subtitles',
       href: '/video-clipper',
       icon: Scissors,
-      badge: 'Upcoming',
-      isPublic: false,
-      color: 'from-purple-500/20 to-pink-500/20 text-purple-400 border-purple-500/30',
+      badge: 'Live',
+      isPublic: true,
+      color: 'from-amber-500/20 to-rose-500/20 text-amber-400 border-amber-500/30',
     },
   ];
 
@@ -139,7 +139,7 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
                 Tools &amp; Projects
               </span>
               <span className="text-[10px] text-emerald-400 font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                4 Live • 1 Upcoming
+                5 Live Tools
               </span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">

@@ -186,6 +186,7 @@ export default function YouTubeVerticalPlayer({
           modestbranding: 1,
           playsinline: 1,
           rel: 0,
+          vq: "hd1080",
           start: Math.floor(startRef.current),
           origin:
             typeof window !== "undefined" ? window.location.origin : undefined,
@@ -196,6 +197,8 @@ export default function YouTubeVerticalPlayer({
               event.target.unloadModule?.("captions");
               event.target.unloadModule?.("cc");
               event.target.setOption?.("captions", "track", {});
+              event.target.setPlaybackQualityRange?.("hd1080", "hd2160");
+              event.target.setPlaybackQuality?.("hd1080");
             } catch {
               // Ignore
             }
@@ -207,6 +210,8 @@ export default function YouTubeVerticalPlayer({
               event.target.unloadModule?.("captions");
               event.target.unloadModule?.("cc");
               event.target.setOption?.("captions", "track", {});
+              event.target.setPlaybackQualityRange?.("hd1080", "hd2160");
+              event.target.setPlaybackQuality?.("hd1080");
               if (isMuted) event.target.mute();
               else event.target.unMute();
               event.target.seekTo(startRef.current, true);
@@ -222,6 +227,8 @@ export default function YouTubeVerticalPlayer({
               event.target.unloadModule?.("captions");
               event.target.unloadModule?.("cc");
               event.target.setOption?.("captions", "track", {});
+              event.target.setPlaybackQualityRange?.("hd1080", "hd2160");
+              event.target.setPlaybackQuality?.("hd1080");
             } catch {
               // Ignore
             }

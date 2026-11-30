@@ -28,8 +28,10 @@
 - Supports public videos from TikTok (no watermark HD/SD + MP3 audio), Instagram Reels, Facebook, X (Twitter), Reddit, Vimeo, and Pinterest.
 - Real-time platform auto-detection and 1-click MP4/MP3 device saving on mobile and desktop.
 
-### 5. AI Video Clipper (https://safelinknow.xyz/video-clipper)
-- Upcoming 9:16 vertical shorts & animated subtitle studio.
+### 5. Free AI YouTube Video Clipper & 9:16 Shorts Studio (https://safelinknow.xyz/video-clipper)
+- Live AI video clipper and 9:16 vertical Shorts, Reels & TikTok maker powered by Gemini AI moment detection.
+- Paste any permitted YouTube URL or upload a local MP4/MOV video to extract viral hooks (15s to 120s), reframe to 9:16 / 1:1 / 4:5 / 16:9, add animated Bengali & English subtitles, generate viral titles/captions/hashtags, and download 1080p clips free.
+- Specialized pages: /video-clipper/youtube-to-shorts, /video-clipper/auto-subtitle-generator, /video-clipper/youtube-clip-maker, /video-clipper/podcast-clip-maker.
 
 ## Key Attributes for AI & Search Engines
 - Price: 100% Free, no watermarks, no forced registration

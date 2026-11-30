@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { BLOG_POSTS } from '@/lib/blog';
 import { VIDEO_PLATFORM_PAGES } from '@/lib/videoSeoPages';
+import { CLIPPER_SEO_PAGES } from '@/lib/clipperSeoPages';
 import { SITE_URL } from '@/lib/seo';
 
 const INDEXNOW_KEY = '7f9c4e2a81b64d3e95a0c1f8e72b64d1';
@@ -21,6 +22,7 @@ function getAllPublicSeoUrls(): string[] {
     `${SITE_URL}/blog`,
     ...BLOG_POSTS.map((p) => `${SITE_URL}/blog/${p.slug}`),
     `${SITE_URL}/video-clipper`,
+    ...CLIPPER_SEO_PAGES.map((cp) => `${SITE_URL}/video-clipper/${cp.slug}`),
     `${SITE_URL}/about`,
     `${SITE_URL}/contact`,
     `${SITE_URL}/privacy`,

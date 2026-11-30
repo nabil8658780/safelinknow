@@ -9,60 +9,54 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DEFAULT_GEMINI_KEY =
-  process.env.GEMINI_API_KEY ||
-  "AQ.Ab8RN6KvSReg4FutpB2fWFuImDkVNpDXrz4AxUo4v4om-qIenQ";
+import { GoogleGenAI } from "@google/genai";
+import { getConfiguredGeminiApiKey } from "@/lib/supportAi";
+
+async function resolveActiveGeminiKey(clientKey?: string): Promise<string> {
+  const trimmed = (clientKey || "").trim();
+  if (trimmed) return trimmed;
+  return (await getConfiguredGeminiApiKey()) || "";
+}
 
 async function callGeminiJson(
   geminiKey: string,
   prompt: string
 ): Promise<any | null> {
-  const key = (geminiKey || DEFAULT_GEMINI_KEY).trim();
+  const key = await resolveActiveGeminiKey(geminiKey);
   if (!key) return null;
 
-  const endpoints = key.startsWith("AQ.")
-    ? [
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          key
-        )}`,
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          key
-        )}`,
-      ]
-    : [
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          key
-        )}`,
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          key
-        )}`,
-      ];
+  const client = new GoogleGenAI({ apiKey: key });
+  const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"] as const;
 
-  for (const url of endpoints) {
+  for (const modelName of models) {
     try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.4,
-          },
+      const interaction = await Promise.race([
+        client.interactions.create({
+          model: modelName,
+          system_instruction:
+            "You are a viral video clipping & subtitle JSON engine. Return ONLY valid raw JSON with no markdown code fences.",
+          input: prompt,
         }),
-      });
-      if (!resp.ok) continue;
-      const data = await resp.json();
-      const rawText =
-        data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Gemini clipper timeout")), 8500)
+        ),
+      ]);
+      const rawText = interaction.output_text?.trim() || "";
       if (!rawText) continue;
       const cleaned = rawText
-        .replace(/^```json\s*/i, "")
-        .replace(/```\s*$/i, "")
+        .replace(/^\`\`\`json\s*/i, "")
+        .replace(/^\`\`\`\s*/i, "")
+        .replace(/\`\`\`\s*$/i, "")
         .trim();
-      return JSON.parse(cleaned);
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      const jsonSlice =
+        firstBrace !== -1 && lastBrace > firstBrace
+          ? cleaned.slice(firstBrace, lastBrace + 1)
+          : cleaned;
+      return JSON.parse(jsonSlice);
     } catch {
-      // Try next endpoint
+      // Try next model
     }
   }
   return null;
@@ -443,7 +437,7 @@ function analyzeRealVideoMoments(params: {
         progress_bar_enabled: true,
         progress_bar_color: chosenHighlight,
         watermark_enabled: false,
-        watermark_text: "@KineticStudio",
+        watermark_text: "@SafeLinkNow",
         cta_sticker_enabled: true,
         cta_sticker_text: "🔔 ফলো ও সাবস্ক্রাইব করুন",
         auto_zoom_enabled: true,
@@ -725,12 +719,13 @@ async function tryProxyToFastApi(
 
 async function handleRequest(
   req: NextRequest,
-  context: { params: Promise<{ path?: string[] }> }
+  context: { params: Promise<{ path: string[] }> }
 ) {
-  const resolvedParams = await context.params;
-  const pathSegments = resolvedParams?.path || [];
-  let subpath = pathSegments.join("/");
-  if (subpath.startsWith("api/")) subpath = subpath.slice(4);
+  const resolved = await context.params;
+  const rawSegments = resolved?.path || [];
+  const pathSegments =
+    rawSegments[0] === "api" ? rawSegments.slice(1) : rawSegments;
+  const subpath = pathSegments.join("/");
 
   // 1. Try forwarding to Python FastAPI backend if running
   const proxied = await tryProxyToFastApi(req, subpath);
@@ -745,12 +740,8 @@ async function handleRequest(
       status: "online",
       require_auth: false,
       ffmpeg_available: true,
-      ai_provider: "Google Gemini 2.5 Flash",
-      llm_key_configured: Boolean(
-        process.env.GEMINI_API_KEY ||
-          DEFAULT_GEMINI_KEY ||
-          process.env.OPENAI_API_KEY
-      ),
+      ai_provider: "Google Gemini AI",
+      llm_key_configured: Boolean((await resolveActiveGeminiKey()) || process.env.OPENAI_API_KEY),
       transcription_engine: "YouTube TimedText & Gemini Speech Synchronizer",
       youtube_analytics_connected: false,
       storage_used_bytes: Array.from(store.clips.values()).reduce(
@@ -816,9 +807,7 @@ async function handleRequest(
       chapters: ytData.chapters,
     });
 
-    const activeGeminiKey = String(
-      body.gemini_api_key || process.env.GEMINI_API_KEY || DEFAULT_GEMINI_KEY || ""
-    ).trim();
+    const activeGeminiKey = await resolveActiveGeminiKey(body.gemini_api_key);
 
     const clips = activeGeminiKey
       ? await enhanceClipsWithGemini({
@@ -1018,12 +1007,7 @@ async function handleRequest(
     if (!clip) {
       return NextResponse.json({ detail: "Clip not found" }, { status: 404 });
     }
-    const geminiKey = String(
-      body.gemini_api_key ||
-        process.env.GEMINI_API_KEY ||
-        DEFAULT_GEMINI_KEY ||
-        ""
-    ).trim();
+    const geminiKey = await resolveActiveGeminiKey(body.gemini_api_key);
     const lang = body.subtitle_language || clip.subtitle_language || "bn_en";
 
     const presetCycle = [
@@ -1152,12 +1136,7 @@ Return ONLY valid JSON:
     if (!clip) {
       return NextResponse.json({ detail: "Clip not found" }, { status: 404 });
     }
-    const geminiKey = String(
-      body.gemini_api_key ||
-        process.env.GEMINI_API_KEY ||
-        DEFAULT_GEMINI_KEY ||
-        ""
-    ).trim();
+    const geminiKey = await resolveActiveGeminiKey(body.gemini_api_key);
 
     const segTexts = (clip.subtitle_segments_json || [])
       .map((s: any) => s.text)
@@ -1287,12 +1266,7 @@ Return ONLY valid JSON in this exact format:
       return NextResponse.json({ detail: "Clip not found" }, { status: 404 });
     }
     const targetLang = String(body.target_lang || "bn");
-    const geminiKey = String(
-      body.gemini_api_key ||
-        process.env.GEMINI_API_KEY ||
-        DEFAULT_GEMINI_KEY ||
-        ""
-    ).trim();
+    const geminiKey = await resolveActiveGeminiKey(body.gemini_api_key);
 
     const segs = clip.subtitle_segments_json || [];
     const linesPayload = segs.map((s: any, i: number) => `${i}: ${s.text}`).join("\n");
@@ -1440,8 +1414,11 @@ ${linesPayload}`;
     return NextResponse.json({ detail: "Thumbnail not found" }, { status: 404 });
   }
 
-  // GET /api/proxy-video?videoId=...
-  if (req.method === "GET" && subpath === "proxy-video") {
+  // GET /api/proxy-video?videoId=... or GET /api/proxy-audio?videoId=...
+  if (
+    req.method === "GET" &&
+    (subpath === "proxy-video" || subpath === "proxy-audio")
+  ) {
     const videoId = req.nextUrl.searchParams.get("videoId") || "";
     if (!videoId) {
       return NextResponse.json({ detail: "Missing videoId" }, { status: 400 });
@@ -1450,7 +1427,12 @@ ${linesPayload}`;
     const gCache = globalThis as unknown as {
       __kineticStreamCache?: Map<
         string,
-        { url: string; userAgent: string; expiresAt: number }
+        {
+          url: string;
+          audioUrl?: string;
+          userAgent: string;
+          expiresAt: number;
+        }
       >;
     };
     if (!gCache.__kineticStreamCache) {
@@ -1463,6 +1445,7 @@ ${linesPayload}`;
       if (freshStream) {
         resolved = {
           url: freshStream.url,
+          audioUrl: freshStream.audioUrl || freshStream.url,
           userAgent: freshStream.userAgent,
           expiresAt: Date.now() + 15 * 60 * 1000,
         };
@@ -1477,9 +1460,14 @@ ${linesPayload}`;
       );
     }
 
+    const targetUrl =
+      subpath === "proxy-audio"
+        ? resolved.audioUrl || resolved.url
+        : resolved.url;
+
     try {
-      const clientRange = req.headers.get("range") || "bytes=0-15728639";
-      const upstreamRes = await fetch(resolved.url, {
+      const clientRange = req.headers.get("range") || "bytes=0-25165823";
+      const upstreamRes = await fetch(targetUrl, {
         headers: {
           Range: clientRange,
           "User-Agent": resolved.userAgent,
@@ -1488,7 +1476,10 @@ ${linesPayload}`;
 
       if (upstreamRes.ok || upstreamRes.status === 206) {
         const respHeaders = new Headers();
-        respHeaders.set("Content-Type", "video/mp4");
+        respHeaders.set(
+          "Content-Type",
+          subpath === "proxy-audio" ? "audio/mp4" : "video/mp4"
+        );
         respHeaders.set("Access-Control-Allow-Origin", "*");
         respHeaders.set("Accept-Ranges", "bytes");
         const contentRange = upstreamRes.headers.get("content-range");
@@ -1521,7 +1512,7 @@ ${linesPayload}`;
     if (clip?.video_id) {
       return NextResponse.redirect(
         new URL(
-          `/api/proxy-video?videoId=${encodeURIComponent(clip.video_id)}`,
+          `/api/clipper/proxy-video?videoId=${encodeURIComponent(clip.video_id)}`,
           req.url
         )
       );

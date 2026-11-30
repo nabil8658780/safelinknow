@@ -163,6 +163,9 @@ function normalizeTranscriptSegments(
 
 export interface ResolvedYouTubeStream {
   url: string;
+  combinedUrl?: string;
+  audioUrl?: string;
+  qualityLabel?: string;
   userAgent: string;
   mimeType: string;
   hasAudio: boolean;
@@ -215,8 +218,8 @@ const INNERTUBE_CLIENTS = [
 ];
 
 /**
- * Resolves a playable MP4 video stream URL from YouTube Innertube API.
- * Prefers combined video+audio MP4 (itag 18/22), then falls back to adaptive video/mp4 (itag 136/134/137).
+ * Resolves a playable 1080p/720p HD MP4 video stream URL + AAC audio URL from YouTube Innertube API.
+ * Prioritizes 1080p Full HD (itag 137/299) and 720p HD (itag 136/298) adaptive streams paired with itag 140 audio.
  */
 export async function resolveYouTubeMp4Stream(
   videoId: string
@@ -259,48 +262,75 @@ export async function resolveYouTubeMp4Stream(
       if (!playerResp.ok) continue;
       const data = await playerResp.json();
 
-      // 1. Prefer combined video+audio MP4 format (e.g., itag 18 360p or itag 22 720p)
       const formats = data.streamingData?.formats || [];
+      const adaptive = data.streamingData?.adaptiveFormats || [];
+
+      let combinedUrl: string | undefined;
       for (const f of formats) {
         if (
           f.url &&
           typeof f.mimeType === "string" &&
           f.mimeType.includes("video/mp4")
         ) {
-          return {
-            url: f.url,
-            userAgent: c.userAgent,
-            mimeType: "video/mp4",
-            hasAudio: true,
-            contentLength: f.contentLength ? Number(f.contentLength) : undefined,
-          };
+          combinedUrl = f.url;
+          break;
         }
       }
 
-      // 2. Fallback to adaptive video/mp4 (prefer 720p/360p/480p H.264 avc1 for fast streaming & browser compatibility)
-      const adaptive = data.streamingData?.adaptiveFormats || [];
+      const audioFormat =
+        adaptive.find((f: any) => f.url && f.itag === 140) ||
+        adaptive.find(
+          (f: any) =>
+            f.url &&
+            typeof f.mimeType === "string" &&
+            f.mimeType.includes("audio/mp4")
+        ) ||
+        adaptive.find(
+          (f: any) =>
+            f.url &&
+            typeof f.mimeType === "string" &&
+            f.mimeType.includes("audio/")
+        );
+
       const mp4Adaptives = adaptive.filter(
         (f: any) =>
           f.url &&
           typeof f.mimeType === "string" &&
-          f.mimeType.includes("video/mp4")
+          f.mimeType.includes("video/mp4") &&
+          String(f.mimeType).includes("avc1")
       );
-      const preferredAdaptive =
-        mp4Adaptives.find((f: any) => f.itag === 136) || // 720p H.264
-        mp4Adaptives.find((f: any) => f.itag === 135) || // 480p H.264
-        mp4Adaptives.find((f: any) => f.itag === 134) || // 360p H.264
-        mp4Adaptives.find((f: any) => f.itag === 137) || // 1080p H.264
+
+      // Prefer 1080p Full HD (itag 137 / 299) or 720p HD (itag 136 / 298) H.264 MP4!
+      const hdVideo =
+        mp4Adaptives.find((f: any) => f.itag === 137 || f.itag === 299) || // 1080p Full HD
+        mp4Adaptives.find((f: any) => f.itag === 136 || f.itag === 298) || // 720p HD
+        mp4Adaptives.find((f: any) => f.itag === 135) || // 480p
         mp4Adaptives[0];
 
-      if (preferredAdaptive?.url) {
+      if (hdVideo?.url) {
         return {
-          url: preferredAdaptive.url,
+          url: hdVideo.url,
+          combinedUrl: combinedUrl || hdVideo.url,
+          audioUrl: audioFormat?.url || combinedUrl,
+          qualityLabel: hdVideo.qualityLabel || "1080p",
           userAgent: c.userAgent,
           mimeType: "video/mp4",
-          hasAudio: false,
-          contentLength: preferredAdaptive.contentLength
-            ? Number(preferredAdaptive.contentLength)
+          hasAudio: Boolean(!audioFormat?.url && combinedUrl === hdVideo.url),
+          contentLength: hdVideo.contentLength
+            ? Number(hdVideo.contentLength)
             : undefined,
+        };
+      }
+
+      if (combinedUrl) {
+        return {
+          url: combinedUrl,
+          combinedUrl,
+          audioUrl: combinedUrl,
+          qualityLabel: "720p",
+          userAgent: c.userAgent,
+          mimeType: "video/mp4",
+          hasAudio: true,
         };
       }
     } catch {

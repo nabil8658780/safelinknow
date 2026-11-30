@@ -36,7 +36,7 @@ export interface SiteVisitRecord {
 }
 
 export interface ToolPerformanceItem {
-  id: 'shortener' | 'video' | 'pdf' | 'blog';
+  id: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog';
   name: string;
   banglaName: string;
   totalVisits: number;
@@ -59,7 +59,7 @@ export interface TopVisitedPageItem {
 
 export interface TargetAdvisorSummary {
   hasTraffic: boolean;
-  winningToolId: 'shortener' | 'video' | 'pdf' | 'blog' | null;
+  winningToolId: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog' | null;
   headline: string;
   summary: string;
   actionTip: string;
@@ -433,7 +433,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
 
   const catMap = new Map(toolBreakdown.categories.map((c) => [c.category, c]));
   const baseDefs: Array<{
-    id: 'shortener' | 'video' | 'pdf' | 'blog';
+    id: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog';
     name: string;
     banglaName: string;
     extraNote: string;
@@ -443,6 +443,12 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
       name: 'URL Shortener & Smart Gate',
       banglaName: 'লিংক শর্টেনার',
       extraNote: `${finalTotalLinks} links created • ${finalTotalClicks} clicks`,
+    },
+    {
+      id: 'clipper',
+      name: 'AI YouTube Video Clipper',
+      banglaName: 'এআই ভিডিও ক্লিপার (9:16)',
+      extraNote: 'YouTube to Shorts & Auto Subtitles',
     },
     {
       id: 'video',
@@ -471,7 +477,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
   const denom = Math.max(totalVisits, totalCategorizedVisits, 1);
 
   // Determine #1 winning tool if there is real traffic
-  let winningToolId: 'shortener' | 'video' | 'pdf' | 'blog' | null = null;
+  let winningToolId: 'shortener' | 'video' | 'clipper' | 'pdf' | 'blog' | null = null;
   if (totalCategorizedVisits > 0) {
     const sorted = [...baseDefs].sort((a, b) => {
       const ca = catMap.get(a.id);
@@ -527,7 +533,9 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
   } else {
     const winner = toolPerformance.find((t) => t.id === winningToolId)!;
     const topPage = topPages[0];
-    const tipsByTool: Record<'shortener' | 'video' | 'pdf' | 'blog', string> = {
+    const tipsByTool: Record<'shortener' | 'video' | 'clipper' | 'pdf' | 'blog', string> = {
+      clipper:
+        'পরামর্শ: আপনার AI YouTube Video Clipper-এ ক্রিয়েটরদের দারুণ সাড়া পাওয়া যাচ্ছে! এখন YouTube to Shorts ও বাংলা অটো-সাবটাইটেল ফিচার নিয়ে শর্টস/রিলস পোস্ট করলে অর্গানিক ইউজার আরও দ্রুত বাড়বে।',
       video:
         'পরামর্শ: আপনার Video Downloader-এ মানুষ সবচেয়ে বেশি আগ্রহ দেখাচ্ছে! এখন TikTok No-Watermark, TikTok MP3 ও Facebook Reels সাব-পেজগুলো নিয়ে শর্ট ভিডিও ও ব্যাকলিংক বাড়ালে ভিজিটর কয়েকগুণ দ্রুত বাড়বে।',
       pdf:
