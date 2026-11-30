@@ -198,12 +198,45 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
             })}
           </div>
 
+          {/* Install App 1-Click Button */}
+          <div className="mt-2 pt-2 border-t border-slate-800/70">
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new Event('safelink-open-install'));
+                }
+              }}
+              className="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/35 text-left transition-all"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/icon-48x48.png"
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 rounded-lg flex-shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="block text-xs font-bold text-white truncate">
+                    Install SafeLinkNow App
+                  </span>
+                  <span className="block text-[10px] text-indigo-200 truncate">
+                    ১ ক্লিকে ফোনে অ্যাপ ডাউনলোড করুন
+                  </span>
+                </div>
+              </div>
+              <Download className="w-4 h-4 text-indigo-300 flex-shrink-0" />
+            </button>
+          </div>
+
           {/* Footer note */}
-          <div className="mt-2.5 pt-2 border-t border-slate-800/60 px-2 flex items-center justify-between text-[10px] text-slate-500">
+          <div className="mt-2 pt-2 border-t border-slate-800/60 px-2 flex items-center justify-between text-[10px] text-slate-500">
             <span className="flex items-center gap-1">
               <Clock className="w-3 h-3 text-slate-400" /> 100% Free &amp; No Login
             </span>
-            <span className="text-slate-500 font-medium">SafeLink Suite</span>
+            <span className="text-slate-500 font-medium">SafeLinkNow Suite</span>
           </div>
         </div>
       )}
