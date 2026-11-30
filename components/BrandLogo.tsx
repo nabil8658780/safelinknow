@@ -7,8 +7,8 @@ interface BrandLogoProps {
 }
 
 const SIZE_CLASSES = {
-  sm: 'w-8 h-8',
-  md: 'w-9 h-9 sm:w-10 sm:h-10',
+  sm: 'w-7 h-7 sm:w-8 sm:h-8',
+  md: 'w-8 h-8 sm:w-10 sm:h-10',
   lg: 'w-12 h-12 sm:w-14 sm:h-14',
 };
 
@@ -21,7 +21,7 @@ export default function BrandLogo({
   subtitle,
 }: BrandLogoProps) {
   return (
-    <div className="inline-flex items-center gap-2.5 min-w-0">
+    <div className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
       <div
         className={`${SIZE_CLASSES[size]} rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 p-1.5 flex items-center justify-center shadow-lg shadow-indigo-600/30 ring-1 ring-white/15 flex-shrink-0`}
       >
@@ -51,11 +51,11 @@ export default function BrandLogo({
 
       {showWordmark && (
         <div className="flex flex-col text-left min-w-0">
-          <span className="font-extrabold text-base sm:text-lg tracking-tight text-white leading-none truncate">
+          <span className="font-extrabold text-[15px] sm:text-lg tracking-tight text-white leading-none truncate">
             Safe<span className="text-indigo-400">Link</span>
           </span>
           {subtitle && (
-            <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400 mt-0.5 truncate">
+            <span className="hidden sm:block text-[10px] font-medium uppercase tracking-wider text-slate-400 mt-0.5 truncate">
               {subtitle}
             </span>
           )}

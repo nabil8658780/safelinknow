@@ -151,11 +151,11 @@ export default function VideoDownloaderPage() {
 
       {/* Top Header */}
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <Link href="/" className="hover:opacity-90 transition-opacity">
+        <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
+          <Link href="/" className="hover:opacity-90 transition-opacity min-w-0 flex-shrink">
             <BrandLogo size="sm" subtitle="Video Downloader" />
           </Link>
-          <nav className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+          <nav className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
             <Link
               href="/blog"
               className="hidden sm:inline-flex items-center text-xs sm:text-sm font-medium text-slate-300 hover:text-white px-2.5 py-1.5"
@@ -166,6 +166,27 @@ export default function VideoDownloaderPage() {
             <AuthControl />
             <UpcomingToolsMenu />
           </nav>
+        </div>
+
+        {/* Platform Switcher Sub-Bar (matches PDF Converter sub-bar) */}
+        <div className="border-t border-slate-800/60 bg-slate-900/50">
+          <div className="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <Link
+              href="/video-downloader"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-blue-600/20 text-blue-300 border border-blue-500/40 shadow-sm"
+            >
+              All Platforms
+            </Link>
+            {VIDEO_PLATFORM_PAGES.map((vp) => (
+              <Link
+                key={vp.slug}
+                href={`/video-downloader/${vp.slug}`}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+              >
+                {vp.navLabel}
+              </Link>
+            ))}
+          </div>
         </div>
       </header>
 

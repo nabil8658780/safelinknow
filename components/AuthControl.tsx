@@ -1463,13 +1463,13 @@ export default function AuthControl({ onUserChange }: AuthControlProps) {
   return (
     <>
       {!checked ? (
-        <div className="w-24 sm:w-28 h-8 rounded-lg bg-slate-900/70 border border-slate-800 animate-pulse flex-shrink-0" />
+        <div className="w-14 sm:w-28 h-7 sm:h-8 rounded-lg bg-slate-900/70 border border-slate-800 animate-pulse flex-shrink-0" />
       ) : user ? (
         <div className="inline-flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
           <button
             type="button"
             onClick={() => openAccountModal('profile')}
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-[11px] sm:text-xs font-medium max-w-[84px] sm:max-w-[140px] transition-colors"
+            className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-[11px] sm:text-xs font-medium max-w-[68px] sm:max-w-[140px] transition-colors"
             title="Account & Security Settings"
           >
             <User className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0 text-emerald-400" />
@@ -1490,9 +1490,9 @@ export default function AuthControl({ onUserChange }: AuthControlProps) {
           <button
             type="button"
             onClick={() => openAuthModal('login')}
-            className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold transition-colors flex-shrink-0"
+            className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[11px] sm:text-xs font-semibold transition-colors flex-shrink-0 whitespace-nowrap"
           >
-            <LogIn className="w-3.5 h-3.5 flex-shrink-0 text-indigo-400" />
+            <LogIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0 text-indigo-400" />
             <span>Log In</span>
           </button>
           <button

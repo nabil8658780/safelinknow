@@ -114,9 +114,9 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
         aria-haspopup="true"
         aria-label="Tools & Projects Menu"
         title="More Tools"
-        className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex-shrink-0"
+        className="inline-flex items-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-[11px] sm:text-xs font-medium transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 flex-shrink-0"
       >
-        <MoreVertical className="w-4 h-4 text-slate-400" />
+        <MoreVertical className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 flex-shrink-0" />
         <span className="hidden sm:inline font-semibold">More</span>
         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -129,7 +129,7 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-slate-900/95 border border-slate-800/90 shadow-2xl backdrop-blur-xl z-50 p-2.5 animate-in fade-in slide-in-from-top-2 duration-150"
+          className="absolute right-0 mt-2 w-[min(19rem,calc(100vw-16px))] sm:w-80 rounded-2xl bg-slate-900/95 border border-slate-800/90 shadow-2xl backdrop-blur-xl z-50 p-2.5 animate-in fade-in slide-in-from-top-2 duration-150"
         >
           {/* Header */}
           <div className="px-3 py-2 border-b border-slate-800/70 mb-2">

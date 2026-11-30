@@ -654,7 +654,7 @@ export default function VideoDownloaderClient({
       </div>
 
       {/* Feature Strip */}
-      <div className="grid grid-cols-3 gap-2.5 mt-4 text-center">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4 text-center">
         <div className="p-3 rounded-2xl bg-slate-900/60 border border-slate-800/80">
           <strong className="block text-xs sm:text-sm text-white">Auto-Detect</strong>
           <span className="text-[11px] text-slate-400">Instant platform recognition</span>

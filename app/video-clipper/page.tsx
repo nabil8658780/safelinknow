@@ -66,12 +66,14 @@ export default function VideoClipperPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+      <main className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
         {/* Top Header */}
         <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40">
-          <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-            <BrandLogo />
-            <div className="flex items-center gap-2 sm:gap-3">
+          <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
+            <Link href="/" className="hover:opacity-90 transition-opacity min-w-0 flex-shrink">
+              <BrandLogo size="sm" subtitle="AI Clipper" />
+            </Link>
+            <div className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
               <Link
                 href="/dashboard"
                 className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 hover:border-indigo-500 text-slate-300 hover:text-white transition-colors"

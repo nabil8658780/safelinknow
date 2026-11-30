@@ -49,19 +49,19 @@ export function PdfShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white flex flex-col">
       {/* Main SafeLink Header */}
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <Link href="/" className="hover:opacity-90 transition-opacity">
+        <div className="max-w-6xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
+          <Link href="/" className="hover:opacity-90 transition-opacity min-w-0 flex-shrink">
             <BrandLogo size="sm" subtitle="PDF Converter" />
           </Link>
 
-          <nav className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+          <nav className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
             <button
               type="button"
               onClick={toggleLang}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition-colors"
+              className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] sm:text-xs font-semibold text-slate-200 transition-colors flex-shrink-0"
               title="Switch English / বাংলা"
             >
-              <Globe className="w-3.5 h-3.5 text-rose-400" />
+              <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-400 flex-shrink-0" />
               <span>{lang === 'en' ? 'বাংলা' : 'EN'}</span>
             </button>
             <ThemeToggle />

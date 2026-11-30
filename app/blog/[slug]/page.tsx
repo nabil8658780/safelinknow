@@ -150,7 +150,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -158,11 +158,11 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
       {/* Header */}
       <header className="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <Link href="/" className="hover:opacity-90 transition-opacity">
+        <div className="max-w-4xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
+          <Link href="/" className="hover:opacity-90 transition-opacity min-w-0 flex-shrink">
             <BrandLogo size="sm" subtitle="Guides" />
           </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
             <ThemeToggle />
             <AuthControl />
             <UpcomingToolsMenu />
