@@ -26,6 +26,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ tracked: true, updated: true });
     }
 
+    // Record real public tool usage event (e.g. Video Downloader extract, PDF conversion)
+    if (body?.action === 'tool_use') {
+      const toolPath = typeof body?.path === 'string' ? body.path : '/';
+      const details = typeof body?.details === 'string' ? body.details : 'Used online tool';
+      const device = detectDeviceType(userAgent);
+      const country = req.headers.get('x-vercel-ip-country') || 'Unknown';
+      const { recordSiteEvent } = await import('@/lib/db');
+      await recordSiteEvent({
+        event_type: 'use_tool',
+        path: toolPath,
+        details,
+        device,
+        country,
+      });
+      return NextResponse.json({ tracked: true });
+    }
+
     const path = typeof body?.path === 'string' ? body.path : '/';
     if (path.startsWith('/admin') || path.startsWith('/api')) {
       return NextResponse.json({ tracked: false });

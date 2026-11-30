@@ -26,6 +26,11 @@ import {
   XCircle,
   Database,
   Link2,
+  TrendingUp,
+  Award,
+  FileText,
+  Download,
+  BookOpen,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -66,6 +71,36 @@ interface AdminLinkItem {
   updated_at?: string;
 }
 
+interface ToolPerformanceItem {
+  id: 'shortener' | 'video' | 'pdf' | 'blog';
+  name: string;
+  banglaName: string;
+  totalVisits: number;
+  todayVisits: number;
+  sharePct: number;
+  avgDurationSec: number;
+  toolUses: number;
+  extraNote: string;
+  isTopWinner: boolean;
+}
+
+interface TopVisitedPageItem {
+  path: string;
+  label: string;
+  visits: number;
+  todayVisits: number;
+  avgDurationSec: number;
+  sharePct: number;
+}
+
+interface TargetAdvisorSummary {
+  hasTraffic: boolean;
+  winningToolId: 'shortener' | 'video' | 'pdf' | 'blog' | null;
+  headline: string;
+  summary: string;
+  actionTip: string;
+}
+
 interface AdminStats {
   dbConnected: boolean;
   dbLatencyMs: number;
@@ -76,6 +111,9 @@ interface AdminStats {
   totalClicks: number;
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
+  toolPerformance?: ToolPerformanceItem[];
+  topPages?: TopVisitedPageItem[];
+  targetAdvisor?: TargetAdvisorSummary;
   recentActivities: SiteEventItem[];
   allLinks: AdminLinkItem[];
   totalUsers: number;
@@ -608,6 +646,162 @@ export default function AdminPage() {
             <div className="text-[11px] text-amber-300 font-medium">
               Signed up users
             </div>
+          </div>
+        </div>
+
+        {/* SECTION 0: TOOL PERFORMANCE & TARGET GROWTH ADVISOR ("কোন টুলে বেশি ভিজিটর ও কোনটা টার্গেট করবেন") */}
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-emerald-400" />
+                <span>Tool Traffic &amp; Target Growth Advisor (কোন টুলে বেশি ভিজিটর ও কোনটা টার্গেট করবেন)</span>
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Live comparison across URL Shortener, Video Downloader, PDF Converter, and SEO Guides from real PostgreSQL traffic.
+              </p>
+            </div>
+            <span className="text-[11px] px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-semibold self-start sm:self-auto">
+              100% Real Public Data
+            </span>
+          </div>
+
+          {/* Smart Target Recommendation Banner */}
+          {stats?.targetAdvisor && (
+            <div
+              className={`p-4 sm:p-5 rounded-2xl border space-y-2 ${
+                stats.targetAdvisor.hasTraffic
+                  ? 'bg-gradient-to-r from-emerald-950/60 via-slate-950 to-indigo-950/60 border-emerald-500/35'
+                  : 'bg-slate-950/80 border-slate-800'
+              }`}
+            >
+              <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-white">
+                <Award className="w-5 h-5 text-amber-400 flex-shrink-0" />
+                <span>{stats.targetAdvisor.headline}</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {stats.targetAdvisor.summary}
+              </p>
+              <div className="pt-1 text-xs sm:text-sm font-semibold text-emerald-300">
+                💡 {stats.targetAdvisor.actionTip}
+              </div>
+            </div>
+          )}
+
+          {/* 4 Tool Category Comparison Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {(stats?.toolPerformance || []).map((tool) => {
+              const ToolIcon =
+                tool.id === 'video'
+                  ? Download
+                  : tool.id === 'pdf'
+                    ? FileText
+                    : tool.id === 'blog'
+                      ? BookOpen
+                      : Link2;
+
+              return (
+                <div
+                  key={tool.id}
+                  className={`p-4 rounded-2xl border transition-all space-y-3 ${
+                    tool.isTopWinner
+                      ? 'bg-emerald-950/25 border-emerald-500/50 ring-1 ring-emerald-500/30'
+                      : 'bg-slate-950/75 border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-bold text-indigo-300 block">
+                        {tool.banglaName}
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-bold text-white truncate">
+                        {tool.name}
+                      </h3>
+                    </div>
+                    {tool.isTopWinner ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/35 flex-shrink-0">
+                        #1 Top
+                      </span>
+                    ) : (
+                      <ToolIcon className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                    )}
+                  </div>
+
+                  <div className="flex items-baseline justify-between">
+                    <div>
+                      <span className="text-2xl font-extrabold text-white">{tool.totalVisits}</span>
+                      <span className="text-[11px] text-slate-400 ml-1">visits</span>
+                    </div>
+                    <span className="text-xs font-bold text-emerald-400">
+                      +{tool.todayVisits} today
+                    </span>
+                  </div>
+
+                  {/* Share Progress Bar */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] text-slate-400">
+                      <span>Traffic Share</span>
+                      <span className="font-bold text-white">{tool.sharePct}%</span>
+                    </div>
+                    <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          tool.isTopWinner ? 'bg-emerald-500' : 'bg-indigo-500'
+                        }`}
+                        style={{ width: `${Math.max(tool.sharePct, tool.totalVisits > 0 ? 6 : 0)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Avg Stay: <strong className="text-slate-200">{formatDuration(tool.avgDurationSec)}</strong></span>
+                    {tool.toolUses > 0 && (
+                      <span className="text-emerald-300 font-semibold">{tool.toolUses} actions</span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500 truncate">{tool.extraNote}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Top Visited Individual Pages Table */}
+          <div className="pt-2 space-y-2.5">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-200">
+              Top Visited Individual Pages &amp; Sub-Tools (কোন পেজে সবচেয়ে বেশি ভিজিটর ঢুকছে)
+            </h3>
+            {!stats?.topPages?.length ? (
+              <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-500 text-center">
+                এখনও কোনো পাবলিক ভিজিটর আসেনি—প্রথম ভিজিটর আসলেই এখানে টপ পেজের র‍্যাংকিং দেখাবে।
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {stats.topPages.map((pg, idx) => (
+                  <div
+                    key={pg.path}
+                    className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-extrabold flex items-center justify-center flex-shrink-0 text-[11px]">
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-bold text-white truncate">{pg.label}</p>
+                        <p className="text-[11px] text-slate-400 font-mono truncate">{pg.path}</p>
+                      </div>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <span className="font-extrabold text-emerald-400 block">
+                        {pg.visits} visits ({pg.sharePct}%)
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        +{pg.todayVisits} today • {formatDuration(pg.avgDurationSec)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

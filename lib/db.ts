@@ -794,6 +794,87 @@ export async function getRecentSiteEvents(limit = 40): Promise<SiteEventRecord[]
   return [];
 }
 
+export interface ToolCategoryDbRow {
+  category: 'shortener' | 'video' | 'pdf' | 'blog' | 'other';
+  total_visits: number;
+  today_visits: number;
+  avg_duration_sec: number;
+  tool_uses: number;
+}
+
+export interface TopPageDbRow {
+  path: string;
+  visits: number;
+  today_visits: number;
+  avg_duration_sec: number;
+}
+
+export async function getToolTrafficBreakdownFromDb(): Promise<{
+  categories: ToolCategoryDbRow[];
+  topPages: TopPageDbRow[];
+}> {
+  const sql = getNeon();
+  if (!sql) return { categories: [], topPages: [] };
+
+  try {
+    await ensureLinksTable(sql);
+    const [catRows, pageRows] = await Promise.all([
+      sql`
+        SELECT
+          CASE
+            WHEN path LIKE '/video-downloader%' THEN 'video'
+            WHEN path LIKE '/pdf-converter%' THEN 'pdf'
+            WHEN path LIKE '/blog%' THEN 'blog'
+            WHEN path = '/' OR path = '/go' OR path LIKE '/s/%' THEN 'shortener'
+            ELSE 'other'
+          END AS category,
+          COUNT(*) FILTER (WHERE event_type = 'page_view')::int AS total_visits,
+          COUNT(*) FILTER (
+            WHERE event_type = 'page_view' AND created_at >= NOW() - INTERVAL '24 hours'
+          )::int AS today_visits,
+          COALESCE(
+            ROUND(AVG(NULLIF(duration_sec, 0)) FILTER (WHERE event_type = 'page_view')),
+            0
+          )::int AS avg_duration_sec,
+          COUNT(*) FILTER (WHERE event_type IN ('use_tool', 'create_link'))::int AS tool_uses
+        FROM site_events
+        GROUP BY 1;
+      `,
+      sql`
+        SELECT
+          path,
+          COUNT(*)::int AS visits,
+          COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '24 hours')::int AS today_visits,
+          COALESCE(ROUND(AVG(NULLIF(duration_sec, 0))), 0)::int AS avg_duration_sec
+        FROM site_events
+        WHERE event_type = 'page_view'
+        GROUP BY path
+        ORDER BY visits DESC, today_visits DESC
+        LIMIT 10;
+      `,
+    ]);
+
+    return {
+      categories: catRows.map((r: any) => ({
+        category: r.category,
+        total_visits: Number(r.total_visits) || 0,
+        today_visits: Number(r.today_visits) || 0,
+        avg_duration_sec: Number(r.avg_duration_sec) || 0,
+        tool_uses: Number(r.tool_uses) || 0,
+      })),
+      topPages: pageRows.map((r: any) => ({
+        path: String(r.path || '/'),
+        visits: Number(r.visits) || 0,
+        today_visits: Number(r.today_visits) || 0,
+        avg_duration_sec: Number(r.avg_duration_sec) || 0,
+      })),
+    };
+  } catch (err) {
+    console.error('getToolTrafficBreakdownFromDb error:', err);
+    return { categories: [], topPages: [] };
+  }
+}
+
 export async function getSiteStatsSummary(): Promise<{
   totalLinks: number;
   totalClicks: number;

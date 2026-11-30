@@ -340,6 +340,21 @@ export default function VideoDownloaderClient({
         setActiveTab(vidList.length > 0 ? 'video' : 'audio');
       }
       setResult(parsedData);
+      // Record real public video tool extraction in Admin activity (automatically ignored for Owner PC)
+      try {
+        if (window.localStorage.getItem('safelink_owner_pc') !== '1') {
+          fetch('/api/analytics/visit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'tool_use',
+              path: window.location.pathname || '/video-downloader',
+              details: `Extracted ${parsedData.platform || 'Social'} video`,
+            }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      } catch {}
     } catch {
       setError('Network error while contacting the video server. Please try again.');
     } finally {

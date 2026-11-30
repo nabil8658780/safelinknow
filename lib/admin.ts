@@ -11,6 +11,7 @@ import {
   LinkRecord,
   getRecentSiteEvents,
   getSiteStatsSummary,
+  getToolTrafficBreakdownFromDb,
   SiteEventRecord,
   recordSiteEvent,
   registerOwnerIpInDb,
@@ -31,6 +32,36 @@ export interface SiteVisitRecord {
   timestamp: string;
 }
 
+export interface ToolPerformanceItem {
+  id: 'shortener' | 'video' | 'pdf' | 'blog';
+  name: string;
+  banglaName: string;
+  totalVisits: number;
+  todayVisits: number;
+  sharePct: number;
+  avgDurationSec: number;
+  toolUses: number;
+  extraNote: string;
+  isTopWinner: boolean;
+}
+
+export interface TopVisitedPageItem {
+  path: string;
+  label: string;
+  visits: number;
+  todayVisits: number;
+  avgDurationSec: number;
+  sharePct: number;
+}
+
+export interface TargetAdvisorSummary {
+  hasTraffic: boolean;
+  winningToolId: 'shortener' | 'video' | 'pdf' | 'blog' | null;
+  headline: string;
+  summary: string;
+  actionTip: string;
+}
+
 export interface AdminStatsPayload {
   dbConnected: boolean;
   dbLatencyMs: number;
@@ -41,6 +72,9 @@ export interface AdminStatsPayload {
   totalClicks: number;
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
+  toolPerformance: ToolPerformanceItem[];
+  topPages: TopVisitedPageItem[];
+  targetAdvisor: TargetAdvisorSummary;
   recentVisits: SiteVisitRecord[];
   recentActivities: SiteEventRecord[];
   allLinks: LinkRecord[];
@@ -308,12 +342,32 @@ export async function resetAllPlatformData(): Promise<boolean> {
   return await resetAllDatabaseStats();
 }
 
+function describePagePath(p: string): string {
+  if (p === '/') return 'URL Shortener (Home)';
+  if (p === '/pdf-converter') return 'PDF Converter Hub';
+  if (p.startsWith('/pdf-converter/')) {
+    const sub = p.replace('/pdf-converter/', '').replace(/-/g, ' ');
+    return `PDF Tool: ${sub.toUpperCase()}`;
+  }
+  if (p === '/video-downloader') return 'Social Video Downloader Hub';
+  if (p.startsWith('/video-downloader/')) {
+    const sub = p.replace('/video-downloader/', '').replace(/-/g, ' ');
+    return `Video Tool: ${sub}`;
+  }
+  if (p === '/blog') return 'SEO Blog & Guides Hub';
+  if (p.startsWith('/blog/')) {
+    const slug = p.replace('/blog/', '').slice(0, 42);
+    return `Guide: ${slug}`;
+  }
+  return p;
+}
+
 /**
  * Aggregates real public website traffic, shortened links, registered user details,
- * and live database health metrics directly from Neon PostgreSQL for the Admin Panel.
+ * tool-by-tool performance, and target growth recommendations directly from Neon PostgreSQL.
  */
 export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
-  const [users, permLink, dbSummary, recentEvents, allLinks] = await Promise.all([
+  const [users, permLink, dbSummary, recentEvents, allLinks, toolBreakdown] = await Promise.all([
     listAllUsers().catch(() => []),
     getLinkBySlug(PERMANENT_SLUG).catch(() => null),
     getSiteStatsSummary().catch(() => ({
@@ -326,6 +380,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     })),
     getRecentSiteEvents(50).catch(() => []),
     listAllLinks(150, false).catch(() => []),
+    getToolTrafficBreakdownFromDb().catch(() => ({ categories: [], topPages: [] })),
   ]);
 
   const totalVisits = dbSummary.dbHealthy ? dbSummary.totalVisits : memoryVisits.length;
@@ -367,6 +422,126 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
 
   const publicLinksCount = allLinks.filter((l) => !l.is_owner).length;
   const totalCalculatedClicks = allLinks.reduce((acc, cur) => acc + (cur.clicks || 0), 0);
+  const finalTotalLinks = dbSummary.dbHealthy ? dbSummary.totalLinks : publicLinksCount;
+  const finalTotalClicks = dbSummary.dbHealthy ? dbSummary.totalClicks : totalCalculatedClicks;
+
+  const catMap = new Map(toolBreakdown.categories.map((c) => [c.category, c]));
+  const baseDefs: Array<{
+    id: 'shortener' | 'video' | 'pdf' | 'blog';
+    name: string;
+    banglaName: string;
+    extraNote: string;
+  }> = [
+    {
+      id: 'shortener',
+      name: 'URL Shortener & Smart Gate',
+      banglaName: 'লিংক শর্টেনার',
+      extraNote: `${finalTotalLinks} links created • ${finalTotalClicks} clicks`,
+    },
+    {
+      id: 'video',
+      name: 'Social Video Downloader',
+      banglaName: 'ভিডিও ডাউনলোডার',
+      extraNote: 'TikTok No-Watermark, MP3, Reels & X',
+    },
+    {
+      id: 'pdf',
+      name: 'PDF Converter Suite',
+      banglaName: 'পিডিএফ কনভার্টার (৭টি টুল)',
+      extraNote: 'Compress, Merge, Split, JPG ↔ PDF, Lock',
+    },
+    {
+      id: 'blog',
+      name: 'SEO Blog & Guides',
+      banglaName: 'এসইও ব্লগ ও গাইড',
+      extraNote: '12 Google search entry articles',
+    },
+  ];
+
+  const totalCategorizedVisits = baseDefs.reduce(
+    (sum, d) => sum + (catMap.get(d.id)?.total_visits || 0),
+    0
+  );
+  const denom = Math.max(totalVisits, totalCategorizedVisits, 1);
+
+  // Determine #1 winning tool if there is real traffic
+  let winningToolId: 'shortener' | 'video' | 'pdf' | 'blog' | null = null;
+  if (totalCategorizedVisits > 0) {
+    const sorted = [...baseDefs].sort((a, b) => {
+      const ca = catMap.get(a.id);
+      const cb = catMap.get(b.id);
+      const diffVisits = (cb?.total_visits || 0) - (ca?.total_visits || 0);
+      if (diffVisits !== 0) return diffVisits;
+      const diffToday = (cb?.today_visits || 0) - (ca?.today_visits || 0);
+      if (diffToday !== 0) return diffToday;
+      return (cb?.avg_duration_sec || 0) - (ca?.avg_duration_sec || 0);
+    });
+    if ((catMap.get(sorted[0].id)?.total_visits || 0) > 0) {
+      winningToolId = sorted[0].id;
+    }
+  }
+
+  const toolPerformance: ToolPerformanceItem[] = baseDefs.map((d) => {
+    const row = catMap.get(d.id);
+    const visits = row?.total_visits || 0;
+    return {
+      id: d.id,
+      name: d.name,
+      banglaName: d.banglaName,
+      totalVisits: visits,
+      todayVisits: row?.today_visits || 0,
+      sharePct: totalCategorizedVisits > 0 ? Math.round((visits / denom) * 100) : 0,
+      avgDurationSec: row?.avg_duration_sec || 0,
+      toolUses: row?.tool_uses || 0,
+      extraNote: d.extraNote,
+      isTopWinner: winningToolId === d.id,
+    };
+  });
+
+  const topPages: TopVisitedPageItem[] = toolBreakdown.topPages.map((p) => ({
+    path: p.path,
+    label: describePagePath(p.path),
+    visits: p.visits,
+    todayVisits: p.today_visits,
+    avgDurationSec: p.avg_duration_sec,
+    sharePct: totalVisits > 0 ? Math.min(100, Math.round((p.visits / totalVisits) * 100)) : 0,
+  }));
+
+  let targetAdvisor: TargetAdvisorSummary;
+  if (!winningToolId || totalVisits === 0) {
+    targetAdvisor = {
+      hasTraffic: false,
+      winningToolId: null,
+      headline: 'রিয়েল ডেটা ট্র্যাকিং প্রস্তুত — আসল ভিজিটর আসা শুরু করলেই সেরা টুল দেখাবে',
+      summary:
+        'বর্তমানে কাউন্টার ০ থেকে শুরু হয়েছে। গুগল সার্চ বা সোশ্যাল মিডিয়া থেকে ভিজিটর ঢোকা মাত্রই এখানে অটোমেটিক বিশ্লেষণ দেখাবে কোন টুলে সবচেয়ে বেশি মানুষ আসছে এবং কতক্ষণ থাকছে।',
+      actionTip:
+        'দ্রুত রেজাল্ট পেতে TikTok No-Watermark Downloader, Compress PDF Under 100KB এবং Facebook-Safe Shortener লিংকগুলো শেয়ার করুন।',
+    };
+  } else {
+    const winner = toolPerformance.find((t) => t.id === winningToolId)!;
+    const topPage = topPages[0];
+    const tipsByTool: Record<'shortener' | 'video' | 'pdf' | 'blog', string> = {
+      video:
+        'পরামর্শ: আপনার Video Downloader-এ মানুষ সবচেয়ে বেশি আগ্রহ দেখাচ্ছে! এখন TikTok No-Watermark, TikTok MP3 ও Facebook Reels সাব-পেজগুলো নিয়ে শর্ট ভিডিও ও ব্যাকলিংক বাড়ালে ভিজিটর কয়েকগুণ দ্রুত বাড়বে।',
+      pdf:
+        'পরামর্শ: PDF Converter টুলটিতে সবচেয়ে বেশি ভিজিটর আসছে! এখন Compress PDF Under 100KB/200KB ও Merge PDF পেজগুলোতে ফোকাস করে আরও গাইড পোস্ট দিলে গুগলে দ্রুত স্থায়ী র‍্যাংক পাবেন।',
+      shortener:
+        'পরামর্শ: আপনার Facebook-Safe URL Shortener সবচেয়ে এগিয়ে আছে! ফেসবুক গ্রুপ, পেজ ও ক্রিয়েটর কমিউনিটিতে শর্টেনারটি প্রচার করলে ডোমেইন অথরিটি ও ডিরেক্ট ইউজার দ্রুত বাড়বে।',
+      blog:
+        'পরামর্শ: গুগল সার্চ থেকে আপনার SEO Blog/Guides পেজগুলোতে সবচেয়ে বেশি ট্রাফিক ঢুকছে! যে আর্টিকেলে বেশি ভিজিটর আসছে সেই বিষয়ে আরও ৩-৪টি নতুন আর্টিকেল যোগ করলে ট্রাফিক দ্বিগুণ হবে।',
+    };
+
+    targetAdvisor = {
+      hasTraffic: true,
+      winningToolId,
+      headline: `🏆 সবচেয়ে এগিয়ে থাকা টুল: ${winner.name} (${winner.banglaName}) — মোট ট্রাফিকের ${winner.sharePct}%`,
+      summary: `এই সেকশনে মোট ${winner.totalVisits} জন ভিজিটর এসেছে (গত ২৪ ঘণ্টায় +${winner.todayVisits} জন, গড় অবস্থান ${winner.avgDurationSec || 3}s)${
+        topPage ? `। এককভাবে সবচেয়ে জনপ্রিয় পেজ: ${topPage.path} (${topPage.visits} ভিজিট)।` : '।'
+      }`,
+      actionTip: tipsByTool[winningToolId],
+    };
+  }
 
   return {
     dbConnected: dbSummary.dbHealthy,
@@ -374,10 +549,13 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     ownerPcProtected: true,
     totalVisits,
     todayVisits,
-    totalLinks: dbSummary.dbHealthy ? dbSummary.totalLinks : publicLinksCount,
-    totalClicks: dbSummary.dbHealthy ? dbSummary.totalClicks : totalCalculatedClicks,
+    totalLinks: finalTotalLinks,
+    totalClicks: finalTotalClicks,
     deviceBreakdown,
     topCountries,
+    toolPerformance,
+    topPages,
+    targetAdvisor,
     recentVisits: recentVisits.slice(0, 20),
     recentActivities: recentEvents,
     allLinks,
