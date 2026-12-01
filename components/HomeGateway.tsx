@@ -103,10 +103,12 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
     setHasHydrated(true);
   }, []);
 
-  // Poll live view count for the current short link and persist into browser localStorage
+  // Poll live view count only after the visitor has actually shortened a link
   const fetchLiveViews = useCallback(async () => {
     try {
-      const activeSlug = loadPermanentLink()?.slug || PERMANENT_SLUG;
+      const saved = loadPermanentLink();
+      if (!saved?.original_url) return;
+      const activeSlug = saved.slug || PERMANENT_SLUG;
       const res = await fetch(`/api/links/${encodeURIComponent(activeSlug)}`, { cache: 'no-store' });
       if (res.status === 404) {
         setServerActive(false);
@@ -362,8 +364,8 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
             </button>
           </form>
 
-          {/* Latest Short Link Box + Browser-Saved Live View Count */}
-          {hasHydrated && (
+          {/* Latest Short Link Box — ONLY shown after the user actually shortens a link */}
+          {hasHydrated && Boolean(permanentLink?.original_url) && (
             <div className="mt-5 sm:mt-6 p-3.5 sm:p-5 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-3.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="text-[11px] sm:text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
