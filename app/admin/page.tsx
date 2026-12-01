@@ -62,6 +62,7 @@ interface SiteEventItem {
   details?: string;
   device?: string;
   country?: string;
+  traffic_source?: string;
   duration_sec?: number;
   created_at?: string;
 }
@@ -107,6 +108,15 @@ interface TargetAdvisorSummary {
   actionTip: string;
 }
 
+interface TrafficSourceStatItem {
+  source: string;
+  banglaLabel: string;
+  category: 'search' | 'social' | 'direct' | 'other';
+  totalVisits: number;
+  todayVisits: number;
+  sharePct: number;
+}
+
 interface AdminStats {
   dbConnected: boolean;
   dbLatencyMs: number;
@@ -117,6 +127,7 @@ interface AdminStats {
   totalClicks: number;
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
+  trafficSources?: TrafficSourceStatItem[];
   toolPerformance?: ToolPerformanceItem[];
   topPages?: TopVisitedPageItem[];
   targetAdvisor?: TargetAdvisorSummary;
@@ -489,11 +500,11 @@ export default function AdminPage() {
 
   // Authenticated Master Admin Panel
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
       {/* Header */}
       <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-shrink">
             <BrandLogo size="sm" subtitle="Master Admin" />
             <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -501,7 +512,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
             <ThemeToggle />
             <button
               type="button"
@@ -664,6 +675,108 @@ export default function AdminPage() {
           hourly24h={stats?.hourly24h}
           daily30d={stats?.daily30d}
         />
+
+        {/* TRAFFIC SOURCES & CHANNELS ("ভিজিটর কোথা থেকে আসছে: Google Search, Facebook, Instagram, X, TikTok") */}
+        <div className="w-full max-w-full overflow-hidden bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <Globe className="w-5 h-5 text-cyan-400 flex-shrink-0" />
+                <span className="break-words min-w-0">
+                  Traffic Sources (ভিজিটর কোথা থেকে আসছে — Search, Facebook, Instagram, X, TikTok)
+                </span>
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                Google/Bing সার্চ, Facebook, Messenger, Instagram, X (Twitter), TikTok, YouTube নাকি সরাসরি—প্রতিটি মাধ্যমের রিয়েল ভিজিটর হিসাব।
+              </p>
+            </div>
+            <span className="text-[11px] px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 font-semibold self-start sm:self-auto flex-shrink-0">
+              Real Source Attribution
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {(stats?.trafficSources || []).map((item, idx) => {
+              const isTop = idx === 0 && item.totalVisits > 0;
+              const barColor =
+                item.category === 'search'
+                  ? 'bg-emerald-500'
+                  : item.source === 'Facebook' || item.source === 'Messenger'
+                    ? 'bg-blue-500'
+                    : item.source === 'Instagram' || item.source === 'YouTube'
+                      ? 'bg-rose-500'
+                      : item.source === 'X (Twitter)' || item.source === 'TikTok'
+                        ? 'bg-purple-500'
+                        : 'bg-indigo-500';
+              const badgeColor =
+                item.category === 'search'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  : item.category === 'social'
+                    ? 'bg-blue-500/15 text-blue-300 border-blue-500/30'
+                    : 'bg-slate-800 text-slate-300 border-slate-700';
+              const categoryText =
+                item.category === 'search'
+                  ? 'Search'
+                  : item.category === 'social'
+                    ? 'Social'
+                    : item.category === 'direct'
+                      ? 'Direct'
+                      : 'Referral';
+
+              return (
+                <div
+                  key={item.source}
+                  className={`p-3.5 rounded-2xl border transition-all space-y-2.5 min-w-0 ${
+                    isTop
+                      ? 'bg-cyan-950/25 border-cyan-500/50 ring-1 ring-cyan-500/25'
+                      : 'bg-slate-950/75 border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-semibold text-slate-400 block truncate">
+                        {item.banglaLabel}
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-bold text-white truncate">
+                        {item.source}
+                      </h3>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0 ${badgeColor}`}
+                    >
+                      {isTop ? '🏆 #1 Source' : categoryText}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div>
+                      <span className="text-xl sm:text-2xl font-extrabold text-white">
+                        {item.totalVisits}
+                      </span>
+                      <span className="text-[11px] text-slate-400 ml-1">visits</span>
+                    </div>
+                    <span className="text-[11px] font-bold text-emerald-400">
+                      +{item.todayVisits} today
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] text-slate-400">
+                      <span>Share</span>
+                      <span className="font-bold text-white">{item.sharePct}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${barColor}`}
+                        style={{ width: `${Math.max(item.totalVisits > 0 ? 6 : 0, item.sharePct)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         {/* SECTION 0: TOOL PERFORMANCE & TARGET GROWTH ADVISOR ("কোন টুলে বেশি ভিজিটর ও কোনটা টার্গেট করবেন") */}
         <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
@@ -1020,11 +1133,14 @@ export default function AdminPage() {
                     key={ev.id || idx}
                     className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-800/30 transition-colors"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1 flex-wrap">
+                    <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
                       <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${badgeClass}`}>
                         {label}
                       </span>
-                      <span className="font-mono text-white font-semibold truncate bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
+                      <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[10px] font-semibold">
+                        {ev.traffic_source || 'Direct'}
+                      </span>
+                      <span className="font-mono text-white font-semibold truncate max-w-full bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
                         {ev.path}
                       </span>
                       {ev.details && (
@@ -1034,7 +1150,7 @@ export default function AdminPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3 text-slate-400 flex-shrink-0 text-[11px]">
+                    <div className="flex items-center flex-wrap gap-2 sm:gap-3 text-slate-400 text-[11px]">
                       <span className="text-slate-300">
                         {ev.device || 'Desktop'} • {ev.country || 'Unknown'}
                       </span>

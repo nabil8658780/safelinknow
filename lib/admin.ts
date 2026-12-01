@@ -12,6 +12,7 @@ import {
   getRecentSiteEvents,
   getSiteStatsSummary,
   getToolTrafficBreakdownFromDb,
+  getTrafficSourcesFromDb,
   getTrafficTimeSeriesFromDb,
   HourlyTrafficPoint,
   DailyTrafficPoint,
@@ -65,6 +66,15 @@ export interface TargetAdvisorSummary {
   actionTip: string;
 }
 
+export interface TrafficSourceStatItem {
+  source: string;
+  banglaLabel: string;
+  category: 'search' | 'social' | 'direct' | 'other';
+  totalVisits: number;
+  todayVisits: number;
+  sharePct: number;
+}
+
 export interface AdminStatsPayload {
   dbConnected: boolean;
   dbLatencyMs: number;
@@ -75,6 +85,7 @@ export interface AdminStatsPayload {
   totalClicks: number;
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
+  trafficSources: TrafficSourceStatItem[];
   toolPerformance: ToolPerformanceItem[];
   topPages: TopVisitedPageItem[];
   targetAdvisor: TargetAdvisorSummary;
@@ -293,7 +304,8 @@ export async function recordSiteVisit(
   path: string,
   device: 'Mobile' | 'Desktop',
   country: string,
-  durationSec = 0
+  durationSec = 0,
+  trafficSource = 'Direct'
 ): Promise<number | null> {
   const cleanPath = path.slice(0, 120) || '/';
 
@@ -303,6 +315,7 @@ export async function recordSiteVisit(
     details: 'Website page visit',
     device,
     country: country || 'Unknown',
+    traffic_source: trafficSource || 'Direct',
     duration_sec: durationSec,
   }).catch(() => null);
 
@@ -358,6 +371,11 @@ function describePagePath(p: string): string {
     const sub = p.replace('/video-downloader/', '').replace(/-/g, ' ');
     return `Video Tool: ${sub}`;
   }
+  if (p === '/video-clipper') return 'AI Video Clipper Studio';
+  if (p.startsWith('/video-clipper/')) {
+    const sub = p.replace('/video-clipper/', '').replace(/-/g, ' ');
+    return `AI Clipper: ${sub}`;
+  }
   if (p === '/blog') return 'SEO Blog & Guides Hub';
   if (p.startsWith('/blog/')) {
     const slug = p.replace('/blog/', '').slice(0, 42);
@@ -366,28 +384,70 @@ function describePagePath(p: string): string {
   return p;
 }
 
+const CORE_SOURCE_META: Record<
+  string,
+  { banglaLabel: string; category: 'search' | 'social' | 'direct' | 'other' }
+> = {
+  'Google Search': { banglaLabel: 'গুগল সার্চ (SEO)', category: 'search' },
+  Facebook: { banglaLabel: 'ফেসবুক', category: 'social' },
+  Instagram: { banglaLabel: 'ইনস্টাগ্রাম', category: 'social' },
+  'X (Twitter)': { banglaLabel: 'টুইটার / X', category: 'social' },
+  TikTok: { banglaLabel: 'টিকটক', category: 'social' },
+  Messenger: { banglaLabel: 'মেসেঞ্জার', category: 'social' },
+  YouTube: { banglaLabel: 'ইউটিউব', category: 'social' },
+  WhatsApp: { banglaLabel: 'হোয়াটসঅ্যাপ', category: 'social' },
+  Telegram: { banglaLabel: 'টেলিগ্রাম', category: 'social' },
+  Reddit: { banglaLabel: 'রেডিট', category: 'social' },
+  Pinterest: { banglaLabel: 'পিন্টারেস্ট', category: 'social' },
+  LinkedIn: { banglaLabel: 'লিংকডইন', category: 'social' },
+  'Bing / Search': { banglaLabel: 'বিং ও অন্যান্য সার্চ', category: 'search' },
+  'AI Search': { banglaLabel: 'AI সার্চ (ChatGPT/Gemini)', category: 'search' },
+  Referral: { banglaLabel: 'অন্যান্য ওয়েবসাইট লিংক', category: 'other' },
+  Direct: { banglaLabel: 'সরাসরি লিংক / অ্যাপ', category: 'direct' },
+};
+
+const ALWAYS_SHOWN_SOURCES = [
+  'Google Search',
+  'Facebook',
+  'Instagram',
+  'X (Twitter)',
+  'TikTok',
+  'Messenger',
+  'YouTube',
+  'Direct',
+];
+
 /**
  * Aggregates real public website traffic, shortened links, registered user details,
  * tool-by-tool performance, and target growth recommendations directly from Neon PostgreSQL.
  */
 export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
-  const [users, permLink, dbSummary, recentEvents, allLinks, toolBreakdown, timeSeries] =
-    await Promise.all([
-      listAllUsers().catch(() => []),
-      getLinkBySlug(PERMANENT_SLUG).catch(() => null),
-      getSiteStatsSummary().catch(() => ({
-        totalLinks: 0,
-        totalClicks: 0,
-        totalVisits: 0,
-        todayVisits: 0,
-        dbHealthy: false,
-        latencyMs: 999,
-      })),
-      getRecentSiteEvents(50).catch(() => []),
-      listAllLinks(150, false).catch(() => []),
-      getToolTrafficBreakdownFromDb().catch(() => ({ categories: [], topPages: [] })),
-      getTrafficTimeSeriesFromDb().catch(() => ({ hourly24h: [], daily30d: [] })),
-    ]);
+  const [
+    users,
+    permLink,
+    dbSummary,
+    recentEvents,
+    allLinks,
+    toolBreakdown,
+    timeSeries,
+    sourceRows,
+  ] = await Promise.all([
+    listAllUsers().catch(() => []),
+    getLinkBySlug(PERMANENT_SLUG).catch(() => null),
+    getSiteStatsSummary().catch(() => ({
+      totalLinks: 0,
+      totalClicks: 0,
+      totalVisits: 0,
+      todayVisits: 0,
+      dbHealthy: false,
+      latencyMs: 999,
+    })),
+    getRecentSiteEvents(50).catch(() => []),
+    listAllLinks(150, false).catch(() => []),
+    getToolTrafficBreakdownFromDb().catch(() => ({ categories: [], topPages: [] })),
+    getTrafficTimeSeriesFromDb().catch(() => ({ hourly24h: [], daily30d: [] })),
+    getTrafficSourcesFromDb().catch(() => []),
+  ]);
 
   const totalVisits = dbSummary.dbHealthy ? dbSummary.totalVisits : memoryVisits.length;
   const todayVisits = dbSummary.dbHealthy
@@ -557,6 +617,44 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     };
   }
 
+  // Build unified Traffic Sources list (always shows major search/social channels + any detected sources, sorted by visits)
+  const sourceMap = new Map<string, { total: number; today: number }>();
+  for (const name of ALWAYS_SHOWN_SOURCES) {
+    sourceMap.set(name, { total: 0, today: 0 });
+  }
+  for (const row of sourceRows) {
+    const key = row.source || 'Direct';
+    const prev = sourceMap.get(key) || { total: 0, today: 0 };
+    sourceMap.set(key, {
+      total: prev.total + (row.total_visits || 0),
+      today: prev.today + (row.today_visits || 0),
+    });
+  }
+
+  const totalSourceEvents = Array.from(sourceMap.values()).reduce((s, v) => s + v.total, 0);
+  const sourceDenom = Math.max(totalSourceEvents, 1);
+
+  const trafficSources: TrafficSourceStatItem[] = Array.from(sourceMap.entries())
+    .map(([src, counts]) => {
+      const meta = CORE_SOURCE_META[src] || {
+        banglaLabel: src,
+        category: 'other' as const,
+      };
+      return {
+        source: src,
+        banglaLabel: meta.banglaLabel,
+        category: meta.category,
+        totalVisits: counts.total,
+        todayVisits: counts.today,
+        sharePct: totalSourceEvents > 0 ? Math.round((counts.total / sourceDenom) * 100) : 0,
+      };
+    })
+    .sort((a, b) => {
+      if (b.totalVisits !== a.totalVisits) return b.totalVisits - a.totalVisits;
+      if (b.todayVisits !== a.todayVisits) return b.todayVisits - a.todayVisits;
+      return ALWAYS_SHOWN_SOURCES.indexOf(a.source) - ALWAYS_SHOWN_SOURCES.indexOf(b.source);
+    });
+
   return {
     dbConnected: dbSummary.dbHealthy,
     dbLatencyMs: dbSummary.latencyMs,
@@ -567,6 +665,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     totalClicks: finalTotalClicks,
     deviceBreakdown,
     topCountries,
+    trafficSources,
     toolPerformance,
     topPages,
     targetAdvisor,

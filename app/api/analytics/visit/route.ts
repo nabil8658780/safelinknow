@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isOwnerRequest, recordSiteVisit } from '@/lib/admin';
 import { updateSiteEventDuration } from '@/lib/db';
 import { detectDeviceType, isCrawlerOrBot } from '@/lib/security';
+import { detectTrafficSource } from '@/lib/trafficSource';
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,8 +27,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ tracked: true, updated: true });
     }
 
-    // Record real public tool usage event (e.g. Video Downloader extract, PDF conversion)
-    if (body?.action === 'tool_use') {
+    const rawReferrer =
+      typeof body?.referrer === 'string' && body.referrer
+        ? body.referrer
+        : req.headers.get('referer') || '';
+    const rawQuery = typeof body?.queryString === 'string' ? body.queryString : '';
+
+    const trafficSource = detectTrafficSource({
+      referrer: rawReferrer,
+      queryString: rawQuery,
+      userAgent,
+    });
+
+    // Record real public tool usage event (e.g. Video Downloader extract, PDF conversion, AI Clipper)
+    if (body?.action === 'tool_use' || body?.eventType === 'use_tool') {
       const toolPath = typeof body?.path === 'string' ? body.path : '/';
       const details = typeof body?.details === 'string' ? body.details : 'Used online tool';
       const device = detectDeviceType(userAgent);
@@ -39,6 +52,7 @@ export async function POST(req: NextRequest) {
         details,
         device,
         country,
+        traffic_source: trafficSource,
       });
       return NextResponse.json({ tracked: true });
     }
@@ -51,7 +65,7 @@ export async function POST(req: NextRequest) {
     const device = detectDeviceType(userAgent);
     const country = req.headers.get('x-vercel-ip-country') || 'Unknown';
 
-    const eventId = await recordSiteVisit(path, device, country, 0);
+    const eventId = await recordSiteVisit(path, device, country, 0, trafficSource);
     return NextResponse.json({ tracked: true, eventId });
   } catch {
     return NextResponse.json({ tracked: false }, { status: 200 });

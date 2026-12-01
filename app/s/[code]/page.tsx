@@ -9,6 +9,7 @@ import {
   isSocialCrawler,
   checkDestinationAlive,
 } from '@/lib/security';
+import { detectTrafficSource } from '@/lib/trafficSource';
 import WaitingCard from '@/components/WaitingCard';
 import { AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { SITE_URL, SITE_NAME } from '@/lib/seo';
@@ -99,6 +100,10 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
   }
 
   const isOwner = await isOwnerServerContext();
+  const clickSource = detectTrafficSource({
+    referrer: headerList.get('referer'),
+    userAgent,
+  });
 
   // Direct instant redirect when user chose to disable the 5-second gate
   if (isDirect) {
@@ -110,6 +115,7 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
         details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
         country: headerList.get('x-vercel-ip-country') || 'Unknown',
         device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+        traffic_source: clickSource,
       }).catch(() => {});
     }
     redirect(destinationUrl);
@@ -122,6 +128,7 @@ export default async function ShortCodeGatewayPage({ params, searchParams }: Pro
       details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
       country: headerList.get('x-vercel-ip-country') || 'Unknown',
       device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
+      traffic_source: clickSource,
     }).catch(() => {});
   }
 

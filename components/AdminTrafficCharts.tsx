@@ -86,7 +86,6 @@ export default function AdminTrafficCharts({
 
   const normalizedHourly = useMemo(() => {
     if (hourly24h.length > 0) return hourly24h;
-    // Fallback empty 24-hour buckets if DB returned empty
     const nowHour = new Date();
     nowHour.setMinutes(0, 0, 0);
     return Array.from({ length: 24 }, (_, idx) => {
@@ -145,16 +144,11 @@ export default function AdminTrafficCharts({
 
     const full30 = daily30d.length > 0 ? daily30d : normalizedDaily;
     let bestDayPoint: DailyChartPoint | null = null;
-    let total30d = 0;
     for (const d of full30) {
-      total30d += d.visits;
       if (!bestDayPoint || d.visits >= bestDayPoint.visits) {
         bestDayPoint = d;
       }
     }
-
-    const activeDaysCount = Math.max(1, full30.filter((d) => d.visits > 0).length);
-    const avgPerActiveDay = total30d > 0 ? Math.round((total30d / activeDaysCount) * 10) / 10 : 0;
 
     return {
       total24h,
@@ -166,7 +160,6 @@ export default function AdminTrafficCharts({
         bestDayPoint && bestDayPoint.visits > 0
           ? `${formatDayShort(bestDayPoint.dateKey)} — ${bestDayPoint.visits} জন ভিজিটর`
           : 'এখনও রেকর্ড হয়নি (0)',
-      avgPerActiveDay,
     };
   }, [normalizedHourly, daily30d, normalizedDaily]);
 
@@ -194,13 +187,28 @@ export default function AdminTrafficCharts({
         ? points[peakIdx]
         : points[points.length - 1];
 
-  // Build smooth SVG polyline coordinates for overlay trend curve (viewBox 1000 x 200)
+  // Build 5 clean X-axis tick labels so mobile screens (320px+) NEVER overflow horizontally
+  const axisTickLabels = useMemo(() => {
+    if (points.length === 0) return [];
+    if (points.length <= 5) return points.map((p) => p.shortLabel);
+    const last = points.length - 1;
+    const indices = [
+      0,
+      Math.round(last * 0.25),
+      Math.round(last * 0.5),
+      Math.round(last * 0.75),
+      last,
+    ];
+    return indices.map((i) => points[i]?.shortLabel || '');
+  }, [points]);
+
+  // Smooth SVG polyline coordinates (viewBox 1000 x 180)
   const svgPolyline = useMemo(() => {
     if (points.length === 0) return { line: '', area: '' };
     const w = 1000;
     const h = 180;
     const padTop = 18;
-    const usableH = h - padTop - 8;
+    const usableH = h - padTop - 4;
 
     const coords = points.map((p, idx) => {
       const x = points.length === 1 ? w / 2 : (idx / (points.length - 1)) * w;
@@ -214,37 +222,37 @@ export default function AdminTrafficCharts({
   }, [points, maxVisits]);
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5 shadow-xl">
-      {/* Header & Range Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div>
-          <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-indigo-400" />
-            <span>
-              Visitor Analytics Graph (আজকে ২৪ ঘণ্টায় কয়টায় আসলো ও কোন দিন সবচেয়ে বেশি আসছিল)
+    <div className="w-full max-w-full overflow-hidden bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 space-y-4 sm:space-y-5 shadow-xl">
+      {/* Header & Mobile-Safe 3-Way Range Switcher */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4 min-w-0">
+        <div className="min-w-0">
+          <h2 className="text-sm sm:text-lg font-bold text-white flex items-start sm:items-center gap-2 leading-snug">
+            <BarChart3 className="w-5 h-5 text-indigo-400 flex-shrink-0 mt-0.5 sm:mt-0" />
+            <span className="break-words min-w-0">
+              Visitor Analytics Graph (২৪ ঘণ্টা ও দিনভিত্তিক ভিজিটর গ্রাফ)
             </span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            প্রতিটি বারের ওপর মাউস রাখলে বা ক্লিক করলে ঠিক কয়টায় বা কোন তারিখে কতজন ভিজিটর এসেছিল তা দেখতে পাবেন।
+          <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            যেকোনো বারের ওপর ট্যাপ বা মাউস রাখলে ঠিক কয়টায় বা কোন তারিখে কতজন ভিজিটর এসেছিল তা নিচে দেখাবে।
           </p>
         </div>
 
-        {/* 3-Way Toggle: 24 Hours | 14 Days | 30 Days */}
-        <div className="inline-flex items-center p-1 rounded-xl bg-slate-950 border border-slate-800 self-start lg:self-auto">
+        {/* 3-Way Toggle: Full-width 3-col grid on mobile so it NEVER overflows 320px+ screens */}
+        <div className="grid grid-cols-3 w-full sm:w-auto gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 flex-shrink-0">
           <button
             type="button"
             onClick={() => {
               setRange('24h');
               setSelectedIndex(null);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 transition-all min-w-0 ${
               range === '24h'
                 ? 'bg-indigo-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Clock className="w-3.5 h-3.5" />
-            <span>আজকে ২৪ ঘণ্টা</span>
+            <Clock className="hidden min-[420px]:inline w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">২৪ ঘণ্টা</span>
           </button>
           <button
             type="button"
@@ -252,14 +260,14 @@ export default function AdminTrafficCharts({
               setRange('14d');
               setSelectedIndex(null);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 transition-all min-w-0 ${
               range === '14d'
                 ? 'bg-indigo-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>গত ১৪ দিন</span>
+            <Calendar className="hidden min-[420px]:inline w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">গত ১৪ দিন</span>
           </button>
           <button
             type="button"
@@ -267,46 +275,46 @@ export default function AdminTrafficCharts({
               setRange('30d');
               setSelectedIndex(null);
             }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-1.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 transition-all min-w-0 ${
               range === '30d'
                 ? 'bg-indigo-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>গত ৩০ দিন</span>
+            <TrendingUp className="hidden min-[420px]:inline w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">গত ৩০ দিন</span>
           </button>
         </div>
       </div>
 
-      {/* Quick Highlight Strip: Today's Peak Hour & Best Day Ever */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+      {/* Quick Highlight Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1 min-w-0">
           <span className="text-[11px] font-semibold text-indigo-300 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" /> আজকে ২৪ ঘণ্টায় পিক টাইম (Peak Hour)
+            <Clock className="w-3.5 h-3.5 flex-shrink-0" /> আজকে ২৪ ঘণ্টায় পিক টাইম
           </span>
-          <p className="text-xs sm:text-sm font-extrabold text-white">
+          <p className="text-xs sm:text-sm font-extrabold text-white truncate">
             {statsSummary.peakHourLabel}
           </p>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1 min-w-0">
           <span className="text-[11px] font-semibold text-amber-300 flex items-center gap-1">
-            <Flame className="w-3.5 h-3.5" /> সবচেয়ে বেশি ভিজিটরের দিন (Best Day)
+            <Flame className="w-3.5 h-3.5 flex-shrink-0" /> সবচেয়ে বেশি ভিজিটরের দিন
           </span>
-          <p className="text-xs sm:text-sm font-extrabold text-white">
+          <p className="text-xs sm:text-sm font-extrabold text-white truncate">
             {statsSummary.bestDayLabel}
           </p>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1 min-w-0">
           <span className="text-[11px] font-semibold text-emerald-300 flex items-center gap-1">
-            <TrendingUp className="w-3.5 h-3.5" /> নির্বাচিত স্লটের বিস্তারিত (Selected Slot)
+            <TrendingUp className="w-3.5 h-3.5 flex-shrink-0" /> নির্বাচিত স্লটের বিস্তারিত
           </span>
           {activePoint ? (
             <p className="text-xs sm:text-sm font-extrabold text-white truncate">
               {activePoint.fullLabel}:{' '}
-              <span className="text-emerald-400">{activePoint.visits} জন ভিজিটর</span>
+              <span className="text-emerald-400">{activePoint.visits} জন</span>
             </p>
           ) : (
             <p className="text-xs text-slate-400">—</p>
@@ -314,27 +322,27 @@ export default function AdminTrafficCharts({
         </div>
       </div>
 
-      {/* Interactive SVG Area + Bar Hybrid Graph */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
-        <div className="flex items-center justify-between text-[11px] text-slate-400">
-          <span>
+      {/* Interactive SVG Area + Bar Hybrid Graph (100% Mobile-Contained, Zero Horizontal Overflow) */}
+      <div className="w-full max-w-full overflow-hidden p-3 sm:p-5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400 min-w-0">
+          <span className="truncate">
             {range === '24h'
-              ? 'ঘণ্টাভিত্তিক লাইভ গ্রাফ (গত ২৪ ঘণ্টায় কোন ঘণ্টায় কতজন ভিজিটর)'
+              ? 'ঘণ্টাভিত্তিক লাইভ গ্রাফ (গত ২৪ ঘণ্টা)'
               : range === '14d'
-                ? 'দিনভিত্তিক ভিজিটর গ্রাফ (গত ১৪ দিনে কবে কতজন এসেছিল)'
-                : 'মাসিক ভিজিটর গ্রাফ (গত ৩০ দিনের সম্পূর্ণ চিত্র)'}
+                ? 'দিনভিত্তিক ভিজিটর গ্রাফ (গত ১৪ দিন)'
+                : 'মাসিক ভিজিটর গ্রাফ (গত ৩০ দিন)'}
           </span>
           {activePoint && (
-            <span className="text-slate-300 font-mono hidden sm:inline">
+            <span className="text-slate-300 font-mono text-[10px] sm:text-[11px] truncate">
               {activePoint.subText}
             </span>
           )}
         </div>
 
-        {/* Graph Canvas */}
-        <div className="relative h-52 sm:h-60 w-full pt-5 pb-1 select-none">
+        {/* Plot Stage */}
+        <div className="relative h-44 sm:h-56 w-full max-w-full pt-5 select-none overflow-hidden">
           {/* Horizontal Subtle Grid Lines */}
-          <div className="absolute inset-x-0 top-5 bottom-7 flex flex-col justify-between pointer-events-none">
+          <div className="absolute inset-0 top-5 flex flex-col justify-between pointer-events-none">
             {[maxVisits, Math.round(maxVisits / 2), 0].map((tick, idx) => (
               <div
                 key={idx}
@@ -351,7 +359,7 @@ export default function AdminTrafficCharts({
           <svg
             viewBox="0 0 1000 180"
             preserveAspectRatio="none"
-            className="absolute inset-x-0 top-5 bottom-7 w-full h-[calc(100%-3rem)] pointer-events-none opacity-45"
+            className="absolute inset-x-0 top-5 bottom-0 w-full h-[calc(100%-1.25rem)] pointer-events-none opacity-45"
           >
             <defs>
               <linearGradient id="adminChartAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -372,19 +380,15 @@ export default function AdminTrafficCharts({
             )}
           </svg>
 
-          {/* Interactive Bars */}
-          <div className="relative z-10 h-full flex items-end justify-between gap-1 sm:gap-1.5">
+          {/* Interactive Bars (strict min-w-0 flex-1 so 30 bars compress cleanly inside 280px+) */}
+          <div className="relative z-10 h-full w-full flex items-end justify-between gap-[2px] sm:gap-1.5">
             {points.map((pt, idx) => {
               const heightPct =
-                pt.visits > 0 ? Math.max(10, Math.round((pt.visits / maxVisits) * 100)) : 3;
+                pt.visits > 0 ? Math.max(10, Math.round((pt.visits / maxVisits) * 100)) : 4;
               const isPeak = idx === peakIdx && pt.visits > 0;
               const isSelected = selectedIndex === idx;
-              const showLabel =
-                range === '14d'
-                  ? true
-                  : range === '24h'
-                    ? idx % 3 === 0 || idx === points.length - 1
-                    : idx % 4 === 0 || idx === points.length - 1;
+              const showCountPill =
+                isSelected || isPeak || (pt.visits > 0 && points.length <= 14);
 
               return (
                 <button
@@ -393,28 +397,26 @@ export default function AdminTrafficCharts({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={() => setSelectedIndex(idx)}
                   title={`${pt.fullLabel}: ${pt.visits} visits (${pt.subText})`}
-                  className="group flex-1 h-full flex flex-col items-center justify-end focus:outline-none"
+                  className="group min-w-0 flex-1 h-full flex flex-col items-center justify-end focus:outline-none"
                 >
-                  <div className="w-full flex-1 flex flex-col items-center justify-end pb-1.5 relative">
-                    {/* Count pill above non-zero or hovered bars */}
-                    {(pt.visits > 0 || isSelected) && (
+                  <div className="w-full h-full flex flex-col items-center justify-end relative">
+                    {showCountPill && (
                       <span
-                        className={`mb-1 text-[10px] font-extrabold leading-none ${
+                        className={`mb-1 text-[9px] sm:text-[10px] font-extrabold leading-none ${
                           isPeak
                             ? 'text-amber-300'
                             : isSelected
                               ? 'text-white'
-                              : 'text-indigo-300'
+                              : 'text-indigo-300 hidden sm:inline'
                         }`}
                       >
                         {pt.visits}
                       </span>
                     )}
 
-                    {/* Bar Pillar */}
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className={`w-full max-w-[26px] rounded-t-md transition-all duration-200 ${
+                      className={`w-full max-w-[24px] rounded-t-[4px] sm:rounded-t-md transition-all duration-200 ${
                         isPeak
                           ? 'bg-gradient-to-t from-emerald-600 to-amber-400 shadow-lg shadow-emerald-500/30'
                           : isSelected
@@ -425,23 +427,24 @@ export default function AdminTrafficCharts({
                       }`}
                     />
                   </div>
-
-                  {/* X-Axis Time / Date Label */}
-                  <span
-                    className={`h-5 flex items-center text-[9px] sm:text-[10px] font-mono whitespace-nowrap ${
-                      isPeak
-                        ? 'text-amber-300 font-bold'
-                        : isSelected
-                          ? 'text-white font-bold'
-                          : 'text-slate-500'
-                    }`}
-                  >
-                    {showLabel ? pt.shortLabel : ''}
-                  </span>
                 </button>
               );
             })}
           </div>
+        </div>
+
+        {/* Clean 5-Tick X-Axis Row (Never pushes width outside mobile screen!) */}
+        <div className="w-full flex items-center justify-between gap-1 pt-1.5 border-t border-slate-800/80 text-[9px] sm:text-[10px] font-mono text-slate-500">
+          {axisTickLabels.map((lbl, i) => (
+            <span
+              key={`${lbl}-${i}`}
+              className={`truncate ${
+                i === axisTickLabels.length - 1 ? 'text-indigo-300 font-semibold' : ''
+              }`}
+            >
+              {lbl}
+            </span>
+          ))}
         </div>
       </div>
     </div>
