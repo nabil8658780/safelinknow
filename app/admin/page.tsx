@@ -708,15 +708,17 @@ export default function AdminPage() {
             {(stats?.trafficSources || []).map((item, idx) => {
               const isTop = idx === 0 && item.totalVisits > 0;
               const barColor =
-                item.category === 'search'
+                item.category === 'search' || item.source === 'WhatsApp'
                   ? 'bg-emerald-500'
-                  : item.source === 'Facebook' || item.source === 'Messenger'
-                    ? 'bg-blue-500'
-                    : item.source === 'Instagram' || item.source === 'YouTube'
-                      ? 'bg-rose-500'
-                      : item.source === 'X (Twitter)' || item.source === 'TikTok'
-                        ? 'bg-purple-500'
-                        : 'bg-indigo-500';
+                  : item.source === 'Telegram'
+                    ? 'bg-sky-500'
+                    : item.source === 'Facebook' || item.source === 'Messenger'
+                      ? 'bg-blue-500'
+                      : item.source === 'Instagram' || item.source === 'YouTube' || item.source === 'Pinterest'
+                        ? 'bg-rose-500'
+                        : item.source === 'X (Twitter)' || item.source === 'TikTok' || item.source === 'Reddit'
+                          ? 'bg-purple-500'
+                          : 'bg-indigo-500';
               const badgeColor =
                 item.category === 'search'
                   ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
@@ -784,6 +786,47 @@ export default function AdminPage() {
                 </div>
               );
             })}
+          </div>
+
+          {/* 1-Click Trackable Social Share Links (guarantees 100% accuracy even on Telegram/WhatsApp/iOS) */}
+          <div className="pt-3 border-t border-slate-800 space-y-2">
+            <p className="text-[11px] text-slate-400">
+              💡 <strong className="text-slate-200">১০০% নিখুঁত সোশ্যাল মিডিয়া ট্র্যাকিং লিংক:</strong> অটোমেটিক ট্র্যাকিং চালু আছে, তবে Telegram, WhatsApp বা Bio-তে নিচের ১-ক্লিক লিংক কপি করে শেয়ার করলে ১০০% নিশ্চিতভাবে সোর্স ধরা পড়বে:
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'Facebook', ref: 'fb' },
+                { label: 'Instagram', ref: 'ig' },
+                { label: 'Telegram', ref: 'tg' },
+                { label: 'WhatsApp', ref: 'wa' },
+                { label: 'TikTok', ref: 'tt' },
+                { label: 'X / Twitter', ref: 'x' },
+                { label: 'YouTube', ref: 'yt' },
+              ].map((ch) => {
+                const trackUrl = `https://safelinknow.xyz/?ref=${ch.ref}`;
+                const isCopied = copiedSlug === `ref_${ch.ref}`;
+                return (
+                  <button
+                    key={ch.ref}
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(trackUrl);
+                      setCopiedSlug(`ref_${ch.ref}`);
+                      setTimeout(() => setCopiedSlug(null), 2000);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-[11px] font-semibold text-slate-200 transition-colors"
+                    title={`Copy ${trackUrl}`}
+                  >
+                    {isCopied ? (
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3 h-3 text-cyan-400" />
+                    )}
+                    <span>{isCopied ? `${ch.label} Copied!` : ch.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

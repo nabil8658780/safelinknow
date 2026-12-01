@@ -421,10 +421,14 @@ const ALWAYS_SHOWN_SOURCES = [
   'Google Search',
   'Facebook',
   'Instagram',
+  'Telegram',
+  'WhatsApp',
   'X (Twitter)',
   'TikTok',
   'Messenger',
   'YouTube',
+  'Reddit',
+  'Pinterest',
   'Direct',
 ];
 
@@ -683,7 +687,11 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     browserMap.set(b, { total: 0, today: 0 });
   }
   for (const row of browserRows) {
-    const key = row.browser && row.browser !== 'Unknown' ? row.browser : 'Other Browser';
+    // Keep pre-tracking legacy rows labeled clearly instead of mixing into "Other Browser"
+    const key =
+      !row.browser || row.browser === 'Unknown'
+        ? 'Previous Visits (Old Data)'
+        : row.browser;
     const prev = browserMap.get(key) || { total: 0, today: 0 };
     browserMap.set(key, {
       total: prev.total + (row.total_visits || 0),

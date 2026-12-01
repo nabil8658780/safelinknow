@@ -80,8 +80,26 @@ export function detectTrafficSource(params: {
     }
   }
 
-  // 2. Inspect external HTTP Referrer / document.referrer
+  // 2. Inspect external HTTP Referrer / document.referrer (including Android `android-app://` referrers!)
   if (rawRef) {
+    const lowerRef = rawRef.toLowerCase();
+    if (lowerRef.startsWith('android-app://')) {
+      if (lowerRef.includes('googlequicksearchbox') || lowerRef.includes('com.google.android.gm'))
+        return 'Google Search';
+      if (lowerRef.includes('org.telegram') || lowerRef.includes('telegram')) return 'Telegram';
+      if (lowerRef.includes('com.whatsapp')) return 'WhatsApp';
+      if (lowerRef.includes('com.facebook.orca')) return 'Messenger';
+      if (lowerRef.includes('com.facebook.')) return 'Facebook';
+      if (lowerRef.includes('com.instagram.')) return 'Instagram';
+      if (lowerRef.includes('com.twitter.') || lowerRef.includes('com.x.')) return 'X (Twitter)';
+      if (lowerRef.includes('musically') || lowerRef.includes('tiktok') || lowerRef.includes('trill'))
+        return 'TikTok';
+      if (lowerRef.includes('com.google.android.youtube')) return 'YouTube';
+      if (lowerRef.includes('com.reddit.')) return 'Reddit';
+      if (lowerRef.includes('com.pinterest')) return 'Pinterest';
+      if (lowerRef.includes('com.linkedin.')) return 'LinkedIn';
+    }
+
     try {
       const refUrl = new URL(rawRef);
       const host = refUrl.hostname.toLowerCase();
