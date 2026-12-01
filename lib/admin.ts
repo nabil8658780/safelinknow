@@ -13,6 +13,7 @@ import {
   getSiteStatsSummary,
   getToolTrafficBreakdownFromDb,
   getTrafficSourcesFromDb,
+  getBrowserBreakdownFromDb,
   getTrafficTimeSeriesFromDb,
   HourlyTrafficPoint,
   DailyTrafficPoint,
@@ -75,6 +76,13 @@ export interface TrafficSourceStatItem {
   sharePct: number;
 }
 
+export interface BrowserStatItem {
+  browser: string;
+  totalVisits: number;
+  todayVisits: number;
+  sharePct: number;
+}
+
 export interface AdminStatsPayload {
   dbConnected: boolean;
   dbLatencyMs: number;
@@ -86,6 +94,7 @@ export interface AdminStatsPayload {
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
   trafficSources: TrafficSourceStatItem[];
+  browserBreakdown: BrowserStatItem[];
   toolPerformance: ToolPerformanceItem[];
   topPages: TopVisitedPageItem[];
   targetAdvisor: TargetAdvisorSummary;
@@ -305,7 +314,8 @@ export async function recordSiteVisit(
   device: 'Mobile' | 'Desktop',
   country: string,
   durationSec = 0,
-  trafficSource = 'Direct'
+  trafficSource = 'Direct',
+  browser = 'Unknown'
 ): Promise<number | null> {
   const cleanPath = path.slice(0, 120) || '/';
 
@@ -316,6 +326,7 @@ export async function recordSiteVisit(
     device,
     country: country || 'Unknown',
     traffic_source: trafficSource || 'Direct',
+    browser: browser || 'Unknown',
     duration_sec: durationSec,
   }).catch(() => null);
 
@@ -431,6 +442,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     toolBreakdown,
     timeSeries,
     sourceRows,
+    browserRows,
   ] = await Promise.all([
     listAllUsers().catch(() => []),
     getLinkBySlug(PERMANENT_SLUG).catch(() => null),
@@ -447,6 +459,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     getToolTrafficBreakdownFromDb().catch(() => ({ categories: [], topPages: [] })),
     getTrafficTimeSeriesFromDb().catch(() => ({ hourly24h: [], daily30d: [] })),
     getTrafficSourcesFromDb().catch(() => []),
+    getBrowserBreakdownFromDb().catch(() => []),
   ]);
 
   const totalVisits = dbSummary.dbHealthy ? dbSummary.totalVisits : memoryVisits.length;
@@ -655,6 +668,43 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
       return ALWAYS_SHOWN_SOURCES.indexOf(a.source) - ALWAYS_SHOWN_SOURCES.indexOf(b.source);
     });
 
+  // Build Browser Breakdown (always lists major browsers + any detected in-app browsers)
+  const coreBrowsers = [
+    'Google Chrome',
+    'Safari',
+    'Facebook Browser',
+    'Samsung Internet',
+    'Microsoft Edge',
+    'Firefox',
+    'Opera',
+  ];
+  const browserMap = new Map<string, { total: number; today: number }>();
+  for (const b of coreBrowsers) {
+    browserMap.set(b, { total: 0, today: 0 });
+  }
+  for (const row of browserRows) {
+    const key = row.browser && row.browser !== 'Unknown' ? row.browser : 'Other Browser';
+    const prev = browserMap.get(key) || { total: 0, today: 0 };
+    browserMap.set(key, {
+      total: prev.total + (row.total_visits || 0),
+      today: prev.today + (row.today_visits || 0),
+    });
+  }
+  const totalBrowserEvents = Array.from(browserMap.values()).reduce((s, v) => s + v.total, 0);
+  const browserDenom = Math.max(totalBrowserEvents, 1);
+  const browserBreakdown: BrowserStatItem[] = Array.from(browserMap.entries())
+    .map(([browser, counts]) => ({
+      browser,
+      totalVisits: counts.total,
+      todayVisits: counts.today,
+      sharePct: totalBrowserEvents > 0 ? Math.round((counts.total / browserDenom) * 100) : 0,
+    }))
+    .sort((a, b) => {
+      if (b.totalVisits !== a.totalVisits) return b.totalVisits - a.totalVisits;
+      if (b.todayVisits !== a.todayVisits) return b.todayVisits - a.todayVisits;
+      return coreBrowsers.indexOf(a.browser) - coreBrowsers.indexOf(b.browser);
+    });
+
   return {
     dbConnected: dbSummary.dbHealthy,
     dbLatencyMs: dbSummary.latencyMs,
@@ -666,6 +716,7 @@ export async function getAdminAnalytics(): Promise<AdminStatsPayload> {
     deviceBreakdown,
     topCountries,
     trafficSources,
+    browserBreakdown,
     toolPerformance,
     topPages,
     targetAdvisor,

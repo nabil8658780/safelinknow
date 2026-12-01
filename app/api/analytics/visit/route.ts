@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isOwnerRequest, recordSiteVisit } from '@/lib/admin';
 import { updateSiteEventDuration } from '@/lib/db';
 import { detectDeviceType, isCrawlerOrBot } from '@/lib/security';
-import { detectTrafficSource } from '@/lib/trafficSource';
+import { detectBrowserName, detectTrafficSource } from '@/lib/trafficSource';
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
       queryString: rawQuery,
       userAgent,
     });
+    const browser = detectBrowserName(userAgent);
 
     // Record real public tool usage event (e.g. Video Downloader extract, PDF conversion, AI Clipper)
     if (body?.action === 'tool_use' || body?.eventType === 'use_tool') {
@@ -53,6 +54,7 @@ export async function POST(req: NextRequest) {
         device,
         country,
         traffic_source: trafficSource,
+        browser,
       });
       return NextResponse.json({ tracked: true });
     }
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
     const device = detectDeviceType(userAgent);
     const country = req.headers.get('x-vercel-ip-country') || 'Unknown';
 
-    const eventId = await recordSiteVisit(path, device, country, 0, trafficSource);
+    const eventId = await recordSiteVisit(path, device, country, 0, trafficSource, browser);
     return NextResponse.json({ tracked: true, eventId });
   } catch {
     return NextResponse.json({ tracked: false }, { status: 200 });

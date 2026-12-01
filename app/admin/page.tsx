@@ -63,6 +63,7 @@ interface SiteEventItem {
   device?: string;
   country?: string;
   traffic_source?: string;
+  browser?: string;
   duration_sec?: number;
   created_at?: string;
 }
@@ -117,6 +118,13 @@ interface TrafficSourceStatItem {
   sharePct: number;
 }
 
+interface BrowserStatItem {
+  browser: string;
+  totalVisits: number;
+  todayVisits: number;
+  sharePct: number;
+}
+
 interface AdminStats {
   dbConnected: boolean;
   dbLatencyMs: number;
@@ -128,6 +136,7 @@ interface AdminStats {
   deviceBreakdown: { mobile: number; desktop: number };
   topCountries: Array<{ country: string; count: number }>;
   trafficSources?: TrafficSourceStatItem[];
+  browserBreakdown?: BrowserStatItem[];
   toolPerformance?: ToolPerformanceItem[];
   topPages?: TopVisitedPageItem[];
   targetAdvisor?: TargetAdvisorSummary;
@@ -1152,7 +1161,7 @@ export default function AdminPage() {
 
                     <div className="flex items-center flex-wrap gap-2 sm:gap-3 text-slate-400 text-[11px]">
                       <span className="text-slate-300">
-                        {ev.device || 'Desktop'} • {ev.country || 'Unknown'}
+                        {ev.device || 'Desktop'} • {ev.browser && ev.browser !== 'Unknown' ? `${ev.browser} • ` : ''}{ev.country || 'Unknown'}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 font-semibold text-emerald-400">
                         Stayed: {formatDuration(ev.duration_sec)}
@@ -1168,8 +1177,8 @@ export default function AdminPage() {
           )}
         </div>
 
-        {/* SECTION 3: DEVICES & TOP COUNTRIES */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* SECTION 3: DEVICES, BROWSERS & TOP COUNTRIES */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-indigo-400" /> Device Distribution (Mobile vs Desktop)
@@ -1201,6 +1210,35 @@ export default function AdminPage() {
                   <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${desktopPct}%` }} />
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Browser Distribution Card ("কোন ব্রাউজার থেকে আসছে") */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <Globe className="w-4 h-4 text-amber-400" /> Browser Analytics (কোন ব্রাউজার থেকে আসছে)
+            </h2>
+            <div className="space-y-2.5">
+              {(stats?.browserBreakdown || []).slice(0, 7).map((b, idx) => (
+                <div key={b.browser} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="text-slate-200 font-medium truncate">
+                      {idx === 0 && b.totalVisits > 0 ? `🏆 ${b.browser}` : b.browser}
+                    </span>
+                    <span className="text-slate-300 font-mono text-[11px] flex-shrink-0">
+                      <strong className="text-white">{b.totalVisits}</strong> ({b.sharePct}%)
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        idx === 0 && b.totalVisits > 0 ? 'bg-amber-400' : 'bg-cyan-500'
+                      }`}
+                      style={{ width: `${Math.max(b.totalVisits > 0 ? 6 : 0, b.sharePct)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 

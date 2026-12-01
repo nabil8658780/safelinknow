@@ -161,3 +161,27 @@ export function detectTrafficSource(params: {
 
   return 'Direct';
 }
+
+/**
+ * Detects the real visitor browser name from HTTP User-Agent in strict priority order
+ * (so Edge, Opera, Samsung Internet, and In-App browsers aren't mislabeled as Chrome/Safari).
+ */
+export function detectBrowserName(userAgent?: string | null): string {
+  const ua = (userAgent || '').trim();
+  if (!ua) return 'Unknown';
+
+  if (/Instagram/i.test(ua)) return 'Instagram Browser';
+  if (/Messenger|Orca-Android|MessengerForiOS/i.test(ua)) return 'Messenger Browser';
+  if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return 'Facebook Browser';
+  if (/BytedanceWebview|musical_ly|TikTok/i.test(ua)) return 'TikTok Browser';
+  if (/SamsungBrowser/i.test(ua)) return 'Samsung Internet';
+  if (/OPR\/|Opera|OPT\//i.test(ua)) return 'Opera';
+  if (/Edg\/|EdgA\/|EdgiOS\//i.test(ua)) return 'Microsoft Edge';
+  if (/Brave/i.test(ua)) return 'Brave';
+  if (/UCBrowser/i.test(ua)) return 'UC Browser';
+  if (/Firefox|FxiOS/i.test(ua)) return 'Firefox';
+  if (/CriOS|Chrome/i.test(ua)) return 'Google Chrome';
+  if (/Safari/i.test(ua)) return 'Safari';
+
+  return 'Other Browser';
+}

@@ -111,6 +111,9 @@ async function ensureLinksTable(sql: any) {
       ALTER TABLE site_events ADD COLUMN IF NOT EXISTS traffic_source TEXT DEFAULT 'Direct';
     `;
     await sql`
+      ALTER TABLE site_events ADD COLUMN IF NOT EXISTS browser TEXT DEFAULT 'Unknown';
+    `;
+    await sql`
       CREATE TABLE IF NOT EXISTS ip_rate_limits (
         id SERIAL PRIMARY KEY,
         ip TEXT NOT NULL,
@@ -701,6 +704,7 @@ export interface SiteEventRecord {
   device?: string;
   country?: string;
   traffic_source?: string;
+  browser?: string;
   duration_sec?: number;
   created_at?: string;
 }
@@ -712,6 +716,7 @@ export async function recordSiteEvent(event: {
   device?: string;
   country?: string;
   traffic_source?: string;
+  browser?: string;
   duration_sec?: number;
 }): Promise<number | null> {
   const sql = getNeon();
@@ -719,7 +724,7 @@ export async function recordSiteEvent(event: {
     try {
       await ensureLinksTable(sql);
       const rows = await sql`
-        INSERT INTO site_events (event_type, path, details, device, country, traffic_source, duration_sec)
+        INSERT INTO site_events (event_type, path, details, device, country, traffic_source, browser, duration_sec)
         VALUES (
           ${event.event_type},
           ${(event.path || '/').slice(0, 150)},
@@ -727,6 +732,7 @@ export async function recordSiteEvent(event: {
           ${event.device || 'Desktop'},
           ${event.country || 'Unknown'},
           ${(event.traffic_source || 'Direct').slice(0, 50)},
+          ${(event.browser || 'Unknown').slice(0, 50)},
           ${Number(event.duration_sec) || 0}
         )
         RETURNING id;
@@ -809,7 +815,10 @@ export async function getRecentSiteEvents(limit = 40): Promise<SiteEventRecord[]
     try {
       await ensureLinksTable(sql);
       const rows = await sql`
-        SELECT id, event_type, path, details, device, country, COALESCE(NULLIF(traffic_source, ''), 'Direct') AS traffic_source, duration_sec, created_at
+        SELECT id, event_type, path, details, device, country,
+          COALESCE(NULLIF(traffic_source, ''), 'Direct') AS traffic_source,
+          COALESCE(NULLIF(browser, ''), 'Unknown') AS browser,
+          duration_sec, created_at
         FROM site_events
         ORDER BY created_at DESC
         LIMIT ${limit};
@@ -822,6 +831,7 @@ export async function getRecentSiteEvents(limit = 40): Promise<SiteEventRecord[]
         device: r.device,
         country: r.country,
         traffic_source: r.traffic_source || 'Direct',
+        browser: r.browser || 'Unknown',
         duration_sec: Number(r.duration_sec) || 0,
         created_at: new Date(r.created_at).toISOString(),
       }));
@@ -830,6 +840,38 @@ export async function getRecentSiteEvents(limit = 40): Promise<SiteEventRecord[]
     }
   }
   return [];
+}
+
+export interface BrowserDbRow {
+  browser: string;
+  total_visits: number;
+  today_visits: number;
+}
+
+export async function getBrowserBreakdownFromDb(): Promise<BrowserDbRow[]> {
+  const sql = getNeon();
+  if (!sql) return [];
+  try {
+    await ensureLinksTable(sql);
+    const rows = await sql`
+      SELECT
+        COALESCE(NULLIF(browser, ''), 'Unknown') AS browser,
+        COUNT(*)::int AS total_visits,
+        COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '24 hours')::int AS today_visits
+      FROM site_events
+      WHERE event_type IN ('page_view', 'click_link')
+      GROUP BY 1
+      ORDER BY total_visits DESC, today_visits DESC;
+    `;
+    return rows.map((r: any) => ({
+      browser: String(r.browser || 'Unknown'),
+      total_visits: Number(r.total_visits) || 0,
+      today_visits: Number(r.today_visits) || 0,
+    }));
+  } catch (err) {
+    console.error('getBrowserBreakdownFromDb error:', err);
+    return [];
+  }
 }
 
 export interface TrafficSourceDbRow {
