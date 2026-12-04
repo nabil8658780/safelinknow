@@ -28,7 +28,7 @@ const CONTACT_EMAIL = "nabil780295@gmail.com";
     } else {
       window.setTimeout(() => {
         loader.classList.add("is-done");
-      }, 900);
+      }, window.innerWidth < 768 ? 450 : 900);
     }
   }
 
@@ -362,7 +362,7 @@ const CONTACT_EMAIL = "nabil780295@gmail.com";
           }
         }
       },
-      { threshold: 0.14, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.04, rootMargin: "0px 0px -10px 0px" }
     );
 
     for (const node of revealNodes) {
