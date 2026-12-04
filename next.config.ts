@@ -12,16 +12,29 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async rewrites() {
-    return [
-      {
-        source: '/api/pdf/:path*',
-        destination: `${PDF_BACKEND_URL}/api/:path*`,
-      },
-      {
-        source: '/api/video-downloader/:path*',
-        destination: `${VIDEO_DOWNLOADER_BACKEND_URL}/api/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: '/nabil-rahman',
+          destination: '/nabil-rahman/index.html',
+        },
+        {
+          source: '/nabil-rahman/',
+          destination: '/nabil-rahman/index.html',
+        },
+      ],
+      afterFiles: [
+        {
+          source: '/api/pdf/:path*',
+          destination: `${PDF_BACKEND_URL}/api/:path*`,
+        },
+        {
+          source: '/api/video-downloader/:path*',
+          destination: `${VIDEO_DOWNLOADER_BACKEND_URL}/api/:path*`,
+        },
+      ],
+      fallback: [],
+    };
   },
   async headers() {
     return [

@@ -23,6 +23,7 @@ function getAllPublicSeoUrls(): string[] {
     ...BLOG_POSTS.map((p) => `${SITE_URL}/blog/${p.slug}`),
     `${SITE_URL}/video-clipper`,
     ...CLIPPER_SEO_PAGES.map((cp) => `${SITE_URL}/video-clipper/${cp.slug}`),
+    `${SITE_URL}/nabil-rahman`,
     `${SITE_URL}/about`,
     `${SITE_URL}/contact`,
     `${SITE_URL}/privacy`,

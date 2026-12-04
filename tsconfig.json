@@ -23,6 +23,6 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "pdf_tool"]
+  "exclude": ["node_modules", "pdf_tool", "downloder2", "youtube", "nabil protfolio"]
 }
 

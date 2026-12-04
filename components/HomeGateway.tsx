@@ -731,6 +731,9 @@ export default function HomeGateway({ children }: HomeGatewayProps) {
             <Link href="/pdf-converter/pdf-to-jpg" className="hover:text-white transition-colors">
               PDF to JPG
             </Link>
+            <a href="/nabil-rahman" className="text-violet-300 hover:text-violet-200 font-medium transition-colors">
+              Nabil Portfolio
+            </a>
             <Link href="/about" className="hover:text-white transition-colors">
               About
             </Link>

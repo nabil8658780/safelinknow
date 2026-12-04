@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Link2,
   BookOpen,
+  User,
 } from 'lucide-react';
 
 interface UpcomingToolsMenuProps {
@@ -102,6 +103,15 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
       isPublic: true,
       color: 'from-amber-500/20 to-rose-500/20 text-amber-400 border-amber-500/30',
     },
+    {
+      name: 'Nabil Rahman Portfolio',
+      description: 'Web & Mobile App Developer — Projects & Contact',
+      href: '/nabil-rahman',
+      icon: User,
+      badge: 'Portfolio',
+      isPublic: true,
+      color: 'from-violet-500/20 to-blue-500/20 text-violet-400 border-violet-500/30',
+    },
   ];
 
   return (
@@ -155,7 +165,34 @@ export default function UpcomingToolsMenu({ className = '' }: UpcomingToolsMenuP
                 tool.href === '/'
                   ? pathname === '/'
                   : pathname === tool.href || pathname?.startsWith(`${tool.href}/`);
-              return (
+              return tool.href === '/nabil-rahman' ? (
+                <a
+                  key={tool.href}
+                  href={tool.href}
+                  onClick={() => setIsOpen(false)}
+                  className="group flex items-start gap-3 p-2.5 rounded-xl border transition-all text-left bg-violet-500/5 hover:bg-violet-500/10 border-violet-500/25 hover:border-violet-500/45"
+                >
+                  <div
+                    className={`w-9 h-9 rounded-xl bg-gradient-to-br ${tool.color} border flex items-center justify-center flex-shrink-0 mt-0.5`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-bold text-white group-hover:text-violet-300 transition-colors">
+                        {tool.name}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/35">
+                        <CheckCircle2 className="w-2.5 h-2.5" />
+                        {tool.badge}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                      {tool.description}
+                    </p>
+                  </div>
+                </a>
+              ) : (
                 <Link
                   key={tool.href}
                   href={tool.href}

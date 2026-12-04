@@ -57,6 +57,10 @@ export default function AboutPage() {
               We love hearing from our community. For feedback, business collaborations, or security reports, feel free to reach our team at{' '}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="text-indigo-400 font-semibold underline hover:text-indigo-300">
                 {SUPPORT_EMAIL}
+              </a>
+              {' '}or visit the founder&apos;s portfolio at{' '}
+              <a href="/nabil-rahman" className="text-violet-400 font-semibold underline hover:text-violet-300">
+                Nabil Rahman — Developer Portfolio
               </a>.
             </p>
             <div className="pt-2">
