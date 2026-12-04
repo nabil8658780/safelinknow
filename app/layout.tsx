@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   verification: {
     google: 'google472bdeb3b1c8d68b',
     other: {
-      'p:domain_verify': 'f8fdf7b8530c995bdee45b1846d28322',
+      'p:domain_verify': ['0d73fd22af6657b6e0aa05a85aa74cf1', 'f8fdf7b8530c995bdee45b1846d28322'],
     },
   },
 };
