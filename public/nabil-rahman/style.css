@@ -973,6 +973,90 @@ ul {
 }
 
 /* ==========================================================================
+   Photos of Nabil Rahman (SEO Photo Gallery)
+   ========================================================================== */
+.photo-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 900px) {
+  .photo-gallery-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
+.photo-card {
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.photo-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-glow);
+  box-shadow: 0 20px 40px -22px rgba(59, 130, 246, 0.5);
+}
+
+.photo-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #0d1428;
+}
+
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+
+.photo-card:hover .photo-frame img {
+  transform: scale(1.05);
+}
+
+.photo-caption {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.photo-caption strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.photo-caption span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 479px) {
+  .photo-caption {
+    padding: 10px 10px;
+  }
+
+  .photo-caption strong {
+    font-size: 0.85rem;
+  }
+
+  .photo-caption span {
+    font-size: 0.72rem;
+  }
+}
+
+/* ==========================================================================
    Skills Section & Infinite Marquee
    ========================================================================== */
 .skills-groups {

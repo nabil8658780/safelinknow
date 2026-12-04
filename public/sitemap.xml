@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://safelinknow.xyz</loc>
     <lastmod>2026-11-29</lastmod>
@@ -131,6 +132,26 @@
   <url>
     <loc>https://safelinknow.xyz/nabil-rahman</loc>
     <lastmod>2026-12-04</lastmod>
+    <image:image>
+      <image:loc>https://safelinknow.xyz/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg</image:loc>
+      <image:title>Nabil Rahman — Web and Mobile App Developer in Dhaka, Bangladesh</image:title>
+      <image:caption>Official portrait photo of Nabil Rahman, Web and Mobile App Developer from Dhaka, Bangladesh.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://safelinknow.xyz/nabil-rahman/images/nabil-rahman-web-app-developer.png</image:loc>
+      <image:title>Nabil Rahman — Web App and Mobile Developer</image:title>
+      <image:caption>Nabil Rahman portrait photo, Web and Mobile App Developer from Bangladesh.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://safelinknow.xyz/nabil-rahman/images/nabil-rahman-bangladesh-portrait.png</image:loc>
+      <image:title>Nabil Rahman — Dhaka, Bangladesh</image:title>
+      <image:caption>Nabil Rahman rooftop portrait in Dhaka, Bangladesh.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://safelinknow.xyz/nabil-rahman/images/nabil-rahman-dhaka-bangladesh.jpg</image:loc>
+      <image:title>Nabil Rahman — Bangladesh Outdoor Portrait</image:title>
+      <image:caption>Nabil Rahman outdoor lifestyle photo in Bangladesh.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://safelinknow.xyz/about</loc>
