@@ -1292,7 +1292,55 @@ ul {
 .project-desc {
   font-size: 0.975rem;
   color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.project-review {
+  width: 100%;
+  padding: 12px 14px;
   margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stars-icons {
+  color: #fbbf24;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.stars-score {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde68a;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+.review-quote {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.review-author {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #93c5fd;
 }
 
 .project-link {
