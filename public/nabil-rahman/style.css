@@ -2005,12 +2005,18 @@ ul {
 }
 
 .contact-location {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
   color: #93c5fd;
   font-weight: 500;
+}
+
+.contact-location svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .contact-links {
@@ -2130,7 +2136,9 @@ ul {
 
 .footer-socials {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -2692,5 +2700,48 @@ ul {
 
   .stat-label {
     font-size: 0.7rem;
+  }
+
+  .team-modal-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .team-modal-card {
+    padding: 18px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    gap: 14px;
+  }
+
+  .team-modal-avatar {
+    width: 62px;
+    height: 62px;
+  }
+
+  .team-modal-name {
+    font-size: 1.12rem;
+  }
+
+  .project-review {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+
+  .review-quote,
+  .review-bn {
+    font-size: 0.83rem;
+    line-height: 1.55;
+  }
+
+  .footer-socials {
+    gap: 8px;
+  }
+
+  .footer-socials a {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
   }
 }
