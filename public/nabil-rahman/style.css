@@ -1354,15 +1354,23 @@ ul {
 }
 
 .service-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 56px;
+  height: 56px;
+  padding: 8px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
-  border: 1px solid rgba(99, 102, 241, 0.35);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.16));
+  border: 1px solid rgba(148, 163, 184, 0.24);
   color: #93c5fd;
-  transition: transform 0.25s var(--ease-out-expo);
+  transition: transform 0.25s var(--ease-out-expo), border-color 0.25s ease;
+}
+
+.service-icon img,
+.service-icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .service-card:hover .service-icon {
@@ -2131,8 +2139,9 @@ ul {
   }
 
   .service-icon {
-    width: 42px;
-    height: 42px;
+    width: 50px;
+    height: 50px;
+    padding: 7px;
   }
 
   .service-title {
