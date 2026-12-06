@@ -66,7 +66,7 @@
     />
 
     <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="/nabil-rahman/style.css?v=7" />
+    <link rel="stylesheet" href="/nabil-rahman/style.css?v=8" />
 
     <!-- Structured Data: Person, ProfilePage, WebSite, and FAQPage (JSON-LD) -->
     <!-- REPLACE: Update URLs and sameAs social profile URLs below before publishing -->
@@ -386,208 +386,120 @@
         </div>
       </section>
 
-      <!-- CORE TEAM NEWS-HEADLINE TICKER (HOLD / TAP TO VIEW PROFILE) -->
+      <!-- CORE TEAM SECTION (STATIC 4-COLUMN GRID + TAP TO VIEW PROFILE) -->
       <section id="team" class="section team-ticker-section">
         <div class="container">
           <div class="section-header reveal-up">
             <h2 class="section-title">Meet Our Core Team</h2>
             <p class="section-subtitle">
-              Tap or hold any team member to pause &amp; view details. All project inquiries go directly to Nabil Rahman (+880 1634-102999).
+              Tap any team member to view their full profile. All project inquiries go directly to Nabil Rahman (+880 1634-102999).
             </p>
           </div>
-        </div>
 
-        <div id="team-ticker-wrapper" class="team-ticker-wrapper" aria-label="Core Team Ticker">
-          <div id="team-ticker-track" class="team-ticker-track">
-            <!-- Set 1 -->
-            <div class="team-ticker-set">
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                data-member-name="Nabil Rahman"
-                data-member-role="Founder &amp; Lead Web / Mobile Developer"
-                data-member-location="Barishal Sadar, Bangladesh"
-                data-member-photo="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg"
-                data-member-bio="Founder and Lead Full-Stack Web &amp; Mobile App Developer from Barishal Sadar with 7+ years of experience building scalable web platforms, Android/iOS apps, automation systems, and growth campaigns for businesses."
-                data-member-skills="Web &amp; Mobile Apps,Full-Stack,React &amp; Flutter,System Lead"
-              >
-                <div class="team-ticker-photo">
-                  <img
-                    src="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg"
-                    alt="Nabil Rahman — Founder &amp; Lead Developer from Barishal"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">Founder &amp; Lead Dev</span>
-                  <strong class="team-ticker-name">Nabil Rahman</strong>
-                  <span class="team-ticker-loc">Barishal Sadar · Tap for bio</span>
-                </div>
-              </button>
+          <div class="team-static-grid">
+            <button
+              type="button"
+              class="team-ticker-card glass-card reveal-up"
+              style="--delay: 0ms"
+              data-member-name="Nabil Rahman"
+              data-member-role="Founder &amp; Lead Web / Mobile Developer"
+              data-member-location="Barishal Sadar, Bangladesh"
+              data-member-photo="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg"
+              data-member-bio="Founder and Lead Full-Stack Web &amp; Mobile App Developer from Barishal Sadar with 7+ years of experience building scalable web platforms, Android/iOS apps, automation systems, and growth campaigns for businesses."
+              data-member-skills="Web &amp; Mobile Apps,Full-Stack,React &amp; Flutter,System Lead"
+            >
+              <div class="team-ticker-photo">
+                <img
+                  src="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg"
+                  alt="Nabil Rahman — Founder &amp; Lead Developer from Barishal"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="team-ticker-info">
+                <span class="team-role">Founder &amp; Lead Dev</span>
+                <strong class="team-ticker-name">Nabil Rahman</strong>
+                <span class="team-ticker-loc">Barishal Sadar · View bio</span>
+              </div>
+            </button>
 
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                data-member-name="Maruf"
-                data-member-role="Lead Software &amp; n8n Automation Developer"
-                data-member-location="Barishal, Bangladesh"
-                data-member-photo="/nabil-rahman/images/team-maruf-n8n-developer.jpg"
-                data-member-bio="Main Software &amp; n8n Automation Developer from Barishal. Builds custom business software, AI workflow pipelines, WhatsApp/CRM automation with n8n, and full-stack web &amp; mobile solutions."
-                data-member-skills="n8n Automation,Software Development,AI Workflows,Full-Stack"
-              >
-                <div class="team-ticker-photo">
-                  <img
-                    src="/nabil-rahman/images/team-maruf-n8n-developer.jpg"
-                    alt="Maruf — Lead Software &amp; n8n Automation Developer from Barishal"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">Software &amp; n8n Lead</span>
-                  <strong class="team-ticker-name">Maruf</strong>
-                  <span class="team-ticker-loc">Barishal · Tap for bio</span>
-                </div>
-              </button>
+            <button
+              type="button"
+              class="team-ticker-card glass-card reveal-up"
+              style="--delay: 80ms"
+              data-member-name="Maruf"
+              data-member-role="Lead Software &amp; n8n Automation Developer"
+              data-member-location="Barishal, Bangladesh"
+              data-member-photo="/nabil-rahman/images/team-maruf-n8n-developer.jpg"
+              data-member-bio="Main Software &amp; n8n Automation Developer from Barishal. Builds custom business software, AI workflow pipelines, WhatsApp/CRM automation with n8n, and full-stack web &amp; mobile solutions."
+              data-member-skills="n8n Automation,Software Development,AI Workflows,Full-Stack"
+            >
+              <div class="team-ticker-photo">
+                <img
+                  src="/nabil-rahman/images/team-maruf-n8n-developer.jpg"
+                  alt="Maruf — Lead Software &amp; n8n Automation Developer from Barishal"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="team-ticker-info">
+                <span class="team-role">Software &amp; n8n Lead</span>
+                <strong class="team-ticker-name">Maruf</strong>
+                <span class="team-ticker-loc">Barishal · View bio</span>
+              </div>
+            </button>
 
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                data-member-name="Tonin"
-                data-member-role="SEO Expert &amp; Paid Ads Specialist"
-                data-member-location="Barishal, Bangladesh"
-                data-member-photo="/nabil-rahman/images/team-tonin-seo-ads-expert.jpg"
-                data-member-bio="Growth &amp; Marketing specialist from Barishal with full-stack technical skills. Leads Technical &amp; Local SEO, Google ranking strategies, and high-ROI Facebook Ads, Google Ads, TikTok Ads, and Twitter/X Ads."
-                data-member-skills="SEO Expert,Facebook &amp; Google Ads,TikTok &amp; X Ads,Full-Stack"
-              >
-                <div class="team-ticker-photo">
-                  <img
-                    src="/nabil-rahman/images/team-tonin-seo-ads-expert.jpg"
-                    alt="Tonin — SEO Expert &amp; Paid Ads Specialist from Barishal"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">SEO &amp; Paid Ads Lead</span>
-                  <strong class="team-ticker-name">Tonin</strong>
-                  <span class="team-ticker-loc">Barishal · Tap for bio</span>
-                </div>
-              </button>
+            <button
+              type="button"
+              class="team-ticker-card glass-card reveal-up"
+              style="--delay: 160ms"
+              data-member-name="Tonin"
+              data-member-role="SEO Expert &amp; Paid Ads Specialist"
+              data-member-location="Barishal, Bangladesh"
+              data-member-photo="/nabil-rahman/images/team-tonin-seo-ads-expert.jpg"
+              data-member-bio="Growth &amp; Marketing specialist from Barishal with full-stack technical skills. Leads Technical &amp; Local SEO, Google ranking strategies, and high-ROI Facebook Ads, Google Ads, TikTok Ads, and Twitter/X Ads."
+              data-member-skills="SEO Expert,Facebook &amp; Google Ads,TikTok &amp; X Ads,Full-Stack"
+            >
+              <div class="team-ticker-photo">
+                <img
+                  src="/nabil-rahman/images/team-tonin-seo-ads-expert.jpg"
+                  alt="Tonin — SEO Expert &amp; Paid Ads Specialist from Barishal"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="team-ticker-info">
+                <span class="team-role">SEO &amp; Paid Ads Lead</span>
+                <strong class="team-ticker-name">Tonin</strong>
+                <span class="team-ticker-loc">Barishal · View bio</span>
+              </div>
+            </button>
 
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                data-member-name="Team All-Rounder"
-                data-member-role="All-Rounder Full-Stack &amp; Tech Specialist"
-                data-member-location="Jatrabari, Dhaka, Bangladesh"
-                data-member-photo="/nabil-rahman/images/team-allrounder-dhaka.jpg"
-                data-member-bio="Versatile all-rounder developer &amp; digital specialist based in Jatrabari, Dhaka. Handles end-to-end web development, mobile apps, software systems, n8n automation, SEO, and paid ads seamlessly across every project."
-                data-member-skills="All-Rounder,Web &amp; Mobile Apps,n8n &amp; Software,SEO &amp; Ads"
-              >
-                <div class="team-ticker-photo">
-                  <img
-                    src="/nabil-rahman/images/team-allrounder-dhaka.jpg"
-                    alt="All-Rounder Full-Stack Specialist from Jatrabari, Dhaka"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">All-Rounder Specialist</span>
-                  <strong class="team-ticker-name">All-Rounder</strong>
-                  <span class="team-ticker-loc">Jatrabari, Dhaka · Tap for bio</span>
-                </div>
-              </button>
-            </div>
-
-            <!-- Set 2 (Seamless Loop Duplicate) -->
-            <div class="team-ticker-set" aria-hidden="true">
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                tabindex="-1"
-                data-member-name="Nabil Rahman"
-                data-member-role="Founder &amp; Lead Web / Mobile Developer"
-                data-member-location="Barishal Sadar, Bangladesh"
-                data-member-photo="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg"
-                data-member-bio="Founder and Lead Full-Stack Web &amp; Mobile App Developer from Barishal Sadar with 7+ years of experience building scalable web platforms, Android/iOS apps, automation systems, and growth campaigns for businesses."
-                data-member-skills="Web &amp; Mobile Apps,Full-Stack,React &amp; Flutter,System Lead"
-              >
-                <div class="team-ticker-photo">
-                  <img src="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg" alt="" loading="lazy" decoding="async" />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">Founder &amp; Lead Dev</span>
-                  <strong class="team-ticker-name">Nabil Rahman</strong>
-                  <span class="team-ticker-loc">Barishal Sadar · Tap for bio</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                tabindex="-1"
-                data-member-name="Maruf"
-                data-member-role="Lead Software &amp; n8n Automation Developer"
-                data-member-location="Barishal, Bangladesh"
-                data-member-photo="/nabil-rahman/images/team-maruf-n8n-developer.jpg"
-                data-member-bio="Main Software &amp; n8n Automation Developer from Barishal. Builds custom business software, AI workflow pipelines, WhatsApp/CRM automation with n8n, and full-stack web &amp; mobile solutions."
-                data-member-skills="n8n Automation,Software Development,AI Workflows,Full-Stack"
-              >
-                <div class="team-ticker-photo">
-                  <img src="/nabil-rahman/images/team-maruf-n8n-developer.jpg" alt="" loading="lazy" decoding="async" />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">Software &amp; n8n Lead</span>
-                  <strong class="team-ticker-name">Maruf</strong>
-                  <span class="team-ticker-loc">Barishal · Tap for bio</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                tabindex="-1"
-                data-member-name="Tonin"
-                data-member-role="SEO Expert &amp; Paid Ads Specialist"
-                data-member-location="Barishal, Bangladesh"
-                data-member-photo="/nabil-rahman/images/team-tonin-seo-ads-expert.jpg"
-                data-member-bio="Growth &amp; Marketing specialist from Barishal with full-stack technical skills. Leads Technical &amp; Local SEO, Google ranking strategies, and high-ROI Facebook Ads, Google Ads, TikTok Ads, and Twitter/X Ads."
-                data-member-skills="SEO Expert,Facebook &amp; Google Ads,TikTok &amp; X Ads,Full-Stack"
-              >
-                <div class="team-ticker-photo">
-                  <img src="/nabil-rahman/images/team-tonin-seo-ads-expert.jpg" alt="" loading="lazy" decoding="async" />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">SEO &amp; Paid Ads Lead</span>
-                  <strong class="team-ticker-name">Tonin</strong>
-                  <span class="team-ticker-loc">Barishal · Tap for bio</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                class="team-ticker-card glass-card"
-                tabindex="-1"
-                data-member-name="Team All-Rounder"
-                data-member-role="All-Rounder Full-Stack &amp; Tech Specialist"
-                data-member-location="Jatrabari, Dhaka, Bangladesh"
-                data-member-photo="/nabil-rahman/images/team-allrounder-dhaka.jpg"
-                data-member-bio="Versatile all-rounder developer &amp; digital specialist based in Jatrabari, Dhaka. Handles end-to-end web development, mobile apps, software systems, n8n automation, SEO, and paid ads seamlessly across every project."
-                data-member-skills="All-Rounder,Web &amp; Mobile Apps,n8n &amp; Software,SEO &amp; Ads"
-              >
-                <div class="team-ticker-photo">
-                  <img src="/nabil-rahman/images/team-allrounder-dhaka.jpg" alt="" loading="lazy" decoding="async" />
-                </div>
-                <div class="team-ticker-info">
-                  <span class="team-role">All-Rounder Specialist</span>
-                  <strong class="team-ticker-name">All-Rounder</strong>
-                  <span class="team-ticker-loc">Jatrabari, Dhaka · Tap for bio</span>
-                </div>
-              </button>
-            </div>
+            <button
+              type="button"
+              class="team-ticker-card glass-card reveal-up"
+              style="--delay: 240ms"
+              data-member-name="Team All-Rounder"
+              data-member-role="All-Rounder Full-Stack &amp; Tech Specialist"
+              data-member-location="Jatrabari, Dhaka, Bangladesh"
+              data-member-photo="/nabil-rahman/images/team-allrounder-dhaka.jpg"
+              data-member-bio="Versatile all-rounder developer &amp; digital specialist based in Jatrabari, Dhaka. Handles end-to-end web development, mobile apps, software systems, n8n automation, SEO, and paid ads seamlessly across every project."
+              data-member-skills="All-Rounder,Web &amp; Mobile Apps,n8n &amp; Software,SEO &amp; Ads"
+            >
+              <div class="team-ticker-photo">
+                <img
+                  src="/nabil-rahman/images/team-allrounder-dhaka.jpg"
+                  alt="All-Rounder Full-Stack Specialist from Jatrabari, Dhaka"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="team-ticker-info">
+                <span class="team-role">All-Rounder Specialist</span>
+                <strong class="team-ticker-name">All-Rounder</strong>
+                <span class="team-ticker-loc">Jatrabari, Dhaka · View bio</span>
+              </div>
+            </button>
           </div>
         </div>
       </section>

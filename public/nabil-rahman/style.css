@@ -1388,38 +1388,23 @@ ul {
 }
 
 /* ==========================================================================
-   Core Team News-Headline Ticker + Interactive Profile Modal
+   Core Team Static Grid + Interactive Profile Modal
    ========================================================================== */
-.team-ticker-wrapper {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  padding-block: 10px 18px;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+.team-static-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
 }
 
-.team-ticker-track {
-  display: flex;
-  width: max-content;
-  animation: teamTickerScroll 28s linear infinite;
-  will-change: transform;
-}
-
-.team-ticker-wrapper:hover .team-ticker-track,
-.team-ticker-wrapper.is-paused .team-ticker-track {
-  animation-play-state: paused;
-}
-
-.team-ticker-set {
-  display: flex;
-  align-items: stretch;
-  gap: 18px;
-  padding-right: 18px;
+@media (min-width: 900px) {
+  .team-static-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
 }
 
 .team-ticker-card {
-  width: 248px;
+  width: 100%;
   padding: 0;
   border: 1px solid var(--border-subtle);
   text-align: left;
@@ -1427,7 +1412,6 @@ ul {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
   transition: transform 0.25s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -1439,7 +1423,7 @@ ul {
 
 .team-ticker-photo {
   width: 100%;
-  aspect-ratio: 4 / 4.2;
+  aspect-ratio: 4 / 4.3;
   overflow: hidden;
   background: #0d1428;
 }
@@ -1465,7 +1449,7 @@ ul {
 
 .team-ticker-name {
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -1475,35 +1459,27 @@ ul {
   color: var(--text-muted);
 }
 
-@keyframes teamTickerScroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 @media (max-width: 767px) {
-  .team-ticker-track {
-    animation-duration: 22s;
-  }
-
-  .team-ticker-set {
+  .team-static-grid {
     gap: 12px;
-    padding-right: 12px;
-  }
-
-  .team-ticker-card {
-    width: 196px;
   }
 
   .team-ticker-info {
-    padding: 12px;
+    padding: 11px 10px 12px;
+    gap: 4px;
   }
 
   .team-ticker-name {
-    font-size: 0.98rem;
+    font-size: 0.94rem;
+  }
+
+  .team-ticker-loc {
+    font-size: 0.72rem;
+  }
+
+  .team-ticker-info .team-role {
+    font-size: 0.68rem;
+    padding: 3px 8px;
   }
 }
 
