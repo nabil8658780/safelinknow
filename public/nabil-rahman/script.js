@@ -517,4 +517,75 @@ const CONTACT_EMAIL = "nabil780295@gmail.com";
       }
     });
   }
+  /* --------------------------------------------------------------------------
+     11. Core Team News-Headline Ticker (Hold to Pause + Tap to Open Modal)
+     -------------------------------------------------------------------------- */
+  const tickerWrapper = document.getElementById("team-ticker-wrapper");
+  const teamModal = document.getElementById("team-modal");
+  const modalPhoto = document.getElementById("team-modal-photo");
+  const modalRole = document.getElementById("team-modal-role");
+  const modalName = document.getElementById("team-modal-name");
+  const modalLocation = document.getElementById("team-modal-location");
+  const modalBio = document.getElementById("team-modal-bio");
+  const modalSkills = document.getElementById("team-modal-skills");
+
+  if (tickerWrapper) {
+    tickerWrapper.addEventListener("pointerdown", () => {
+      tickerWrapper.classList.add("is-paused");
+    });
+    const resumeTicker = () => {
+      if (!teamModal || !teamModal.classList.contains("is-open")) {
+        tickerWrapper.classList.remove("is-paused");
+      }
+    };
+    window.addEventListener("pointerup", resumeTicker);
+    window.addEventListener("pointercancel", resumeTicker);
+  }
+
+  function closeTeamModal() {
+    if (!teamModal) return;
+    teamModal.classList.remove("is-open");
+    teamModal.setAttribute("aria-hidden", "true");
+    if (tickerWrapper) tickerWrapper.classList.remove("is-paused");
+  }
+
+  if (teamModal) {
+    const memberCards = Array.from(document.querySelectorAll(".team-ticker-card"));
+    for (const card of memberCards) {
+      card.addEventListener("click", () => {
+        if (modalPhoto) {
+          modalPhoto.src = card.dataset.memberPhoto || "";
+          modalPhoto.alt = card.dataset.memberName || "";
+        }
+        if (modalRole) modalRole.textContent = card.dataset.memberRole || "";
+        if (modalName) modalName.textContent = card.dataset.memberName || "";
+        if (modalLocation) modalLocation.textContent = card.dataset.memberLocation || "";
+        if (modalBio) modalBio.textContent = card.dataset.memberBio || "";
+        if (modalSkills) {
+          modalSkills.innerHTML = "";
+          const skills = (card.dataset.memberSkills || "").split(",").filter(Boolean);
+          for (const sk of skills) {
+            const span = document.createElement("span");
+            span.className = "team-tag";
+            span.textContent = sk.trim();
+            modalSkills.appendChild(span);
+          }
+        }
+        if (tickerWrapper) tickerWrapper.classList.add("is-paused");
+        teamModal.classList.add("is-open");
+        teamModal.setAttribute("aria-hidden", "false");
+      });
+    }
+
+    const closers = Array.from(teamModal.querySelectorAll("[data-close-modal]"));
+    for (const el of closers) {
+      el.addEventListener("click", closeTeamModal);
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && teamModal.classList.contains("is-open")) {
+        closeTeamModal();
+      }
+    });
+  }
 })();

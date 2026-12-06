@@ -1388,6 +1388,259 @@ ul {
 }
 
 /* ==========================================================================
+   Core Team News-Headline Ticker + Interactive Profile Modal
+   ========================================================================== */
+.team-ticker-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 10px 18px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+}
+
+.team-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: teamTickerScroll 28s linear infinite;
+  will-change: transform;
+}
+
+.team-ticker-wrapper:hover .team-ticker-track,
+.team-ticker-wrapper.is-paused .team-ticker-track {
+  animation-play-state: paused;
+}
+
+.team-ticker-set {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  padding-right: 18px;
+}
+
+.team-ticker-card {
+  width: 248px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: transform 0.25s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.team-ticker-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-glow);
+  box-shadow: 0 20px 40px -22px rgba(59, 130, 246, 0.55);
+}
+
+.team-ticker-photo {
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  overflow: hidden;
+  background: #0d1428;
+}
+
+.team-ticker-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+
+.team-ticker-card:hover .team-ticker-photo img {
+  transform: scale(1.05);
+}
+
+.team-ticker-info {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.team-ticker-name {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.team-ticker-loc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+@keyframes teamTickerScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .team-ticker-track {
+    animation-duration: 22s;
+  }
+
+  .team-ticker-set {
+    gap: 12px;
+    padding-right: 12px;
+  }
+
+  .team-ticker-card {
+    width: 196px;
+  }
+
+  .team-ticker-info {
+    padding: 12px;
+  }
+
+  .team-ticker-name {
+    font-size: 0.98rem;
+  }
+}
+
+/* Team Profile Modal */
+.team-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.team-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.team-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 9, 20, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+.team-modal-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+  padding: 24px;
+  background: rgba(14, 21, 40, 0.98);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.team-modal.is-open .team-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.team-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.team-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 32px;
+}
+
+.team-modal-avatar {
+  width: 74px;
+  height: 74px;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 2px solid rgba(99, 102, 241, 0.45);
+  flex-shrink: 0;
+}
+
+.team-modal-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.team-modal-location {
+  font-size: 0.84rem;
+  color: #93c5fd;
+  margin-top: 2px;
+}
+
+.team-modal-bio {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.team-modal-contact {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.team-modal-contact-note {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.team-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.team-modal-actions .btn {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  min-height: 44px;
+}
+
+.footer-press-link {
+  font-size: 0.78rem;
+  color: rgba(148, 163, 184, 0.55);
+  transition: color 0.2s ease;
+}
+
+.footer-press-link:hover {
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
    Meet Our Core Team Section
    ========================================================================== */
 .team-grid {
