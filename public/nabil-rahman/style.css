@@ -6,22 +6,23 @@
    ========================================================================== */
 
 :root {
-  --bg-primary: #faf9f6;
-  --bg-subtle: #f3f1ec;
+  --bg-primary: #f7f4ec;
+  --bg-subtle: #efeae0;
   --bg-surface: #ffffff;
   --bg-surface-hover: #ffffff;
-  --border-subtle: #e6e3dc;
-  --border-strong: #d4d0c7;
+  --border-subtle: #e6dfd1;
+  --border-strong: #d5cab6;
 
-  --text-primary: #141413;
-  --text-secondary: #3f3d39;
-  --text-muted: #6b6760;
+  --text-primary: #1a1815;
+  --text-secondary: #433e36;
+  --text-muted: #70685c;
 
-  --accent: #0f766e;
-  --accent-soft: #ecfdf5;
-  --accent-border: #99f6e4;
-  --ink-btn: #141413;
-  --ink-btn-hover: #292825;
+  --accent: #b45309;
+  --accent-bright: #d97706;
+  --accent-soft: #fef6e7;
+  --accent-border: #f3d299;
+  --ink-btn: #c26706;
+  --ink-btn-hover: #a65504;
 
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -160,7 +161,7 @@ ul {
   right: 0;
   z-index: 1000;
   height: var(--header-height);
-  background-color: rgba(250, 249, 246, 0.86);
+  background-color: rgba(247, 244, 236, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
@@ -168,7 +169,7 @@ ul {
 }
 
 .site-header.scrolled {
-  background-color: rgba(250, 249, 246, 0.96);
+  background-color: rgba(247, 244, 236, 0.96);
   border-bottom-color: var(--border-strong);
 }
 
@@ -218,7 +219,7 @@ ul {
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--text-primary);
+  background: var(--accent-bright);
   border-radius: 2px;
 }
 
@@ -1345,9 +1346,9 @@ ul {
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--accent-bright);
   background-color: var(--bg-surface);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
 }
 
 .form-actions {
