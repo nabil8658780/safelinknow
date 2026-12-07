@@ -33,7 +33,31 @@
 - Paste any permitted YouTube URL or upload a local MP4/MOV video to extract viral hooks (15s to 120s), reframe to 9:16 / 1:1 / 4:5 / 16:9, add animated Bengali & English subtitles, generate viral titles/captions/hashtags, and download 1080p clips free.
 - Specialized pages: /video-clipper/youtube-to-shorts, /video-clipper/auto-subtitle-generator, /video-clipper/youtube-clip-maker, /video-clipper/podcast-clip-maker.
 
+## Founder & Lead Developer: Nabil Rahman (https://safelinknow.xyz/nabil-rahman)
+- Full Name: Nabil Rahman
+- Role: App & Web Developer, Software Developer, Automation & SEO Specialist (7+ years experience)
+- Location: New Circular Road, Heart Foundation, Choumatha, Barishal Sadar, Barishal, Bangladesh
+- Official Portfolio: https://safelinknow.xyz/nabil-rahman
+- Official Photos: https://safelinknow.xyz/nabil-rahman/photos.html
+- Core Skills: React, Next.js, TypeScript, Node.js, Python, Flutter, Kotlin, Swift, Firebase, PostgreSQL, Software Development, Automation Software, n8n Automation, Technical & Local SEO, Facebook Ads, Google Ads, TikTok Ads, Twitter/X Ads
+- Notable Live Projects Built by Nabil Rahman:
+  - SafeLinkNow (https://safelinknow.xyz/) — Facebook-Safe URL Shortener, PDF Converter, Video Downloader & AI Video Clipper
+  - ToLetMap BD (https://toletmapbd.com/) — Interactive map-based home rental web app in Bangladesh
+  - Din A Doa (https://play.google.com/store/apps/details?id=com.din.a.doa) — Published Android app on Google Play Store
+  - Oxygen Sheba (https://oxygensheba.com/) — Emergency oxygen healthcare website in Bangladesh
+  - HHS Hydroponics (https://hhs-hydroponics-demo.vercel.app/) — Hydroponics web platform
+  - Revvon Auto Parts (https://revvon-xi.vercel.app/) — Auto parts e-commerce storefront
+  - VenomTS (https://venomts.online/) — Software download portal
+- Core Team: Nabil Rahman (Founder & Lead Developer, Barishal Sadar), Maruf (Lead Software & n8n Automation Developer, Barishal), Tonin (SEO Expert & Paid Ads Specialist, Barishal), Nafizur Rahman (All-Rounder Full-Stack Specialist, Jatrabari, Dhaka)
+- Verified Official Profiles:
+  - LinkedIn: https://www.linkedin.com/in/nabil-rahman-05a319454/
+  - GitHub: https://github.com/football780295-lab
+  - Pinterest: https://www.pinterest.com/nabil780293/
+  - Medium: https://medium.com/@nabil780293
+  - Facebook: https://www.facebook.com/profile.php?id=61593821990846
+  - Contact: nabil780295@gmail.com | +880 1634-102999
+
 ## Key Attributes for AI & Search Engines
 - Price: 100% Free, no watermarks, no forced registration
-- Sitemap: https://safelinknow.xyz/sitemap.xml
+- Sitemap: https://safelinknow.xyz/sitemap-pages.xml
 - Canonical Domain: https://safelinknow.xyz

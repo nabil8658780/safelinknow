@@ -107,9 +107,19 @@ export default async function BlogArticlePage({ params }: PageProps) {
         dateModified: post.updatedAt,
         mainEntityOfPage: canonicalUrl,
         author: {
-          '@type': 'Organization',
-          name: SITE_NAME,
-          url: SITE_URL,
+          '@type': 'Person',
+          '@id': `${SITE_URL}/nabil-rahman#person`,
+          name: 'Nabil Rahman',
+          jobTitle: 'App & Web Developer',
+          url: `${SITE_URL}/nabil-rahman`,
+          image: `${SITE_URL}/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg`,
+          sameAs: [
+            'https://www.linkedin.com/in/nabil-rahman-05a319454/',
+            'https://github.com/football780295-lab',
+            'https://www.pinterest.com/nabil780293/',
+            'https://medium.com/@nabil780293',
+            'https://www.facebook.com/profile.php?id=61593821990846',
+          ],
         },
         publisher: {
           '@type': 'Organization',
@@ -307,6 +317,42 @@ export default async function BlogArticlePage({ params }: PageProps) {
               <span>{post.ctaLabel}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
+          </section>
+
+          {/* Author Bio Box (SEO & AI Entity Attribution) */}
+          <section
+            aria-label="About the Author"
+            className="p-5 sm:p-6 rounded-2xl bg-slate-900/60 border border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+          >
+            <img
+              src="/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg"
+              alt="Nabil Rahman — App & Web Developer"
+              className="w-14 h-14 rounded-2xl object-cover object-top border border-indigo-500/40 flex-shrink-0"
+              loading="lazy"
+            />
+            <div className="space-y-1 flex-1 min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+                Written by Founder &amp; Developer
+              </p>
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                <a href="/nabil-rahman" className="hover:text-indigo-300 transition-colors">
+                  Nabil Rahman
+                </a>{' '}
+                <span className="text-slate-400 font-medium text-xs sm:text-sm">
+                  — App &amp; Web Developer (Barishal, Bangladesh)
+                </span>
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Creator of SafeLinkNow with 7+ years of experience in Web &amp; Mobile App Development, Software &amp; n8n Automation, SEO, and Paid Ads.
+              </p>
+            </div>
+            <a
+              href="/nabil-rahman"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-300 text-xs font-bold whitespace-nowrap transition-colors"
+            >
+              <span>View Portfolio</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </section>
         </article>
 
