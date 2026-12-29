@@ -138,6 +138,9 @@ const structuredData = {
       sameAs: [
         'https://www.linkedin.com/in/nabil-rahman-05a319454/',
         'https://github.com/football780295-lab',
+        'https://www.instagram.com/nabil_rahman4/',
+        'https://www.youtube.com/@Nabil_Rahman4',
+        'https://www.behance.net/nabilrahman25',
         'https://www.pinterest.com/nabil780293/',
         'https://medium.com/@nabil780293',
         'https://www.facebook.com/profile.php?id=61593821990846',

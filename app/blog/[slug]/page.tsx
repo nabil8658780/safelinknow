@@ -6,7 +6,11 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import AuthControl from '@/components/AuthControl';
 import UpcomingToolsMenu from '@/components/UpcomingToolsMenu';
 import SocialLinks from '@/components/SocialLinks';
-import { BLOG_POSTS, getBlogPostBySlug } from '@/lib/blog';
+import {
+  getAllPublishedBlogPostsAsync,
+  getPublishedBlogPostBySlugAsync,
+} from '@/lib/autoBlogDb';
+import { getPublishedBlogPosts } from '@/lib/blog';
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from '@/lib/seo';
 import {
   ArrowLeft,
@@ -21,20 +25,28 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
+export const revalidate = 900;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
+  return getPublishedBlogPosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublishedBlogPostBySlugAsync(slug);
   if (!post) {
     return { title: 'Guide Not Found' };
   }
 
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
+  const ogImageUrl = post.featuredImage
+    ? post.featuredImage.url.startsWith('http')
+      ? post.featuredImage.url
+      : `${SITE_URL}${post.featuredImage.url}`
+    : post.category === 'Developer Portfolio'
+      ? `${SITE_URL}/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg`
+      : undefined;
 
   return {
     title: post.metaTitle,
@@ -51,25 +63,53 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: SITE_NAME,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
+      ...(ogImageUrl
+        ? {
+            images: [
+              {
+                url: ogImageUrl,
+                alt:
+                  post.featuredImage?.alt ||
+                  'Nabil Rahman — App & Web Developer in Barishal, Bangladesh',
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: post.metaTitle,
       description: post.description,
+      ...(ogImageUrl ? { images: [ogImageUrl] } : {}),
     },
   };
 }
 
 export default async function BlogArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublishedBlogPostBySlugAsync(slug);
 
   if (!post) {
     notFound();
   }
 
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
-  const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 4);
+  const publishedPosts = await getAllPublishedBlogPostsAsync();
+  const relatedPosts = [
+    ...publishedPosts.filter((p) => p.slug !== post.slug && p.category === post.category),
+    ...publishedPosts.filter((p) => p.slug !== post.slug && p.category !== post.category),
+  ].slice(0, 4);
+
+  const isPortfolioPost = post.category === 'Developer Portfolio';
+  const isNativeAnchorCta =
+    post.ctaHref.startsWith('/nabil-rahman') || post.ctaHref.startsWith('http');
+  const articleImageUrl = post.featuredImage
+    ? post.featuredImage.url.startsWith('http')
+      ? post.featuredImage.url
+      : `${SITE_URL}${post.featuredImage.url}`
+    : isPortfolioPost
+      ? `${SITE_URL}/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg`
+      : undefined;
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -103,9 +143,18 @@ export default async function BlogArticlePage({ params }: PageProps) {
         '@id': `${canonicalUrl}#article`,
         headline: post.title,
         description: post.description,
+        keywords: post.keywords.join(', '),
         datePublished: post.publishedAt,
         dateModified: post.updatedAt,
         mainEntityOfPage: canonicalUrl,
+        ...(articleImageUrl ? { image: [articleImageUrl] } : {}),
+        ...(isPortfolioPost
+          ? {
+              about: {
+                '@id': `${SITE_URL}/nabil-rahman#person`,
+              },
+            }
+          : {}),
         author: {
           '@type': 'Person',
           '@id': `${SITE_URL}/nabil-rahman#person`,
@@ -116,6 +165,9 @@ export default async function BlogArticlePage({ params }: PageProps) {
           sameAs: [
             'https://www.linkedin.com/in/nabil-rahman-05a319454/',
             'https://github.com/football780295-lab',
+            'https://www.instagram.com/nabil_rahman4/',
+            'https://www.youtube.com/@Nabil_Rahman4',
+            'https://www.behance.net/nabilrahman25',
             'https://www.pinterest.com/nabil780293/',
             'https://medium.com/@nabil780293',
             'https://www.facebook.com/profile.php?id=61593821990846',
@@ -220,16 +272,63 @@ export default async function BlogArticlePage({ params }: PageProps) {
               {post.description}
             </p>
 
-            <div className="pt-2">
-              <Link
-                href={post.ctaHref}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/20 transition-all"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>{post.ctaLabel}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              {isNativeAnchorCta ? (
+                <a
+                  href={post.ctaHref}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/20 transition-all"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>{post.ctaLabel}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              ) : (
+                <Link
+                  href={post.ctaHref}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/20 transition-all"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>{post.ctaLabel}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
+              {isPortfolioPost && (
+                <a
+                  href="https://wa.me/8801634102999"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs sm:text-sm font-bold transition-all"
+                >
+                  <span>WhatsApp Nabil (+880 1634-102999)</span>
+                </a>
+              )}
             </div>
+
+            {post.featuredImage && (
+              <figure className="pt-3">
+                <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-950/60 flex flex-col sm:flex-row items-center gap-4 p-4">
+                  <img
+                    src={post.featuredImage.url}
+                    alt={post.featuredImage.alt}
+                    className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover object-top border border-indigo-500/30 flex-shrink-0"
+                    loading="eager"
+                  />
+                  <figcaption className="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-1">
+                    <p className="font-bold text-white">{post.featuredImage.alt}</p>
+                    {post.featuredImage.caption && (
+                      <p className="text-slate-400 text-xs">{post.featuredImage.caption}</p>
+                    )}
+                    <a
+                      href="/nabil-rahman"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300 pt-0.5"
+                    >
+                      <span>Explore Official Portfolio (safelinknow.xyz/nabil-rahman)</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  </figcaption>
+                </div>
+              </figure>
+            )}
           </header>
 
           {/* Step-by-Step HowTo Section */}
@@ -304,19 +403,33 @@ export default async function BlogArticlePage({ params }: PageProps) {
           <section className="bg-gradient-to-r from-indigo-950/80 via-slate-900 to-emerald-950/60 border border-indigo-500/30 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="text-base sm:text-xl font-bold text-white">
-                Ready to try it right now for free?
+                {isPortfolioPost
+                  ? 'Need a fast web app, mobile app, automation, or SEO system?'
+                  : 'Ready to try it right now for free?'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300">
-                100% free online on SafeLinkNow — no watermarks or forced sign-ups.
+                {isPortfolioPost
+                  ? 'Work directly with Nabil Rahman (Barishal Sadar & Dhaka, Bangladesh) — 7+ years experience & 10+ live platforms.'
+                  : '100% free online on SafeLinkNow — no watermarks or forced sign-ups.'}
               </p>
             </div>
-            <Link
-              href={post.ctaHref}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors"
-            >
-              <span>{post.ctaLabel}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {isNativeAnchorCta ? (
+              <a
+                href={post.ctaHref}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors"
+              >
+                <span>{post.ctaLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            ) : (
+              <Link
+                href={post.ctaHref}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors"
+              >
+                <span>{post.ctaLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
           </section>
 
           {/* Author Bio Box (SEO & AI Entity Attribution) */}

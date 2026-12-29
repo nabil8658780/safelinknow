@@ -19,7 +19,7 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, #020617 0%, #0f172a 55%, #1e1b4b 100%)',
+          background: 'linear-gradient(135deg, #020617 0%, #0f172a 55%, #0c2a33 100%)',
           padding: '64px',
           color: '#f8fafc',
           fontFamily: 'system-ui, -apple-system, sans-serif',
@@ -32,22 +32,22 @@ export default function OpenGraphImage() {
             gap: '18px',
           }}
         >
-          <div
-            style={{
-              width: '60px',
-              height: '60px',
-              borderRadius: '16px',
-              background: 'linear-gradient(135deg, #6366f1 0%, #9333ea 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '30px',
-              fontWeight: 800,
-              color: '#ffffff',
-            }}
-          >
-            S
-          </div>
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="og-bg" x1="6" y1="4" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#0EA5E9" />
+                <stop offset="55%" stopColor="#14B8A6" />
+                <stop offset="100%" stopColor="#10B981" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#og-bg)" />
+            <g transform="rotate(-45 32 32)" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="24.5" width="27" height="15" rx="7.5" />
+              <rect x="28" y="24.5" width="27" height="15" rx="7.5" />
+            </g>
+            <circle cx="50" cy="14" r="6.5" fill="#FFFFFF" />
+            <path d="M46.8 14.2L49 16.4L53.2 11.8" stroke="#10B981" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <div style={{ fontSize: '36px', fontWeight: 800, letterSpacing: '-0.02em' }}>
             {SITE_NAME}
           </div>

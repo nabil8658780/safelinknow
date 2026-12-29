@@ -5,9 +5,11 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import AuthControl from '@/components/AuthControl';
 import UpcomingToolsMenu from '@/components/UpcomingToolsMenu';
 import SocialLinks from '@/components/SocialLinks';
-import { BLOG_POSTS } from '@/lib/blog';
+import { getAllPublishedBlogPostsAsync } from '@/lib/autoBlogDb';
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from '@/lib/seo';
-import { ArrowRight, BookOpen, Clock, ChevronRight, FileText, Link2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, ChevronRight, FileText, Link2, UserCheck } from 'lucide-react';
+
+export const revalidate = 900;
 
 export const metadata: Metadata = {
   title: 'SEO Guides, Link Security & Free PDF Tutorials',
@@ -33,7 +35,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogIndexPage() {
+export default async function BlogIndexPage() {
+  const publishedPosts = await getAllPublishedBlogPostsAsync();
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -64,7 +68,7 @@ export default function BlogIndexPage() {
           'Actionable guides on social-safe short links, anti-bypass gateways, dynamic QR codes, and free online PDF conversion.',
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: BLOG_POSTS.map((post, idx) => ({
+          itemListElement: publishedPosts.map((post, idx) => ({
             '@type': 'ListItem',
             position: idx + 1,
             url: `${SITE_URL}/blog/${post.slug}`,
@@ -111,7 +115,7 @@ export default function BlogIndexPage() {
         <section className="bg-slate-900/50 border border-slate-800/80 rounded-3xl p-6 sm:p-9 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>SafeLinkNow Knowledge Hub</span>
+            <span>SafeLinkNow Knowledge Hub &bull; {publishedPosts.length} Guides</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Link Protection, QR Growth &amp; Free PDF Guides
@@ -134,12 +138,19 @@ export default function BlogIndexPage() {
               <FileText className="w-3.5 h-3.5" />
               <span>Explore All 7 PDF Tools</span>
             </Link>
+            <a
+              href="/nabil-rahman"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold transition-colors"
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              <span>Nabil Rahman Portfolio</span>
+            </a>
           </div>
         </section>
 
         {/* Articles Grid */}
         <section aria-label="All Guides" className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          {BLOG_POSTS.map((post) => (
+          {publishedPosts.map((post) => (
             <article
               key={post.slug}
               className="group bg-slate-900/45 hover:bg-slate-900/80 border border-slate-800/80 hover:border-indigo-500/45 rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all"
@@ -158,6 +169,22 @@ export default function BlogIndexPage() {
                 <h2 className="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition-colors leading-snug">
                   <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                 </h2>
+
+                {post.featuredImage && (
+                  <Link href={`/blog/${post.slug}`} className="block pt-1">
+                    <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                      <img
+                        src={post.featuredImage.url}
+                        alt={post.featuredImage.alt}
+                        className="w-12 h-12 rounded-lg object-cover object-top flex-shrink-0"
+                        loading="lazy"
+                      />
+                      <span className="text-[11px] text-slate-400 line-clamp-2">
+                        {post.featuredImage.alt}
+                      </span>
+                    </div>
+                  </Link>
+                )}
 
                 <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
                   {post.description}

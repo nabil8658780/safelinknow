@@ -2,7 +2,7 @@
  * Nabil Rahman Portfolio — Lightweight Production Interactions
  */
 const SITE_URL = "https://safelinknow.xyz/nabil-rahman";
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORMSPREE_ID";
+const CONTACT_API_ENDPOINT = "/api/portfolio-contact";
 const CONTACT_EMAIL = "nabil780295@gmail.com";
 
 (function initPortfolio() {
@@ -176,34 +176,26 @@ const CONTACT_EMAIL = "nabil780295@gmail.com";
         return;
       }
 
-      if (FORMSPREE_ENDPOINT.includes("YOUR_FORMSPREE_ID")) {
-        const subject = encodeURIComponent(`Portfolio Inquiry from ${nameVal}`);
-        const body = encodeURIComponent(`Name: ${nameVal}\nEmail: ${emailVal}\nSource: ${SITE_URL}\n\n${messageVal}`);
-        formStatus.textContent = "Opening your email client to send the message...";
-        formStatus.className = "form-status is-success";
-        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-        return;
-      }
-
       if (submitBtn) submitBtn.setAttribute("disabled", "true");
       formStatus.textContent = "Sending your message...";
       formStatus.className = "form-status";
 
       try {
-        const response = await fetch(FORMSPREE_ENDPOINT, {
+        const response = await fetch(CONTACT_API_ENDPOINT, {
           method: "POST",
           headers: { Accept: "application/json", "Content-Type": "application/json" },
           body: JSON.stringify({ name: nameVal, email: emailVal, message: messageVal, source: SITE_URL }),
         });
-        if (response.ok) {
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.ok) {
           contactForm.reset();
-          formStatus.textContent = "Thank you! Your message has been sent to Nabil Rahman.";
+          formStatus.textContent = "Thank you! Your message has been sent directly to Nabil Rahman.";
           formStatus.className = "form-status is-success";
         } else {
-          throw new Error("Submission failed");
+          throw new Error(data.error || "Submission failed");
         }
       } catch (_err) {
-        formStatus.textContent = "Could not submit via form right now. Please use the direct email link.";
+        formStatus.textContent = "Could not send right now. Please use the direct email or WhatsApp link.";
         formStatus.className = "form-status is-error";
       } finally {
         if (submitBtn) submitBtn.removeAttribute("disabled");

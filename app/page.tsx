@@ -4,8 +4,10 @@ import HomeGateway from '@/components/HomeGateway';
 import { PDF_TOOLS_SEO_DIRECTORY } from '@/lib/pdf/seoContent';
 import { VIDEO_PLATFORM_PAGES } from '@/lib/videoSeoPages';
 import { CLIPPER_SEO_PAGES } from '@/lib/clipperSeoPages';
-import { BLOG_POSTS } from '@/lib/blog';
+import { getAllPublishedBlogPostsAsync } from '@/lib/autoBlogDb';
 import { HOME_FAQS, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
+
+export const revalidate = 900;
 
 export const metadata: Metadata = {
   title: {
@@ -62,8 +64,9 @@ const homeHowToSchema = {
   ],
 };
 
-export default function HomePage() {
-  const featuredGuides = BLOG_POSTS.slice(0, 6);
+export default async function HomePage() {
+  const publishedPosts = await getAllPublishedBlogPostsAsync();
+  const featuredGuides = publishedPosts.slice(0, 6);
 
   return (
     <HomeGateway>

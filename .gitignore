@@ -40,3 +40,5 @@ next-env.d.ts
 downloder2/
 youtube/
 nabil protfolio/
+.agents/
+*.zip

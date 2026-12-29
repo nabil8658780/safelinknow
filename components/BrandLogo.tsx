@@ -13,7 +13,7 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Custom SafeLink vector shield-and-link brand logo.
+ * SafeLinkNow brand logo: interlocked chain links with a verified check badge.
  */
 export default function BrandLogo({
   size = 'md',
@@ -23,26 +23,43 @@ export default function BrandLogo({
   return (
     <div className="inline-flex items-center gap-1.5 sm:gap-2.5 min-w-0">
       <div
-        className={`${SIZE_CLASSES[size]} rounded-xl sm:rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 p-1.5 flex items-center justify-center shadow-lg shadow-indigo-600/30 ring-1 ring-white/15 flex-shrink-0`}
+        className={`${SIZE_CLASSES[size]} flex-shrink-0 rounded-xl sm:rounded-2xl shadow-lg shadow-teal-500/30 ring-1 ring-white/15 overflow-hidden`}
       >
         <svg
           viewBox="0 0 64 64"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full"
+          className="w-full h-full block"
           aria-hidden="true"
         >
-          <path
-            d="M32 8L14 16V30.5C14 42.2 21.7 52.8 32 56C42.3 52.8 50 42.2 50 30.5V16L32 8Z"
+          <defs>
+            <linearGradient id="sl-bg" x1="6" y1="4" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0EA5E9" />
+              <stop offset="55%" stopColor="#14B8A6" />
+              <stop offset="100%" stopColor="#10B981" />
+            </linearGradient>
+            <linearGradient id="sl-shine" x1="32" y1="0" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" fill="url(#sl-bg)" />
+          <rect width="64" height="34" fill="url(#sl-shine)" />
+          <g
+            transform="rotate(-45 32 32)"
             stroke="#FFFFFF"
-            strokeWidth="4"
+            strokeWidth="5"
+            strokeLinecap="round"
             strokeLinejoin="round"
-            fill="rgba(255,255,255,0.12)"
-          />
+          >
+            <rect x="9" y="24.5" width="27" height="15" rx="7.5" />
+            <rect x="28" y="24.5" width="27" height="15" rx="7.5" />
+          </g>
+          <circle cx="50" cy="14" r="6.5" fill="#FFFFFF" />
           <path
-            d="M27 37L37 27M24.5 31L22 33.5C20 35.5 20 38.7 22 40.7C24 42.7 27.2 42.7 29.2 40.7L31.7 38.2M39.5 33L42 30.5C44 28.5 44 25.3 42 23.3C40 21.3 36.8 21.3 34.8 23.3L32.3 25.8"
-            stroke="#34D399"
-            strokeWidth="3.6"
+            d="M46.8 14.2L49 16.4L53.2 11.8"
+            stroke="#10B981"
+            strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -52,7 +69,8 @@ export default function BrandLogo({
       {showWordmark && (
         <div className="flex flex-col text-left min-w-0">
           <span className="font-extrabold text-sm sm:text-lg tracking-tight text-white leading-none truncate">
-            Safe<span className="text-indigo-400">Link</span><span className="text-emerald-400">Now</span>
+            Safe<span className="text-sky-400">Link</span>
+            <span className="text-emerald-400">Now</span>
           </span>
           {subtitle && (
             <span className="hidden sm:block text-[10px] font-medium uppercase tracking-wider text-slate-400 mt-0.5 truncate">
@@ -64,4 +82,3 @@ export default function BrandLogo({
     </div>
   );
 }
-

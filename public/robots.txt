@@ -16,6 +16,10 @@ Disallow: /api/
 Disallow: /go
 Disallow: /s/
 
+User-agent: Googlebot-Image
+Allow: /
+
 Sitemap: https://safelinknow.xyz/sitemap-index.xml
 Sitemap: https://safelinknow.xyz/sitemap-pages.xml
+Sitemap: https://safelinknow.xyz/sitemap-images.xml
 Sitemap: https://safelinknow.xyz/sitemap.xml
