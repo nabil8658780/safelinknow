@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { SITE_NAME, SITE_DESCRIPTION } from '@/lib/seo';
 
 export const runtime = 'edge';
-export const alt = 'SafeLinkNow — Facebook-Safe Short Links, PDF Converter & Video Downloader';
+export const alt = 'SafeLinkNow — Free URL Shortener';
 export const size = {
   width: 1200,
   height: 630,
@@ -63,13 +63,13 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            Anti-Bypass Verified Gateway
+            Free, no signup
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '960px' }}>
           <div style={{ fontSize: '60px', fontWeight: 800, lineHeight: 1.12, letterSpacing: '-0.03em' }}>
-            One Permanent Short Link, Protected &amp; Updatable Anytime
+            Short Links That Open Instantly
           </div>
           <div style={{ fontSize: '26px', color: '#cbd5e1', lineHeight: 1.4 }}>
             {SITE_DESCRIPTION}
@@ -85,9 +85,9 @@ export default function OpenGraphImage() {
             fontWeight: 600,
           }}
         >
-          <span>• Permanent /go URL</span>
+          <span>• Direct Redirects</span>
           <span>• QR Code &amp; Live Clicks</span>
-          <span>• 5s Smart Verification Gate</span>
+          <span>• No Account Needed</span>
         </div>
       </div>
     ),

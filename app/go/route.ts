@@ -1,27 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLatestLink } from '@/lib/db';
-import { SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
+/** /go always leads to the most recently created link. */
 export async function GET(req: NextRequest) {
-  const latestLink = await getLatestLink();
-  const origin = req.nextUrl.origin || SITE_URL;
+  const latest = await getLatestLink();
+  const target = new URL(latest ? `/s/${latest.slug}` : '/', req.nextUrl.origin);
+  if (latest) target.search = req.nextUrl.search;
 
-  if (latestLink && latestLink.slug && latestLink.slug !== 'go') {
-    return NextResponse.redirect(`${origin}/s/${latestLink.slug}`, {
-      status: 302,
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-      },
-    });
-  }
-
-  // Fallback to home if no unique link exists yet
-  return NextResponse.redirect(`${origin}/`, {
+  return NextResponse.redirect(target, {
     status: 302,
-    headers: {
-      'Cache-Control': 'no-store, no-cache, must-revalidate',
-    },
+    headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' },
   });
 }

@@ -1,4 +1,4 @@
--- Antigravity Gravity Database Migration
+-- SafeLinkNow database schema
 -- Run this in your Supabase SQL Editor
 
 -- 1. Enable UUID Extension

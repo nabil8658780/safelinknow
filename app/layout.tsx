@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Hind_Siliguri } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import VisitTracker from '@/components/VisitTracker';
-import SupportChatWidget from '@/components/SupportChatWidget';
 import PwaInstallPrompt from '@/components/PwaInstallPrompt';
 import {
   HOME_FAQS,
@@ -101,9 +99,6 @@ const structuredData = {
       name: SITE_NAME,
       alternateName: ['safelinknow', 'safelinknow.xyz', 'SafeLink Now'],
       url: SITE_URL,
-      founder: {
-        '@id': `${SITE_URL}/nabil-rahman#person`,
-      },
       logo: {
         '@type': 'ImageObject',
         url: `${SITE_URL}/icon-512x512.png`,
@@ -116,34 +111,6 @@ const structuredData = {
         SOCIAL_LINKS.twitter,
         SOCIAL_LINKS.reddit,
         SOCIAL_LINKS.pinterest,
-      ],
-    },
-    {
-      '@type': 'Person',
-      '@id': `${SITE_URL}/nabil-rahman#person`,
-      name: 'Nabil Rahman',
-      alternateName: ['Nabil Rahman App And Web Developer', 'Nabil Rahman Barishal'],
-      jobTitle: 'App & Web Developer',
-      description:
-        'Nabil Rahman is an App and Web Developer from Barishal Sadar, Bangladesh, founder of SafeLinkNow, building web apps, Android/iOS apps, n8n automation, SEO, and paid ad campaigns.',
-      url: `${SITE_URL}/nabil-rahman`,
-      image: `${SITE_URL}/nabil-rahman/images/nabil-rahman-developer-dhaka.jpg`,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'New Circular Road, Heart Foundation, Choumatha',
-        addressLocality: 'Barishal Sadar',
-        addressRegion: 'Barishal',
-        addressCountry: 'Bangladesh',
-      },
-      sameAs: [
-        'https://www.linkedin.com/in/nabil-rahman-05a319454/',
-        'https://github.com/football780295-lab',
-        'https://www.instagram.com/nabil_rahman4/',
-        'https://www.youtube.com/@Nabil_Rahman4',
-        'https://www.behance.net/nabilrahman25',
-        'https://www.pinterest.com/nabil780293/',
-        'https://medium.com/@nabil780293',
-        'https://www.facebook.com/profile.php?id=61593821990846',
       ],
     },
     {
@@ -223,10 +190,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <VisitTracker />
           {children}
           <PwaInstallPrompt />
-          <SupportChatWidget />
         </ThemeProvider>
       </body>
     </html>

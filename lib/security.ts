@@ -1,10 +1,6 @@
 import crypto from 'crypto';
 
-// Strict crawler User-Agents for Facebook link-ban prevention & social scrapers
-export const SOCIAL_CRAWLER_REGEX =
-  /facebookexternalhit|Facebot|facebookcatalog|Twitterbot|TelegramBot|Googlebot/i;
-
-// Broader bot regex for general scraper filtering
+// Known bots, used only to keep them out of click counts
 export const ALL_BOT_REGEX =
   /facebookexternalhit|Facebot|facebookcatalog|Twitterbot|TelegramBot|Googlebot|meta-externalagent|meta-externalfetcher|LinkedInBot|WhatsApp|Discordbot|Slackbot|Pinterestbot|bingbot|Applebot|Baiduspider|YandexBot|DuckDuckBot|SemrushBot|AhrefsBot|HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|WebDriver|curl\/|wget\/|python-requests|python-urllib|Go-http-client|Java\/|okhttp|axios\/|node-fetch|undici|libwww-perl|Scrapy/i;
 
@@ -140,26 +136,10 @@ export function isSafeRedirectUrl(targetUrl: string): boolean {
   return validateDestinationUrl(targetUrl).valid;
 }
 
-/**
- * Checks if the request is from a social crawler (Facebook, Twitter, Telegram, Googlebot)
- */
-export function isSocialCrawler(userAgent: string | null | undefined): boolean {
-  const ua = (userAgent || '').trim();
-  if (!ua) return false;
-  return SOCIAL_CRAWLER_REGEX.test(ua);
-}
-
 export function isCrawlerOrBot(userAgent: string | null | undefined): boolean {
   const ua = (userAgent || '').trim();
   if (!ua || ua.length < 12) return true;
   return ALL_BOT_REGEX.test(ua);
-}
-
-export function detectDeviceType(userAgent: string | null | undefined): 'Mobile' | 'Desktop' {
-  const ua = userAgent || '';
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)
-    ? 'Mobile'
-    : 'Desktop';
 }
 
 /**

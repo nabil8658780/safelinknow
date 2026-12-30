@@ -38,7 +38,7 @@ export default function QrCodeModal({ url, slug, isOpen, onClose }: QrCodeModalP
         ctx.drawImage(img, 64, 64, 896, 896);
         const pngFile = canvas.toDataURL('image/png');
         const downloadLink = document.createElement('a');
-        downloadLink.download = `ntgravity-${slug}-qr.png`;
+        downloadLink.download = `safelinknow-${slug}-qr.png`;
         downloadLink.href = pngFile;
         downloadLink.click();
       }

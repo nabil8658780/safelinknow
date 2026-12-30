@@ -13,7 +13,8 @@ export interface BrowserSavedLink {
   clicks: number;
   created_at: string;
   updated_at?: string;
-  anti_bypass?: boolean;
+  /** Show the 5-second countdown page before redirecting. Off by default. */
+  gate?: boolean;
 }
 
 export interface HistoryLinkItem {
@@ -25,7 +26,11 @@ export interface HistoryLinkItem {
   clicks: number;
   created_at: string;
   updated_at?: string;
-  anti_bypass?: boolean;
+  gate?: boolean;
+  /** Secret that allows changing the destination. Missing for links made before editing existed. */
+  edit_key?: string;
+  /** share.google link the owner made for this short link. */
+  google_url?: string;
 }
 
 const PERMANENT_LINK_KEY = 'safelink_permanent_link_v1';
@@ -79,7 +84,7 @@ export function loadPermanentLink(): BrowserSavedLink | null {
       clicks: Number(parsed.clicks) || 0,
       created_at: parsed.created_at || new Date().toISOString(),
       updated_at: parsed.updated_at,
-      anti_bypass: parsed.anti_bypass !== false,
+      gate: parsed.gate === true,
     };
   } catch {
     return null;
@@ -118,7 +123,7 @@ export function loadLinkHistory(): HistoryLinkItem[] {
           original_url: currentPerm.original_url,
           clicks: currentPerm.clicks,
           created_at: currentPerm.created_at,
-          anti_bypass: currentPerm.anti_bypass !== false,
+          gate: currentPerm.gate === true,
         };
         saveLinkHistory([initial]);
         return [initial];
@@ -144,7 +149,9 @@ export function loadLinkHistory(): HistoryLinkItem[] {
         clicks: Number(item.clicks) || 0,
         created_at: item.created_at || new Date().toISOString(),
         updated_at: item.updated_at,
-        anti_bypass: item.anti_bypass !== false,
+        gate: item.gate === true,
+        edit_key: typeof item.edit_key === 'string' ? item.edit_key : undefined,
+        google_url: typeof item.google_url === 'string' ? item.google_url : undefined,
       };
     });
   } catch {
@@ -173,7 +180,8 @@ export function addLinkToHistory(link: {
   original_url: string;
   clicks?: number;
   created_at?: string;
-  anti_bypass?: boolean;
+  gate?: boolean;
+  edit_key?: string;
 }): HistoryLinkItem[] {
   const currentHistory = loadLinkHistory();
   const nextSerial = currentHistory.length + 1;
@@ -188,7 +196,8 @@ export function addLinkToHistory(link: {
     clicks: Number(link.clicks) || 0,
     created_at: link.created_at || now,
     updated_at: now,
-    anti_bypass: link.anti_bypass !== false,
+    gate: link.gate === true,
+    edit_key: link.edit_key,
   };
 
   // Prepend to show the most recent link at the top
@@ -197,14 +206,38 @@ export function addLinkToHistory(link: {
   return updated;
 }
 
+/** Records a new destination that the server has already saved. */
+export function updateHistoryLinkDestination(
+  slug: string,
+  originalUrl: string,
+  updatedAt?: string
+): void {
+  saveLinkHistory(
+    loadLinkHistory().map((item) =>
+      item.slug === slug ? { ...item, original_url: originalUrl, updated_at: updatedAt } : item
+    )
+  );
+  const latest = loadPermanentLink();
+  if (latest?.slug === slug) savePermanentLink({ ...latest, original_url: originalUrl });
+}
+
+/** Saves or removes the share.google link of a short link. */
+export function setHistoryGoogleLink(slug: string, googleUrl?: string): HistoryLinkItem[] {
+  const updated = loadLinkHistory().map((item) =>
+    item.slug === slug ? { ...item, google_url: googleUrl } : item
+  );
+  saveLinkHistory(updated);
+  return updated;
+}
+
 /**
- * Updates 5-second anti-bypass setting for an individual history link item.
+ * Updates 5-second countdown setting for an individual history link item.
  */
-export function updateHistoryLinkAntiBypass(id: string, antiBypass: boolean): HistoryLinkItem[] {
+export function updateHistoryLinkGate(id: string, gate: boolean): HistoryLinkItem[] {
   const current = loadLinkHistory();
   const updated = current.map((item) => {
     if (item.id === id) {
-      return { ...item, anti_bypass: antiBypass };
+      return { ...item, gate };
     }
     return item;
   });
@@ -213,33 +246,31 @@ export function updateHistoryLinkAntiBypass(id: string, antiBypass: boolean): Hi
 }
 
 /**
- * Toggles 5-second anti-bypass setting for all shortened history links at once.
+ * Toggles 5-second countdown setting for all shortened history links at once.
  */
-export function toggleAllHistoryLinksAntiBypass(antiBypass: boolean): HistoryLinkItem[] {
+export function setAllHistoryLinksGate(gate: boolean): HistoryLinkItem[] {
   const current = loadLinkHistory();
-  const updated = current.map((item) => ({ ...item, anti_bypass: antiBypass }));
+  const updated = current.map((item) => ({ ...item, gate }));
   saveLinkHistory(updated);
   return updated;
 }
 
 /**
- * Helper to build both direct/gated raw URL and Google search.app anti-ban URL.
+ * Builds the share URL: the short link, wrapped in Google's search.app link.
+ * Uses /fdl, a plain 302, so crawlers can reach the real page. The root path redirects with JavaScript only.
+ * With a saved share.google link, search.app wraps that instead. The countdown needs `?gate=1` on the
+ * short link itself, so gated links skip it.
  */
-export function getLinkFormattedUrl(
-  item: { short_url?: string; slug?: string; anti_bypass?: boolean },
+export function getShareUrl(
+  item: { short_url?: string; slug?: string; gate?: boolean; google_url?: string },
   origin = ''
-): { rawUrl: string; searchAppUrl: string } {
-  const isAntiBypass = item.anti_bypass !== false;
-  const baseShort =
-    item.short_url ||
-    (item.slug === PERMANENT_SLUG ? `${origin}/${PERMANENT_SLUG}` : `${origin}/s/${item.slug || PERMANENT_SLUG}`);
-  const rawUrl = isAntiBypass
-    ? baseShort
-    : baseShort.includes('?')
-      ? `${baseShort}&direct=1`
-      : `${baseShort}?direct=1`;
-  const searchAppUrl = `https://search.app/?link=${rawUrl}`;
-  return { rawUrl, searchAppUrl };
+): string {
+  if (item.google_url && !item.gate) return `https://search.app/fdl?link=${item.google_url}`;
+
+  const slug = item.slug || PERMANENT_SLUG;
+  const path = slug === PERMANENT_SLUG ? `/${PERMANENT_SLUG}` : `/s/${slug}`;
+  const shortUrl = item.short_url || `${origin}${path}`;
+  return `https://search.app/fdl?link=${shortUrl}${item.gate ? '?gate=1' : ''}`;
 }
 
 /**
@@ -297,28 +328,4 @@ export function mergePermanentLinkClicks(
   }
 
   return next;
-}
-
-/**
- * Clears the history list from browser localStorage.
- */
-export function clearLinkHistory(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(HISTORY_LINKS_KEY);
-  } catch {
-    // ignore
-  }
-}
-
-/**
- * Clears the permanent link from browser localStorage.
- */
-export function clearPermanentLink(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(PERMANENT_LINK_KEY);
-  } catch {
-    // ignore
-  }
 }
