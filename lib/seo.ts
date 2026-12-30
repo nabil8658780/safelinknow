@@ -13,28 +13,19 @@ export const SOCIAL_LINKS = {
 
 export const SITE_NAME = 'SafeLinkNow';
 export const SITE_TITLE =
-  'SafeLinkNow — Facebook-Safe URL Shortener, 5s Smart Gate & Editable Short Links';
+  'SafeLinkNow — Free URL Shortener with QR Codes & Click Counts';
 export const SITE_DESCRIPTION =
-  'SafeLinkNow is a free Facebook-safe URL shortener, anti-bypass 5s smart gate generator, online PDF converter, and social video downloader. Create permanent short links that work on Facebook & Messenger without getting blocked.';
+  'SafeLinkNow is a free URL shortener. Short links go straight to your page, with QR codes and live click counts. No signup needed.';
 
 export const SEO_KEYWORDS = [
   'safelinknow',
   'safelinknow.xyz',
-  'facebook safe url shortener',
-  'facebook safe short links',
-  'short links that work on facebook',
-  'facebook friendly url shortener',
-  'anti bypass url shortener',
-  'smart gate url shortener',
-  'permanent short link with editable destination',
-  'facebook safe short link generator',
-  'short link for facebook without getting blocked',
-  '5 second smart gate shortener',
-  'url shortener with countdown gate',
-  'safe short links for facebook messenger',
-  'facebook bio safe short link',
-  'permanent short url that can be updated',
-  'anti bot url shortener for facebook',
+  'url shortener',
+  'free url shortener',
+  'short link generator',
+  'short link without signup',
+  'short link with qr code',
+  'short link click counter',
 ];
 
 export interface SeoFaqItem {
@@ -44,23 +35,28 @@ export interface SeoFaqItem {
 
 export const HOME_FAQS: SeoFaqItem[] = [
   {
-    question: 'Why is SafeLinkNow a Facebook-safe URL shortener?',
+    question: 'What happens when someone opens my short link?',
     answer:
-      'SafeLinkNow generates clean /s/code short links with verified OpenGraph previews and bot filtering, giving you Facebook-safe short links that work on Facebook posts, Messenger, comments, and bios without getting blocked.',
+      'They go straight to your page. You can turn on a 5-second countdown page for a link, but it is off by default.',
   },
   {
-    question: 'How does the 5-second smart gate anti-bypass URL shortener work?',
+    question: 'What do social media crawlers see?',
     answer:
-      'Destination URLs stay hidden from scraper bots until visitors pass a 5-second smart countdown gate verified by a cryptographic HMAC token—or you can toggle 0-second instant redirect anytime.',
+      'The same thing as every visitor. The short link redirects to your page, so a crawler that follows it reads the title and image from your page.',
   },
   {
-    question: 'How do I create a permanent short link with an editable destination?',
+    question: 'Can I change where a short link leads?',
     answer:
-      'SafeLinkNow provides a permanent short URL (/go) whose target destination can be updated anytime without breaking previously shared links or printed QR codes.',
+      'Yes. Open the link in your history, in the same browser you created it with, and enter a new destination. The short link and its QR code stay the same.',
   },
   {
-    question: 'Can I create safe short links for Facebook Messenger without signing up?',
+    question: 'Do I need an account?',
     answer:
-      'Yes. SafeLinkNow Guest Mode lets you generate Facebook-friendly short links, toggle the 5-second countdown gate, download QR codes, and view bot-filtered clicks for free with no signup required.',
+      'No. You can create links, download QR codes, and see click counts without signing up. Your link history is saved in your browser.',
+  },
+  {
+    question: 'Which links are not allowed?',
+    answer:
+      'Phishing, malware, and scam pages, raw IP addresses, and links from other URL shorteners. Links that break the rules are turned off.',
   },
 ];

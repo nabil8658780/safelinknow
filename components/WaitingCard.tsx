@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import Script from 'next/script';
-import { Sparkles, Check, Loader2, ShieldCheck, ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
+import { TURNSTILE_SCRIPT_URL, useTurnstile } from '@/lib/useTurnstile';
 
 interface WaitingCardProps {
   slug: string;
@@ -12,23 +13,6 @@ interface WaitingCardProps {
 }
 
 const COUNTDOWN_SECONDS = 5;
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: string | HTMLElement,
-        params: {
-          sitekey: string;
-          callback?: (token: string) => void;
-          'error-callback'?: () => void;
-          size?: 'normal' | 'compact' | 'invisible';
-        }
-      ) => string;
-      reset: (widgetId?: string) => void;
-    };
-  }
-}
 
 export default function WaitingCard({
   slug,
@@ -41,10 +25,8 @@ export default function WaitingCard({
   const [resolveError, setResolveError] = useState<string | null>(null);
   const clickRecordedRef = useRef(false);
   const redirectedRef = useRef(false);
-  const turnstileTokenRef = useRef<string | null>(null);
-  const turnstileWidgetId = useRef<string | null>(null);
-
-  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const turnstile = useTurnstile('turnstile-invisible-widget');
+  const turnstileTokenRef = turnstile.tokenRef;
 
   // Continue now is enabled after 1 second
   const canContinueNow = elapsedSeconds >= 1 && !isRedirecting;
@@ -98,30 +80,8 @@ export default function WaitingCard({
         setResolveError('Network error occurred. Please try again.');
       }
     },
-    [slug, challengeToken]
+    [slug, challengeToken, turnstileTokenRef]
   );
-
-  // Initialize Cloudflare Turnstile in invisible mode if key provided
-  const handleTurnstileLoaded = useCallback(() => {
-    if (!turnstileSiteKey || typeof window === 'undefined' || !window.turnstile) return;
-    try {
-      const container = document.getElementById('turnstile-invisible-widget');
-      if (container && !turnstileWidgetId.current) {
-        turnstileWidgetId.current = window.turnstile.render(container, {
-          sitekey: turnstileSiteKey,
-          size: 'invisible',
-          callback: (token: string) => {
-            turnstileTokenRef.current = token;
-          },
-          'error-callback': () => {
-            turnstileTokenRef.current = null;
-          },
-        });
-      }
-    } catch (err) {
-      console.warn('Turnstile widget init error:', err);
-    }
-  }, [turnstileSiteKey]);
 
   useEffect(() => {
     // Record click once per pageview
@@ -151,11 +111,11 @@ export default function WaitingCard({
 
   return (
     <>
-      {turnstileSiteKey && (
+      {turnstile.enabled && (
         <Script
-          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          src={TURNSTILE_SCRIPT_URL}
           strategy="afterInteractive"
-          onLoad={handleTurnstileLoaded}
+          onLoad={turnstile.handleScriptLoad}
         />
       )}
 
@@ -173,13 +133,13 @@ export default function WaitingCard({
         {/* Security Badge */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Verified Safe Gateway</span>
+          <span>5-second countdown</span>
         </div>
 
         {/* Destination Host Indicator */}
         <div className="space-y-1.5">
           <h1 className="text-xl sm:text-2xl font-bold text-white">
-            {isRedirecting ? 'Connecting...' : 'Secure Link Verification'}
+            {isRedirecting ? 'Connecting...' : 'You are leaving SafeLinkNow'}
           </h1>
           {destinationHost && (
             <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">
@@ -246,7 +206,7 @@ export default function WaitingCard({
 
         {/* Footer info */}
         <div className="pt-2 border-t border-slate-800/80 text-[11px] text-slate-500">
-          Protected by SafeLinkNow Anti-Bypass Gateway • SSL Encrypted
+          Short link by SafeLinkNow
         </div>
       </div>
     </>

@@ -77,34 +77,12 @@ export default function PwaInstallPrompt() {
       }, 2200);
     };
 
-    const onManualOpenRequest = async () => {
-      setFallbackHint(null);
-      if (deferredPromptRef.current) {
-        // Trigger 1-click native install right away when clicked from Tools menu!
-        try {
-          await deferredPromptRef.current.prompt();
-          const choice = await deferredPromptRef.current.userChoice;
-          if (choice.outcome === 'accepted') {
-            deferredPromptRef.current = null;
-            setHasNativePrompt(false);
-            window.localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
-            return;
-          }
-        } catch {
-          // fall through to show sheet
-        }
-      }
-      setVisible(true);
-    };
-
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     window.addEventListener('appinstalled', onAppInstalled);
-    window.addEventListener('safelink-open-install', onManualOpenRequest);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       window.removeEventListener('appinstalled', onAppInstalled);
-      window.removeEventListener('safelink-open-install', onManualOpenRequest);
     };
   }, [isStandaloneApp]);
 

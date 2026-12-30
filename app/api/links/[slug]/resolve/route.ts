@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveDestinationBySlug } from '@/lib/db';
 import {
-  isCrawlerOrBot,
   verifyChallengeToken,
   verifyTurnstileToken,
   checkDestinationAlive,
@@ -15,20 +14,6 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const userAgent = req.headers.get('user-agent');
-    if (isCrawlerOrBot(userAgent)) {
-      return NextResponse.json(
-        { error: 'Automated requests cannot resolve destination URLs.' },
-        {
-          status: 403,
-          headers: {
-            'Cache-Control': 'no-store, no-cache, must-revalidate',
-            'X-Robots-Tag': 'noindex, nofollow',
-          },
-        }
-      );
-    }
-
     const { slug } = await params;
     const body = await req.json().catch(() => null);
     const token = typeof body?.token === 'string' ? body.token : '';

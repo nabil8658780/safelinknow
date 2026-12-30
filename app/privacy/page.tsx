@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-200">2. Information We Process</h2>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              When you create or access a link through SafeLinkNow, our servers inspect essential network metadata. This includes transient IP addresses used strictly for rate-limiting (enforcing our standard limit of 20 link creations per hour per IP) and preventing denial-of-service or bot spam attacks. We also inspect HTTP User-Agent strings exclusively to distinguish social media preview crawlers (such as Facebook, Twitter, and Telegram) from human visitors so that proper OpenGraph metadata can be delivered without exposing users to broken redirects.
+              When you create or access a link through SafeLinkNow, our servers inspect essential network metadata. This includes transient IP addresses used strictly for rate-limiting (enforcing our standard limit of 20 link creations per hour per IP) and preventing denial-of-service or bot spam attacks. We also read the HTTP User-Agent string to leave known bots out of click counts. It does not change where a link leads.
             </p>
             <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
               We utilize Cloudflare Turnstile to verify human requests without tracking user behavior across independent websites. Turnstile does not read user cookies, install cross-site advertising identifiers, or store persistent tracking profiles.

@@ -1,176 +1,21 @@
-import { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-import { headers } from 'next/headers';
-import { getLatestLink, resolveDestinationBySlug, incrementClicks, PERMANENT_SLUG, recordSiteEvent } from '@/lib/db';
-import { isOwnerServerContext } from '@/lib/admin';
-import {
-  createChallengeToken,
-  isSocialCrawler,
-  checkDestinationAlive,
-} from '@/lib/security';
-import WaitingCard from '@/components/WaitingCard';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-import { SITE_NAME, SITE_URL } from '@/lib/seo';
-
-interface Props {
-  params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
-}
+import type { Metadata } from 'next';
+import LinkGateway, {
+  buildGatewayMetadata,
+  type GatewaySearchParams,
+} from '@/components/LinkGateway';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  return {
-    title: `${SITE_NAME} — Verified Secure Link Gateway`,
-    description: 'Cloud based verified communication portal and secure access gateway.',
-    referrer: 'no-referrer',
-    robots: { index: false, follow: false },
-    openGraph: {
-      title: `${SITE_NAME} — Verified Secure Link Gateway`,
-      description: 'Access verified and protected links securely with SafeLinkNow smart gateway.',
-      url: `${SITE_URL}/${slug}`,
-      siteName: SITE_NAME,
-      type: 'website',
-      images: [
-        {
-          url: `${SITE_URL}/og-default.png`,
-          width: 1200,
-          height: 630,
-          alt: `${SITE_NAME} Verified Gateway`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${SITE_NAME} — Verified Secure Link Gateway`,
-      description: 'Access verified and protected links securely with SafeLinkNow smart gateway.',
-      images: [`${SITE_URL}/og-default.png`],
-    },
-    other: {
-      'X-Robots-Tag': 'noindex, nofollow',
-      'Cache-Control': 'no-store, no-cache, must-revalidate',
-      Pragma: 'no-cache',
-    },
-  };
+interface Props {
+  params: Promise<{ slug: string }>;
+  searchParams?: GatewaySearchParams;
 }
 
-export default async function RedirectPage({ params, searchParams }: Props) {
-  const { slug } = await params;
-  const search = await searchParams;
-  const isDirect = search?.direct === '1' || search?.skip === '1';
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return buildGatewayMetadata(`/${(await params).slug}`);
+}
 
-  // Single hop 302 redirect for /go to the latest code
-  if (slug === PERMANENT_SLUG) {
-    const latest = await getLatestLink();
-    if (latest && latest.slug && latest.slug !== PERMANENT_SLUG) {
-      redirect(`/s/${latest.slug}${isDirect ? '?direct=1' : ''}`);
-    }
-  }
-
-  const headerList = await headers();
-  const userAgent = headerList.get('user-agent') || '';
-
-  const destinationUrl = await resolveDestinationBySlug(slug);
-  if (!destinationUrl) {
-    notFound();
-  }
-
-  let destinationHost = 'external link';
-  try {
-    destinationHost = new URL(destinationUrl).hostname;
-  } catch {
-    destinationHost = 'external link';
-  }
-
-  // Social crawlers get static gate HTML only without inflating click stats
-  if (isSocialCrawler(userAgent)) {
-    return (
-      <main className="min-h-[100dvh] w-full flex items-center justify-center bg-slate-950 p-6 text-slate-200">
-        <div className="w-full max-w-lg bg-slate-900 border border-slate-800 p-8 rounded-3xl text-center space-y-4 shadow-2xl">
-          <div className="w-14 h-14 bg-indigo-600/20 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto text-2xl font-bold">
-            🛡️
-          </div>
-          <h1 className="text-2xl font-black text-white">SafeLinkNow Verified Gateway</h1>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            This resource is safely verified and maintained under standard web safety protocols.
-          </p>
-          <div className="pt-2 text-xs text-indigo-400 font-semibold uppercase tracking-wider">
-            Cloud Verified &amp; Protected
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  const isOwner = await isOwnerServerContext();
-
-  // Direct instant redirect when user chose to disable the 5-second gate
-  if (isDirect) {
-    if (!isOwner) {
-      void incrementClicks(slug).catch(() => {});
-      void recordSiteEvent({
-        event_type: 'click_link',
-        path: `/${slug}`,
-        details: `0s Direct click -> ${destinationUrl.slice(0, 80)}`,
-        country: headerList.get('x-vercel-ip-country') || 'Unknown',
-        device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-      }).catch(() => {});
-    }
-    redirect(destinationUrl);
-  }
-
-  if (!isOwner) {
-    void recordSiteEvent({
-      event_type: 'click_link',
-      path: `/${slug}`,
-      details: `5s Gate view -> ${destinationUrl.slice(0, 80)}`,
-      country: headerList.get('x-vercel-ip-country') || 'Unknown',
-      device: userAgent.toLowerCase().includes('mobile') ? 'Mobile' : 'Desktop',
-    }).catch(() => {});
-  }
-
-  // Dead-target check
-  const aliveCheck = await checkDestinationAlive(destinationUrl);
-  if (!aliveCheck.alive) {
-    return (
-      <main className="min-h-[100dvh] w-full flex items-center justify-center bg-slate-950 px-4 py-8 text-slate-200">
-        <div className="w-full max-w-md bg-slate-900 border border-slate-800 p-6 sm:p-8 rounded-3xl text-center space-y-5 shadow-2xl">
-          <div className="w-14 h-14 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-2xl flex items-center justify-center mx-auto">
-            <AlertCircle className="w-7 h-7 text-rose-400" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-white">This Link is Inactive</h1>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              The destination address for this link is currently unreachable, inactive, or returned an error.
-            </p>
-          </div>
-          <div className="pt-2">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-lg shadow-indigo-600/20"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Return to SafeLinkNow Home</span>
-            </Link>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  const challengeToken = createChallengeToken(slug);
-
-  return (
-    <main className="min-h-[100dvh] w-full overflow-x-hidden flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-3.5 py-6 sm:p-4 text-white relative">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-96 h-72 sm:h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
-      <WaitingCard
-        slug={slug}
-        challengeToken={challengeToken}
-        destinationHost={destinationHost}
-      />
-    </main>
-  );
+/** Legacy short links without the /s/ prefix. */
+export default async function LegacyShortLinkPage({ params, searchParams }: Props) {
+  return <LinkGateway slug={(await params).slug} searchParams={searchParams} />;
 }

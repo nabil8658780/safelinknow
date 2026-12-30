@@ -17,22 +17,22 @@ export default function DebugPage() {
   const commands = [
     {
       title: '1. Scrape & Invalidate Facebook Cache (Graph API)',
-      desc: 'Forces Facebook crawlers to immediately discard stale preview cache and re-fetch your latest branded OG tags.',
+      desc: 'Forces Facebook crawlers to immediately discard stale preview cache and fetch the preview from the destination page again.',
       cmd: `curl -X POST "https://graph.facebook.com/?id=${targetUrl}&scrape=true"`,
     },
     {
-      title: '2. Simulate Facebook Crawler (Test Static OG Output)',
-      desc: 'Simulates the facebookexternalhit crawler to verify HTTP 200, clean meta tags, and zero client-side scripts.',
+      title: '2. Simulate Facebook Crawler',
+      desc: 'Shows the redirect the Facebook crawler receives. It is the same one visitors get.',
       cmd: `curl -i -A "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.html)" "${targetUrl}"`,
     },
     {
       title: '3. Simulate Twitterbot Crawler',
-      desc: 'Tests Twitter crawler detection and static OpenGraph / Twitter card response.',
+      desc: 'Shows the redirect the X (Twitter) crawler receives.',
       cmd: `curl -i -A "Twitterbot/1.0" "${targetUrl}"`,
     },
     {
       title: '4. Simulate TelegramBot Crawler',
-      desc: 'Tests Telegram link preview fetching.',
+      desc: 'Shows the redirect the Telegram crawler receives.',
       cmd: `curl -i -A "TelegramBot (like TwitterBot)" "${targetUrl}"`,
     },
     {
@@ -66,8 +66,8 @@ export default function DebugPage() {
             Social Crawler &amp; Facebook Debugger
           </h1>
           <p className="text-slate-400 text-sm sm:text-base mb-6 leading-relaxed">
-            Test and refresh OpenGraph caching for your shortened links across Facebook, Twitter, and Telegram.
-            Ensure links avoid ban filters by serving clean, branded, static gateway metadata without meta-refresh.
+            Check and refresh link previews on Facebook, X, and Telegram.
+            Previews come from the destination page.
           </p>
 
           <div className="space-y-4">
@@ -139,7 +139,7 @@ export default function DebugPage() {
             Why Facebook Caches Links
           </h3>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Facebook scrapers store OpenGraph metadata on the first share. If destination URLs redirect dynamically via client JavaScript or meta-refresh tags, Facebook may categorize the URL as cloaking or suspicious. SafeLink resolves this by presenting an authoritative 200 OK static branded OpenGraph snapshot directly to verified crawlers.
+            Facebook saves the preview the first time a link is shared. If you change the title or image on your page, use the debugger above to fetch it again.
           </p>
         </div>
       </div>

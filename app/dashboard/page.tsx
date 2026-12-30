@@ -16,8 +16,9 @@ import {
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import BrandLogo from '@/components/BrandLogo';
-import AuthControl from '@/components/AuthControl';
-import UpcomingToolsMenu from '@/components/UpcomingToolsMenu';
+import EditDestination from '@/components/EditDestination';
+import GateSwitch from '@/components/GateSwitch';
+import GoogleLink from '@/components/GoogleLink';
 import {
   BrowserSavedLink,
   HistoryLinkItem,
@@ -26,9 +27,9 @@ import {
   loadLinkHistory,
   mergePermanentLinkClicks,
   formatLinkDateTime,
-  updateHistoryLinkAntiBypass,
-  toggleAllHistoryLinksAntiBypass,
-  getLinkFormattedUrl,
+  updateHistoryLinkGate,
+  setAllHistoryLinksGate,
+  getShareUrl,
 } from '@/lib/browserStorage';
 
 export default function DashboardPage() {
@@ -36,7 +37,6 @@ export default function DashboardPage() {
   const [history, setHistory] = useState<HistoryLinkItem[]>([]);
   const [serverActive, setServerActive] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [copied, setCopied] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fetchLinkStats = () => {
@@ -69,13 +69,6 @@ export default function DashboardPage() {
     ? history.reduce((acc, cur) => acc + (cur.clicks || 0), 0)
     : (link?.clicks ?? 0);
 
-  const copyLink = () => {
-    const full = `${window.location.origin}/${PERMANENT_SLUG}`;
-    navigator.clipboard.writeText(full);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const copyHistoryUrl = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
@@ -94,8 +87,6 @@ export default function DashboardPage() {
             <div className="hidden sm:block">
               <BrandLogo size="sm" subtitle="Dashboard" />
             </div>
-            <AuthControl />
-            <UpcomingToolsMenu />
           </div>
         </div>
       </header>
@@ -130,7 +121,7 @@ export default function DashboardPage() {
 
           <div className="p-4 sm:p-6 rounded-2xl bg-slate-900 border border-slate-800">
             <div className="flex items-center justify-between text-slate-400 mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider">Gateway Status</span>
+              <span className="text-xs font-semibold uppercase tracking-wider">Link Status</span>
               <BarChart2 className="w-4 h-4 text-violet-400" />
             </div>
             <div className="text-xl sm:text-2xl font-extrabold text-emerald-400">
@@ -153,14 +144,14 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    const allEnabled = history.every((h) => h.anti_bypass !== false);
-                    const next = toggleAllHistoryLinksAntiBypass(!allEnabled);
+                    const allEnabled = history.every((h) => h.gate);
+                    const next = setAllHistoryLinksGate(!allEnabled);
                     setHistory(next);
                   }}
                   className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium transition-colors"
-                  title="Toggle 5-second anti-bypass for all links"
+                  title="Turn the 5-second countdown on or off for all links"
                 >
-                  {history.every((h) => h.anti_bypass !== false) ? 'সবগুলো 0s অফ করুন' : 'সবগুলো 5s অন করুন'}
+                  {history.every((h) => h.gate) ? 'সবগুলোর অপেক্ষা বন্ধ করুন' : 'সবগুলোর অপেক্ষা চালু করুন'}
                 </button>
               )}
               <span className="text-xs text-slate-400 hidden sm:inline">
@@ -186,9 +177,9 @@ export default function DashboardPage() {
               {history.map((item, idx) => {
                 const itemNum = history.length - idx;
                 const isCopied = copiedId === item.id;
-                const itemAntiBypass = item.anti_bypass !== false;
+                const itemGate = Boolean(item.gate);
                 const origin = typeof window !== 'undefined' ? window.location.origin : '';
-                const { searchAppUrl } = getLinkFormattedUrl(item, origin);
+                const searchAppUrl = getShareUrl(item, origin);
 
                 return (
                   <div key={item.id} className="p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-800/30 transition-colors">
@@ -198,7 +189,7 @@ export default function DashboardPage() {
                           #{itemNum}
                         </span>
                         <span className="font-mono text-sm sm:text-base font-bold text-white">
-                          /{item.slug}
+                          {item.slug === PERMANENT_SLUG ? `/${item.slug}` : `/s/${item.slug}`}
                         </span>
                         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-full">
                           <Clock className="w-3 h-3 text-slate-500" />
@@ -220,44 +211,32 @@ export default function DashboardPage() {
                         </a>
                       </div>
 
-                      {/* 5-Second Anti-Bypass Switch on Dashboard */}
-                      <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-xs">
-                        <ShieldCheck
-                          className={`w-3.5 h-3.5 flex-shrink-0 ${
-                            itemAntiBypass ? 'text-emerald-400' : 'text-slate-500'
-                          }`}
-                        />
-                        <span className="text-[11px] text-slate-300">
-                          ৫ সে. অ্যান্টি-বাইপাস:{' '}
-                          {itemAntiBypass ? (
-                            <span className="text-emerald-400 font-semibold">চালু (5s Gate)</span>
-                          ) : (
-                            <span className="text-amber-400 font-semibold">বন্ধ (0s Direct)</span>
-                          )}
-                        </span>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={itemAntiBypass}
-                          onClick={() => {
-                            const updated = updateHistoryLinkAntiBypass(item.id, !itemAntiBypass);
-                            setHistory(updated);
-                          }}
-                          className={`relative inline-flex h-4 w-7 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                            itemAntiBypass ? 'bg-emerald-500' : 'bg-slate-700'
-                          }`}
-                          title={
-                            itemAntiBypass
-                              ? 'Click to turn OFF 5s countdown for this link'
-                              : 'Click to turn ON 5s countdown for this link'
-                          }
-                        >
-                          <span
-                            className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                              itemAntiBypass ? 'translate-x-3' : 'translate-x-0'
+                      <div className="flex flex-wrap items-center gap-2">
+                        <EditDestination item={item} onChange={setHistory} />
+                        <GoogleLink item={item} onChange={setHistory} />
+
+                        {/* 5-second countdown switch */}
+                        <div className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-xs">
+                          <ShieldCheck
+                            className={`w-3.5 h-3.5 flex-shrink-0 ${
+                              itemGate ? 'text-emerald-400' : 'text-slate-500'
                             }`}
                           />
-                        </button>
+                          <span className="text-[11px] text-slate-300">
+                            ৫ সেকেন্ডের অপেক্ষা:{' '}
+                            {itemGate ? (
+                              <span className="text-emerald-400 font-semibold">চালু</span>
+                            ) : (
+                              <span className="text-slate-300 font-semibold">বন্ধ (সরাসরি খুলবে)</span>
+                            )}
+                          </span>
+                          <GateSwitch
+                            enabled={itemGate}
+                            onToggle={() =>
+                              setHistory(updateHistoryLinkGate(item.id, !itemGate))
+                            }
+                          />
+                        </div>
                       </div>
                     </div>
 
@@ -270,7 +249,7 @@ export default function DashboardPage() {
                           type="button"
                           onClick={() => copyHistoryUrl(searchAppUrl, item.id)}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
-                          title="Copy Google Anti-Ban link"
+                          title="Copy share link"
                         >
                           {isCopied ? (
                             <>
