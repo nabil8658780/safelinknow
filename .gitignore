@@ -12,3 +12,11 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Local folders and files that stay out of the repository
+downloder2/
+youtube/
+nabil protfolio/
+.agents/
+*.zip
+scripts/telegram-antigravity-bridge.mjs
