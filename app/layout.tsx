@@ -136,7 +136,7 @@ const structuredData = {
         addressCountry: 'Bangladesh',
       },
       sameAs: [
-        'https://www.linkedin.com/in/nabil-rahman-05a319454/',
+        'https://www.imdb.com/name/nm5901977/',
         'https://github.com/football780295-lab',
         'https://www.instagram.com/nabil_rahman4/',
         'https://www.youtube.com/@Nabil_Rahman4',

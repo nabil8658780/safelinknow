@@ -588,7 +588,7 @@ export const PORTFOLIO_POSTS_PART_2: BlogPost[] = [
     title: 'Nabil Rahman — Official Portfolio, Verified Developer Profiles & Direct Project Inquiry Guide',
     metaTitle: 'Nabil Rahman Official Website, Verified Profiles & Contact (Barishal, BD)',
     description:
-      'Official directory of Nabil Rahman’s verified portfolio (safelinknow.xyz/nabil-rahman), press photos, GitHub, LinkedIn, Medium, Pinterest, Facebook, and direct Barishal Sadar contact details.',
+      'Official directory of Nabil Rahman’s verified portfolio (safelinknow.xyz/nabil-rahman), press photos, IMDb, GitHub, Medium, Pinterest, Facebook, and direct Barishal Sadar contact details.',
     category: 'Developer Portfolio',
     publishedAt: '2027-01-13',
     updatedAt: '2027-01-13',
@@ -596,7 +596,7 @@ export const PORTFOLIO_POSTS_PART_2: BlogPost[] = [
     keywords: [
       'Nabil Rahman official portfolio',
       'Nabil Rahman contact number whatsapp',
-      'Nabil Rahman LinkedIn GitHub Medium',
+      'Nabil Rahman IMDb GitHub Medium',
       'Nabil Rahman Instagram YouTube @Nabil_Rahman4',
       'Nabil Rahman Barishal Sadar address',
       'Nabil Rahman press photos',
@@ -621,7 +621,7 @@ export const PORTFOLIO_POSTS_PART_2: BlogPost[] = [
           'Message or call +880 1634-102999 on WhatsApp or email nabil780295@gmail.com for authentic direct communication.',
       },
       {
-        title: 'Follow verified technical updates across LinkedIn, GitHub & Medium',
+        title: 'Follow verified technical updates across IMDb, GitHub & Medium',
         description:
           'Stay connected with Nabil Rahman’s latest open-source repositories, articles, and product launches.',
       },
@@ -637,7 +637,7 @@ export const PORTFOLIO_POSTS_PART_2: BlogPost[] = [
           'Official Portfolio: https://safelinknow.xyz/nabil-rahman',
           'Official Press Photos: https://safelinknow.xyz/nabil-rahman/photos.html',
           'Direct Phone & WhatsApp: +880 1634-102999 | Email: nabil780295@gmail.com',
-          'Verified Profiles: LinkedIn (`nabil-rahman-05a319454`), GitHub (`football780295-lab`), Instagram (`@nabil_rahman4`), YouTube (`@Nabil_Rahman4`), Medium (`@nabil780293`), Pinterest (`nabil780293`).',
+          'Verified Profiles: IMDb (`nm5901977`), GitHub (`football780295-lab`), Instagram (`@nabil_rahman4`), YouTube (`@Nabil_Rahman4`), Medium (`@nabil780293`), Pinterest (`nabil780293`).',
         ],
       },
     ],
