@@ -101,8 +101,8 @@ export async function getSitemapEntriesAsync(now: Date = new Date()): Promise<{
     })),
     {
       loc: `${SITE_URL}/nabil-rahman`,
-      lastmod: latestBlogDate > '2026-12-17' ? latestBlogDate : '2026-12-17',
-      images: PORTFOLIO_IMAGES,
+      lastmod: latestBlogDate > '2027-01-01' ? latestBlogDate : '2027-01-01',
+      images: [PORTFOLIO_IMAGES[0]],
     },
     {
       loc: `${SITE_URL}/nabil-rahman/photos.html`,
