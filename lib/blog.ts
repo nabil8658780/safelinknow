@@ -1,3 +1,4 @@
+import { FIVE_MONTH_SCHEDULED_POSTS } from './fiveMonthPosts';
 import { PORTFOLIO_BLOG_POSTS } from './portfolioPosts';
 import { SEO_TRAFFIC_POSTS } from './seoTrafficPosts';
 
@@ -1532,6 +1533,7 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   ...SEO_TRAFFIC_POSTS,
   ...PORTFOLIO_BLOG_POSTS,
+  ...FIVE_MONTH_SCHEDULED_POSTS,
 ];
 
 export function isBlogPostPublished(post: BlogPost, now: Date = new Date()): boolean {

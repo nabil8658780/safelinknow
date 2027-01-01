@@ -412,7 +412,7 @@ export async function ensureDailyAutoPostForToday(now: Date = new Date()): Promi
 
   const dayOffset = Math.max(
     0,
-    Math.floor((Date.parse(`${todayStr}T00:00:00Z`) - Date.parse('2027-01-15T00:00:00Z')) / 86400000)
+    Math.floor((Date.parse(`${todayStr}T00:00:00Z`) - Date.parse('2027-06-02T00:00:00Z')) / 86400000)
   );
 
   const newPost =
